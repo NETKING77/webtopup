@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthBase from '@/layouts/AuthLayout.vue';
-import { home, login } from '@/routes';
+import { login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -162,11 +162,6 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                     :tabindex="7"
                     >Masuk</TextLink
                 >
-            </div>
-
-            <div class="text-center text-sm text-muted-foreground">
-                Kembali ke
-                <TextLink :href="home()" :tabindex="8">beranda</TextLink>
             </div>
         </Form>
     </AuthBase>

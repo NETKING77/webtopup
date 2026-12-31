@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthBase from '@/layouts/AuthLayout.vue';
-import { home, register } from '@/routes';
+import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head, usePage } from '@inertiajs/vue3';
@@ -147,10 +147,6 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
             >
                 Belum punya akun?
                 <TextLink :href="register()" :tabindex="5">Daftar</TextLink>
-            </div>
-            <div class="text-center text-sm text-muted-foreground">
-                Kembali ke
-                <TextLink :href="home()" :tabindex="5">beranda</TextLink>
             </div>
         </Form>
     </AuthBase>

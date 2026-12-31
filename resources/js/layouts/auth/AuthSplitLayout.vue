@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import AuthShowcasePanel from '@/components/auth/AuthShowcasePanel.vue';
+import { Button } from '@/components/ui/button';
+import { home } from '@/routes';
+import { Link } from '@inertiajs/vue3';
+import { X } from 'lucide-vue-next';
 
 defineProps<{
     title?: string;
@@ -11,7 +15,26 @@ defineProps<{
     <div class="relative grid min-h-dvh bg-background lg:grid-cols-2">
         <AuthShowcasePanel />
 
-        <div class="flex items-center justify-center px-6 py-10 sm:px-8 lg:p-8">
+        <div
+            class="relative flex items-center justify-center px-6 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:px-8 lg:py-16"
+        >
+            <Button
+                variant="outline"
+                size="icon-lg"
+                class="absolute top-4 right-4 z-20 rounded-full text-muted-foreground hover:text-foreground sm:top-6 sm:right-6 lg:top-8 lg:right-8"
+                as-child
+            >
+                <Link
+                    :href="home()"
+                    aria-label="Kembali ke beranda"
+                    title="Kembali ke beranda"
+                    data-test="auth-close-button"
+                >
+                    <X aria-hidden="true" class="size-5" />
+                    <span class="sr-only">Kembali ke beranda</span>
+                </Link>
+            </Button>
+
             <div
                 class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]"
             >
