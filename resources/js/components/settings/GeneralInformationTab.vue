@@ -73,6 +73,68 @@ defineProps<{
             <InputError :message="errors['value.footer_description']" />
         </div>
 
+        <div class="space-y-4 border-t pt-6">
+            <div>
+                <h3 class="text-sm font-medium text-foreground">
+                    Link Media Sosial Footer
+                </h3>
+                <p class="text-xs text-muted-foreground">
+                    Masukkan URL lengkap (diawali https://) untuk ikon media
+                    sosial di footer.
+                </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="social_whatsapp">Link WhatsApp</Label>
+                    <Input
+                        id="social_whatsapp"
+                        type="url"
+                        name="value[social_whatsapp]"
+                        :default-value="setting?.social_whatsapp ?? ''"
+                        placeholder="https://wa.me/6281234567890"
+                    />
+                    <InputError :message="errors['value.social_whatsapp']" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="social_instagram">Link Instagram</Label>
+                    <Input
+                        id="social_instagram"
+                        type="url"
+                        name="value[social_instagram]"
+                        :default-value="setting?.social_instagram ?? ''"
+                        placeholder="https://instagram.com/username"
+                    />
+                    <InputError :message="errors['value.social_instagram']" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="social_facebook">Link Facebook</Label>
+                    <Input
+                        id="social_facebook"
+                        type="url"
+                        name="value[social_facebook]"
+                        :default-value="setting?.social_facebook ?? ''"
+                        placeholder="https://facebook.com/username"
+                    />
+                    <InputError :message="errors['value.social_facebook']" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="social_x">Link X (Twitter)</Label>
+                    <Input
+                        id="social_x"
+                        type="url"
+                        name="value[social_x]"
+                        :default-value="setting?.social_x ?? ''"
+                        placeholder="https://x.com/username"
+                    />
+                    <InputError :message="errors['value.social_x']" />
+                </div>
+            </div>
+        </div>
+
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <ImageUploadPreview
                 input-id="logo"

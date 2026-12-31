@@ -10,6 +10,10 @@ export interface SettingValue {
     terms: string;
     footer_description: string;
     cs: string;
+    social_whatsapp?: string | null;
+    social_instagram?: string | null;
+    social_facebook?: string | null;
+    social_x?: string | null;
     template_checkout?: string;
     template_payment_confirmation?: string;
     template_payment_rejected?: string;

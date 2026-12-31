@@ -26,6 +26,10 @@ class SettingSeeder extends Seeder
                     'terms' => '<p>Syarat dan ketentuan akan segera diperbarui.</p>',
                     'footer_description' => 'Platform top up game terpercaya dengan harga terjangkau dan proses cepat. Layanan 24/7 untuk kepuasan pelanggan.',
                     'cs' => 'https://wa.me/6281234567890',
+                    'social_whatsapp' => '',
+                    'social_instagram' => '',
+                    'social_facebook' => '',
+                    'social_x' => '',
                     'template_checkout' => '🎉 Terima kasih telah melakukan pembelian di {app_name}!
 🎮 Berikut adalah detail pesanan Anda:
 - 🆔 ID Pesanan: *{order_id}*

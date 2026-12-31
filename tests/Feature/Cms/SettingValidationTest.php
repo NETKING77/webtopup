@@ -111,3 +111,89 @@ it('shares footer_logo in public storefront inertia props', function () {
             ->where('setting.footer_logo', '/storage/file/footer_logo.png')
         );
 });
+
+dataset('socialLinkFields', [
+    'whatsapp' => ['social_whatsapp'],
+    'instagram' => ['social_instagram'],
+    'facebook' => ['social_facebook'],
+    'x' => ['social_x'],
+]);
+
+it('saves and shares footer social links in storefront inertia props', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $socialLinks = [
+        'social_whatsapp' => 'https://wa.me/6281234567890',
+        'social_instagram' => 'https://instagram.com/ggstoreid',
+        'social_facebook' => 'https://facebook.com/ggstoreid',
+        'social_x' => 'https://x.com/ggstoreid',
+    ];
+
+    $this->actingAs($superadmin)
+        ->from(route('cms.setting.index'))
+        ->put(route('cms.setting.save'), [
+            'value' => $socialLinks,
+        ])
+        ->assertRedirect(route('cms.setting.index'))
+        ->assertSessionHasNoErrors();
+
+    foreach ($socialLinks as $key => $url) {
+        expect(getSetting($key))->toBe($url);
+    }
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('setting.social_whatsapp', $socialLinks['social_whatsapp'])
+            ->where('setting.social_instagram', $socialLinks['social_instagram'])
+            ->where('setting.social_facebook', $socialLinks['social_facebook'])
+            ->where('setting.social_x', $socialLinks['social_x'])
+        );
+});
+
+it('allows clearing footer social links while preserving other settings', function () {
+    Setting::create([
+        'value' => [
+            'title' => 'GGStore',
+            'social_whatsapp' => 'https://wa.me/6281234567890',
+            'social_instagram' => 'https://instagram.com/ggstoreid',
+        ],
+    ]);
+    Cache::forget('global:settings');
+
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $this->actingAs($superadmin)
+        ->from(route('cms.setting.index'))
+        ->put(route('cms.setting.save'), [
+            'value' => [
+                'social_whatsapp' => '',
+                'social_instagram' => 'https://instagram.com/ggstore_new',
+            ],
+        ])
+        ->assertRedirect(route('cms.setting.index'))
+        ->assertSessionHasNoErrors();
+
+    expect(getSetting('title'))->toBe('GGStore')
+        ->and(getSetting('social_whatsapp'))->toBeNull()
+        ->and(getSetting('social_instagram'))->toBe('https://instagram.com/ggstore_new');
+});
+
+it('rejects invalid or non-http footer social links', function (string $field) {
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    foreach (['not-a-url', 'javascript:alert(1)', 'ftp://example.com'] as $invalidUrl) {
+        $this->actingAs($superadmin)
+            ->from(route('cms.setting.index'))
+            ->put(route('cms.setting.save'), [
+                'value' => [
+                    $field => $invalidUrl,
+                ],
+            ])
+            ->assertRedirect(route('cms.setting.index'))
+            ->assertSessionHasErrors("value.{$field}");
+    }
+})->with('socialLinkFields');

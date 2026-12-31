@@ -23,6 +23,10 @@ class SaveSettingRequest extends FormRequest
             'value.terms' => 'nullable|string',
             'value.footer_description' => 'nullable|string',
             'value.cs' => ['nullable', 'url:http,https', 'max:500'],
+            'value.social_whatsapp' => ['nullable', 'url:http,https', 'max:500'],
+            'value.social_instagram' => ['nullable', 'url:http,https', 'max:500'],
+            'value.social_facebook' => ['nullable', 'url:http,https', 'max:500'],
+            'value.social_x' => ['nullable', 'url:http,https', 'max:500'],
             'value.logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif,ico|max:10240',
             'value.icon' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif,ico|max:10240',
             'value.favicon' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif,ico|max:10240',
@@ -44,6 +48,21 @@ class SaveSettingRequest extends FormRequest
             'value.maintenance_title' => 'nullable|string',
             'value.maintenance_description' => 'nullable|string',
             'value.maintenance_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
+        ];
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'value.social_whatsapp' => 'link WhatsApp',
+            'value.social_instagram' => 'link Instagram',
+            'value.social_facebook' => 'link Facebook',
+            'value.social_x' => 'link X',
         ];
     }
 }
