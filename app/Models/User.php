@@ -31,6 +31,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         'name',
         'email',
         'google_id',
+        'avatar',
         'phone',
         'password',
     ];

@@ -152,6 +152,7 @@ class HandleInertiaRequests extends Middleware
                         'name' => $user->name,
                         'email' => $user->email,
                         'phone' => $user->phone,
+                        'avatar' => $user->avatar,
                         'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
                         'roles' => $user->getRoleNames()->values()->all(),
                         'primary_role_id' => $primaryRole?->id,

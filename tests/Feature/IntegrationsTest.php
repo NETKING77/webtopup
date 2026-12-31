@@ -11,6 +11,7 @@ use Database\Seeders\SettingSeeder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
@@ -294,6 +295,125 @@ it('authenticates and creates a verified user via Google OAuth callback', functi
         ->and($user->email_verified_at)->not->toBeNull()
         ->and($user->hasRole('user'))->toBeTrue();
     $this->assertAuthenticatedAs($user);
+});
+
+it('stores Google avatar on login and shares it in Inertia auth props', function () {
+    $this->seed(PermissionSeeder::class);
+
+    config([
+        'services.google.client_id' => 'test-google-id',
+        'services.google.client_secret' => 'test-google-secret',
+        'services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback',
+    ]);
+
+    $avatarUrl = 'https://lh3.googleusercontent.com/a/example-avatar=s96-c';
+
+    $socialiteUser = (new SocialiteUser)->setRaw([
+        'email_verified' => true,
+        'picture' => $avatarUrl,
+    ])->map([
+        'id' => 'google-uid-avatar-1',
+        'name' => 'Yu Chen',
+        'email' => 'yuchen@example.com',
+        'avatar' => $avatarUrl,
+    ]);
+
+    Socialite::shouldReceive('driver->user')->once()->andReturn($socialiteUser);
+
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('after-login'));
+
+    $user = User::where('email', 'yuchen@example.com')->firstOrFail();
+
+    expect($user->avatar)->toBe($avatarUrl);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.user.name', 'Yu Chen')
+            ->where('auth.user.avatar', $avatarUrl)
+        );
+});
+
+it('syncs updated Google avatar for existing users and refreshes cached Inertia auth payload', function () {
+    $this->seed(PermissionSeeder::class);
+
+    config([
+        'services.google.client_id' => 'test-google-id',
+        'services.google.client_secret' => 'test-google-secret',
+        'services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback',
+    ]);
+
+    $oldAvatar = 'https://lh3.googleusercontent.com/a/old-avatar=s96-c';
+    $newAvatar = 'https://lh3.googleusercontent.com/a/new-avatar=s96-c';
+
+    $user = User::factory()->withoutTwoFactor()->create([
+        'google_id' => 'google-uid-sync-2',
+        'avatar' => $oldAvatar,
+    ]);
+    $user->assignRole('user');
+
+    // Warm the cached auth payload with the old avatar first.
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.user.avatar', $oldAvatar)
+        );
+
+    $this->post('/logout');
+
+    $socialiteUser = (new SocialiteUser)->setRaw([
+        'email_verified' => true,
+        'picture' => $newAvatar,
+    ])->map([
+        'id' => 'google-uid-sync-2',
+        'name' => $user->name,
+        'email' => $user->email,
+        'avatar' => null,
+    ]);
+
+    Socialite::shouldReceive('driver->user')->once()->andReturn($socialiteUser);
+
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('after-login'));
+
+    expect($user->fresh()->avatar)->toBe($newAvatar);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.user.avatar', $newAvatar)
+        );
+});
+
+it('ignores non-https Google avatar URLs during OAuth callback', function () {
+    $this->seed(PermissionSeeder::class);
+
+    config([
+        'services.google.client_id' => 'test-google-id',
+        'services.google.client_secret' => 'test-google-secret',
+        'services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback',
+    ]);
+
+    $socialiteUser = (new SocialiteUser)->setRaw([
+        'email_verified' => true,
+        'picture' => 'http://insecure.example.com/avatar.png',
+    ])->map([
+        'id' => 'google-uid-invalid-avatar',
+        'name' => 'Unsafe Avatar',
+        'email' => 'unsafe.avatar@example.com',
+        'avatar' => 'javascript:alert(1)',
+    ]);
+
+    Socialite::shouldReceive('driver->user')->once()->andReturn($socialiteUser);
+
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('after-login'));
+
+    $user = User::where('email', 'unsafe.avatar@example.com')->firstOrFail();
+
+    expect($user->avatar)->toBeNull();
 });
 
 it('answers predefined template questions without calling Gemini AI', function () {

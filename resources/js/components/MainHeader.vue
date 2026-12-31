@@ -4,10 +4,14 @@ import {
     show as showBrand,
 } from '@/actions/App/Http/Controllers/Main/BrandController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/Main/HomeController';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuGroup,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -20,12 +24,17 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/composables/useAppearance';
+import { useInitials } from '@/composables/useInitials';
 import { useSwal } from '@/composables/useSwal';
+import { logout as logoutRoute } from '@/routes';
+import { dashboard as cmsDashboard } from '@/routes/cms';
+import { index as profileIndex } from '@/routes/main/profile';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { onClickOutside, useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
 import {
     ArrowLeft,
+    LayoutGrid,
     Loader2,
     LogIn,
     LogOut,
@@ -63,6 +72,20 @@ const page = usePage();
 const mobileMenuOpen = ref(false);
 const { confirm } = useSwal();
 const { appearance, updateAppearance } = useAppearance();
+const { getInitials } = useInitials();
+
+const authUser = computed(() => page.props.auth?.user ?? null);
+const userAvatar = computed(() => {
+    const avatar = authUser.value?.avatar?.trim();
+
+    return avatar ? avatar : null;
+});
+const userInitials = computed(() => getInitials(authUser.value?.name) || 'U');
+const isAdmin = computed(() => {
+    const roles = authUser.value?.roles ?? [];
+
+    return roles.includes('superadmin') || roles.includes('admin');
+});
 
 // Reactive store branding so persistent layout updates automatically
 const appName = computed(() => page.props.setting?.title || 'GameStore');
@@ -328,7 +351,7 @@ const logout = () => {
         cancelButtonText: 'Batal',
     }).then((result) => {
         if (result.isConfirmed) {
-            router.post('/logout');
+            router.post(logoutRoute.url());
         }
     });
 };
@@ -555,14 +578,6 @@ const logout = () => {
                     >
                         Cek Transaksi
                     </Link>
-                    <Link
-                        v-if="page.props.auth.user"
-                        href="/profile"
-                        prefetch
-                        class="text-sm font-medium text-foreground hover:text-primary"
-                    >
-                        Profil
-                    </Link>
                 </nav>
 
                 <!-- Right side container for mobile -->
@@ -630,6 +645,99 @@ const logout = () => {
                                 <Monitor class="mr-2 h-4 w-4" />
                                 <span>Sistem</span>
                             </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <!-- Authenticated User Avatar Dropdown -->
+                    <DropdownMenu v-if="authUser">
+                        <DropdownMenuTrigger as-child>
+                            <button
+                                type="button"
+                                aria-label="Menu akun"
+                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-border/70 transition-all hover:ring-2 hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                            >
+                                <Avatar
+                                    class="size-9 overflow-hidden rounded-full"
+                                >
+                                    <AvatarImage
+                                        v-if="userAvatar"
+                                        :src="userAvatar"
+                                        :alt="authUser.name"
+                                        referrer-policy="no-referrer"
+                                        referrerpolicy="no-referrer"
+                                        class="object-cover"
+                                    />
+                                    <AvatarFallback
+                                        class="bg-secondary text-xs font-semibold text-secondary-foreground"
+                                    >
+                                        {{ userInitials }}
+                                    </AvatarFallback>
+                                </Avatar>
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="end"
+                            :side-offset="8"
+                            class="w-60 overflow-hidden rounded-xl border border-border/80 bg-popover p-0 text-popover-foreground shadow-lg"
+                        >
+                            <DropdownMenuLabel class="px-4 py-3 font-normal">
+                                <p
+                                    class="text-sm font-semibold text-foreground"
+                                >
+                                    Telah masuk sebagai
+                                </p>
+                                <p
+                                    class="mt-0.5 truncate text-sm font-medium text-foreground/90"
+                                >
+                                    {{ authUser.name }}
+                                </p>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <DropdownMenuGroup class="p-1.5">
+                                <DropdownMenuItem
+                                    v-if="isAdmin"
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                >
+                                    <Link
+                                        :href="cmsDashboard.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <LayoutGrid
+                                            class="size-4 text-muted-foreground"
+                                        />
+                                        <span>Dashboard</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                >
+                                    <Link
+                                        :href="profileIndex.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <User
+                                            class="size-4 text-muted-foreground"
+                                        />
+                                        <span>Profil</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <div class="p-1.5">
+                                <DropdownMenuItem
+                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                    @select="logout"
+                                >
+                                    <LogOut
+                                        class="size-4 text-muted-foreground"
+                                    />
+                                    <span>Keluar</span>
+                                </DropdownMenuItem>
+                            </div>
                         </DropdownMenuContent>
                     </DropdownMenu>
 
@@ -713,21 +821,9 @@ const logout = () => {
                                         class="h-5 w-5 shrink-0 text-muted-foreground"
                                     />
                                 </Link>
-                                <Link
-                                    v-if="page.props.auth.user"
-                                    href="/profile"
-                                    prefetch
-                                    class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
-                                    @click="closeMobileMenu"
-                                >
-                                    <span>Profil</span>
-                                    <User
-                                        class="h-5 w-5 shrink-0 text-muted-foreground"
-                                    />
-                                </Link>
 
                                 <div class="mt-6 flex flex-col">
-                                    <template v-if="!page.props.auth.user">
+                                    <template v-if="!authUser">
                                         <Link
                                             href="/login"
                                             class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
@@ -779,7 +875,7 @@ const logout = () => {
 
                     <!-- Auth Buttons -->
                     <div
-                        v-if="!page.props.auth.user"
+                        v-if="!authUser"
                         class="hidden items-center gap-2 md:flex"
                     >
                         <Button variant="outline" as-child>
@@ -795,15 +891,6 @@ const logout = () => {
                             </Link>
                         </Button>
                     </div>
-                    <Button
-                        v-else
-                        variant="outline"
-                        class="hidden md:flex"
-                        @click="logout"
-                    >
-                        <LogIn aria-hidden="true" class="h-4 w-4 rotate-180" />
-                        <span>KELUAR</span>
-                    </Button>
                 </div>
             </div>
         </div>

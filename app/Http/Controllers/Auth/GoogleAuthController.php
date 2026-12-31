@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Spatie\Role;
 use App\Models\User;
 use GuzzleHttp\Client as GuzzleClient;
@@ -96,10 +97,24 @@ class GoogleAuthController extends Controller
             }
         }
 
+        $avatar = $this->resolveGoogleAvatar($googleUser->getAvatar(), $rawUser);
+
         if ($user) {
+            $updates = [];
+
             if (! $user->google_id) {
-                $user->update(['google_id' => $googleUser->getId()]);
+                $updates['google_id'] = $googleUser->getId();
             }
+
+            if ($avatar !== null && $user->avatar !== $avatar) {
+                $updates['avatar'] = $avatar;
+            }
+
+            if ($updates !== []) {
+                $user->update($updates);
+                HandleInertiaRequests::forgetUserAuthCache($user->id);
+            }
+
             if (! $user->hasVerifiedEmail()) {
                 $user->markEmailAsVerified();
             }
@@ -108,6 +123,7 @@ class GoogleAuthController extends Controller
                 'name' => $googleUser->getName() ?: Str::before($email, '@'),
                 'email' => $email,
                 'google_id' => $googleUser->getId(),
+                'avatar' => $avatar,
                 'password' => Str::random(32),
             ]);
 
@@ -132,6 +148,32 @@ class GoogleAuthController extends Controller
         $request->session()->regenerate();
 
         return to_route('after-login');
+    }
+
+    /**
+     * Resolve and sanitize the Google profile avatar URL.
+     *
+     * @param  array<string, mixed>  $rawUser
+     */
+    protected function resolveGoogleAvatar(?string $avatar, array $rawUser): ?string
+    {
+        $rawPicture = is_string($rawUser['picture'] ?? null) ? $rawUser['picture'] : '';
+        $candidate = trim((string) ($avatar ?: $rawPicture));
+
+        if ($candidate === '' || strlen($candidate) > 2048) {
+            return null;
+        }
+
+        if (filter_var($candidate, FILTER_VALIDATE_URL) === false) {
+            return null;
+        }
+
+        $scheme = Str::lower((string) parse_url($candidate, PHP_URL_SCHEME));
+        if ($scheme !== 'https') {
+            return null;
+        }
+
+        return $candidate;
     }
 
     /**

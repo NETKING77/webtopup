@@ -91,7 +91,10 @@ onUnmounted(() => {
                                 decoding="async"
                                 class="h-8 w-auto max-w-[120px] shrink-0 rounded-md object-contain"
                             />
-                            <h2 class="text-lg font-bold text-foreground">
+                            <h2
+                                class="text-lg font-bold text-foreground"
+                                :class="{ 'hidden md:block': footerLogo }"
+                            >
                                 {{ page.props.name }}
                             </h2>
                         </div>
