@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { usePage } from '@inertiajs/vue3';
 import { Headphones } from 'lucide-vue-next';
+
+const page = usePage();
+const csLink = page.props.setting?.cs || 'https://wa.me/6285642352531';
 </script>
 
 <template>
@@ -20,7 +24,7 @@ import { Headphones } from 'lucide-vue-next';
                 </p>
                 <Button variant="outline" size="sm" class="w-full" as-child>
                     <a
-                        href="https://wa.me/6281234567890"
+                        :href="csLink"
                         target="_blank"
                         rel="noopener noreferrer"
                     >

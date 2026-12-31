@@ -4,20 +4,25 @@ namespace App\Http\Controllers\Cms\Order;
 
 use App\Actions\Cms\Order\Order\ArchiveAllOrderAction;
 use App\Actions\Cms\Order\Order\ArchiveOrderAction;
-use App\Actions\Cms\Order\Order\StoreOrderAction;
 use App\Actions\Cms\Order\Order\ValidatePaymentAction;
+use App\Actions\Main\StoreTransactionAction;
+use App\Enums\CacheGroupEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\Order\Order\BulkOrderRequest;
-use App\Http\Requests\Cms\Order\Order\StoreOrderRequest;
 use App\Http\Requests\Cms\Order\Order\ValidatePaymentRequest;
+use App\Http\Requests\Main\StoreTransactionRequest;
 use App\Models\Order\Order;
+use App\Models\PPOB\PPOBProduct;
 use App\Traits\WithGetFilterData;
+use App\Traits\WithVersionedCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
-    use WithGetFilterData;
+    use WithGetFilterData, WithVersionedCache;
 
     protected string $resource = Order::class;
 
@@ -33,11 +38,22 @@ class OrderController extends Controller
         $paginate = $request?->paginate ?? 10;
         $searchBySpecific = $request?->searchBySpecific ?? '';
         $search = $request?->search ?? '';
-        $paymentStatusFilter = $request?->payment_status ?? [];
-        $topupStatusFilter = $request?->topup_status ?? [];
+        $paymentStatusFilter = Arr::wrap($request->input('payment_status', []));
+        $topupStatusFilter = Arr::wrap($request->input('topup_status', []));
+
+        $productIds = $this->rememberVersioned(
+            CacheGroupEnum::BRANDS,
+            'provider-ids:digiflazz',
+            600,
+            fn () => PPOBProduct::query()->where('provider', 'digiflazz')->pluck('id')->all(),
+        );
 
         $query = Order::with('brand', 'product', 'payment.media')
-            ->whereHas('product', fn ($q) => $q->where('provider', 'digiflazz'))
+            ->when(
+                $productIds !== [],
+                fn ($q) => $q->whereIn('p_p_o_b_product_id', $productIds),
+                fn ($q) => $q->whereRaw('1 = 0'),
+            )
             ->withoutArchive();
 
         // Apply payment status filter
@@ -49,7 +65,7 @@ class OrderController extends Controller
                     } elseif ($status === 'settlement') {
                         $q->orWhere('payment_status', 2);
                     } elseif ($status === 'failed') {
-                        $q->orWhereIn('payment_status', [-1, -2]);
+                        $q->orWhereIn('payment_status', [-1, -2, -3]);
                     }
                 }
             });
@@ -78,7 +94,7 @@ class OrderController extends Controller
         // Load media
         $model->map(function ($item) {
             if ($item->payment?->driver === 'manual') {
-                $item->payment->image = $item->payment?->getFirstMediaUrl('image');
+                $item->payment->image = $item->payment->proofUrl(forCms: true);
             }
             $item->payment?->makeHidden('media');
 
@@ -111,13 +127,32 @@ class OrderController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreOrderRequest $request, StoreOrderAction $action)
+    public function store(StoreTransactionRequest $request, StoreTransactionAction $action)
     {
         Gate::authorize('create'.$this->resource);
 
-        $action->handle($request->validated());
+        try {
+            DB::transaction(function () use ($request, $action) {
+                return $action->handle($request->only([
+                    'type',
+                    'account_id',
+                    'server_id',
+                    'product_id',
+                    'email',
+                    'name',
+                    'phone',
+                    'payment_type',
+                    'payment_method',
+                    'p_p_o_b_brand_id',
+                    'p_p_o_b_product_id',
+                    'submited',
+                ]));
+            });
 
-        return back();
+            return back()->with('success', 'Pesanan berhasil dibuat.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+        }
     }
 
     /**
@@ -131,7 +166,7 @@ class OrderController extends Controller
 
         // Load payment image if manual
         if ($order->payment && $order->payment->driver === 'manual') {
-            $order->payment->image = $order->payment->getFirstMediaUrl('image');
+            $order->payment->image = $order->payment->proofUrl(forCms: true);
         }
 
         $order->payment?->makeHidden('media');
@@ -148,9 +183,13 @@ class OrderController extends Controller
     {
         Gate::authorize('update'.$this->resource);
 
-        $action->handle($order, $request->validated()['status']);
+        try {
+            $action->handle($order, $request->validated()['status']);
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
 
-        return back()->with('success', 'Payment berhasil divalidasi');
+        return back()->with('success', 'Pembayaran berhasil divalidasi.');
     }
 
     /**
@@ -162,7 +201,7 @@ class OrderController extends Controller
 
         $action->handle($request->ids);
 
-        return back()->with('success', 'Orders archived successfully');
+        return back()->with('success', 'Pesanan berhasil diarsipkan.');
     }
 
     /**
@@ -174,6 +213,6 @@ class OrderController extends Controller
 
         $action->handle('digiflazz');
 
-        return back()->with('success', 'All orders archived successfully');
+        return back()->with('success', 'Semua pesanan berhasil diarsipkan.');
     }
 }

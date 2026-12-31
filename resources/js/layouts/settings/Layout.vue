@@ -12,22 +12,22 @@ import { Link } from '@inertiajs/vue3';
 
 const sidebarNavItems: NavItem[] = [
     {
-        name: 'Profile',
+        name: 'Profil',
         url: editProfile(),
         active_pattern: '/settings/profile',
     },
     {
-        name: 'Password',
+        name: 'Kata Sandi',
         url: editPassword(),
         active_pattern: '/settings/password',
     },
     {
-        name: 'Two-Factor Auth',
+        name: 'Autentikasi 2FA',
         url: show(),
         active_pattern: '/settings/two-factor',
     },
     {
-        name: 'Appearance',
+        name: 'Tampilan',
         url: editAppearance(),
         active_pattern: '/settings/appearance',
     },
@@ -39,8 +39,8 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
 <template>
     <div class="px-4 py-6">
         <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
+            title="Pengaturan"
+            description="Kelola pengaturan profil dan akun Anda"
         />
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">

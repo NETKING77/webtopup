@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem } from '@/types';
 import { RoleDataItem } from '@/types/cms/management';
@@ -28,15 +29,15 @@ const { toast } = useSwal();
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {
-        title: 'Managements',
+        title: 'Manajemen',
         href: '#',
     },
     {
-        title: 'Role Management',
+        title: 'Manajemen Role',
         href: roleIndex().url,
     },
     {
-        title: 'Permissions',
+        title: 'Hak Akses',
         href: '#',
     },
 ];
@@ -48,7 +49,7 @@ const handleCheckAll = () => {
         onSuccess: () => {
             toast.fire({
                 icon: 'success',
-                title: 'All permissions have been checked.',
+                title: 'Semua hak akses berhasil dicentang.',
             });
         },
     });
@@ -61,7 +62,7 @@ const handleUncheckAll = () => {
         onSuccess: () => {
             toast.fire({
                 icon: 'success',
-                title: 'All permissions have been unchecked.',
+                title: 'Semua centang hak akses berhasil dihapus.',
             });
         },
     });
@@ -82,22 +83,23 @@ const handlePermissionChange = (
         onSuccess: () => {
             toast.fire({
                 icon: 'success',
-                title: 'Permission has been updated.',
+                title: 'Hak akses berhasil diperbarui.',
             });
         },
     });
 };
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
-        <Head title="Role Permissions" />
-
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+        <Head title="Hak Akses Role" />
             <div class="flex items-center justify-between">
                 <Heading
-                    :title="`Permissions for ${role.name}`"
-                    description="Manage permissions for this role."
+                    :title="`Hak Akses untuk ${role.name}`"
+                    description="Kelola hak akses untuk role ini."
                 />
             </div>
 
@@ -110,7 +112,7 @@ const handlePermissionChange = (
                             @click="handleCheckAll"
                         >
                             <CheckSquare />
-                            Check All
+                            Centang Semua
                         </Button>
                         <Button
                             variant="destructive"
@@ -118,7 +120,7 @@ const handlePermissionChange = (
                             @click="handleUncheckAll"
                         >
                             <XSquare />
-                            Uncheck All
+                            Hapus Semua Centang
                         </Button>
                     </div>
                 </CardHeader>
@@ -144,7 +146,7 @@ const handlePermissionChange = (
                                 :key="model"
                             >
                                 <h3 class="mb-4 font-semibold">
-                                    Resource: {{ model }}
+                                    Modul: {{ model }}
                                 </h3>
                                 <div
                                     class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4"
@@ -178,6 +180,5 @@ const handlePermissionChange = (
                     </Deferred>
                 </CardContent>
             </Card>
-        </div>
-    </AppLayout>
+    </div>
 </template>

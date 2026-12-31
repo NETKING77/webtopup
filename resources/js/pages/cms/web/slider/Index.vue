@@ -9,6 +9,7 @@ import ResourceTable from '@/components/ResourceTable.vue';
 import { Button } from '@/components/ui/button';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
 import { SliderDataItem } from '@/types/cms/web';
@@ -31,17 +32,17 @@ const { hasPermission } = usePermission();
 
 const title = 'Slider';
 const description =
-    'Manage sliders to be displayed on the website homepage. You can create, edit, and delete sliders as needed.';
+    'Kelola slider yang ditampilkan di beranda website. Anda dapat menambah, mengubah, dan menghapus slider sesuai kebutuhan.';
 
 const columns = [
-    { label: 'Title', key: 'title', sortable: true },
-    { label: 'Order', key: 'order', sortable: true },
-    { label: 'Link', key: 'link', sortable: true },
-    { label: 'Image', key: 'image', sortable: false },
+    { label: 'Judul', key: 'title', sortable: true },
+    { label: 'Urutan', key: 'order', sortable: true },
+    { label: 'Tautan', key: 'link', sortable: true },
+    { label: 'Gambar', key: 'image', sortable: false },
     { label: 'Status', key: 'status', sortable: true },
-    { label: 'Created At', key: 'created_at', sortable: true },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -59,12 +60,14 @@ const breadcrumbItems: BreadcrumbItem[] = [
         href: '#',
     },
 ];
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <ModalLink
@@ -74,7 +77,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 >
                     <Button>
                         <Plus class="h-4 w-4" />
-                        Create
+                        Tambah
                     </Button>
                 </ModalLink>
             </div>
@@ -90,7 +93,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                     <img
                         v-if="row.image"
                         :src="row.image"
-                        alt="Category Image"
+                        alt="Gambar Slider"
                         class="h-15 w-15 rounded object-cover"
                     />
                     <div
@@ -108,7 +111,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                             'bg-red-100 text-red-800': !row.status,
                         }"
                     >
-                        {{ row.status ? 'Active' : 'Inactive' }}
+                        {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
                     </span>
                 </template>
                 <template #created_at="{ row }">
@@ -121,20 +124,28 @@ const breadcrumbItems: BreadcrumbItem[] = [
                             slideover
                             v-if="hasPermission('update' + resource)"
                         >
-                            <Button variant="ghost" size="icon">
-                                <Pencil class="h-4 w-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Edit slider"
+                            >
+                                <Pencil aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </ModalLink>
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label="Hapus slider"
                             v-if="hasPermission('delete' + resource)"
                             @click="
                                 confirm({
-                                    title: 'Delete Slider',
-                                    text: 'This action cannot be undone.',
+                                    title: 'Hapus Slider?',
+                                    text: 'Tindakan ini tidak dapat dibatalkan.',
                                     icon: 'warning',
-                                    confirmButtonText: 'Yes, delete it!',
+                                    confirmButtonText: 'Ya, hapus!',
+                                    cancelButtonText: 'Batal',
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         router.delete(
@@ -145,7 +156,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                                                 onSuccess: () => {
                                                     toast.fire({
                                                         icon: 'success',
-                                                        title: 'Slider deleted successfully.',
+                                                        title: 'Slider berhasil dihapus.',
                                                     });
                                                 },
                                             },
@@ -154,11 +165,13 @@ const breadcrumbItems: BreadcrumbItem[] = [
                                 })
                             "
                         >
-                            <Trash2 class="h-4 w-4 text-destructive" />
+                            <Trash2
+                                aria-hidden="true"
+                                class="h-4 w-4 text-destructive"
+                            />
                         </Button>
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

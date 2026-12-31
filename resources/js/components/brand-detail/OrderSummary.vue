@@ -134,13 +134,15 @@ watch(
             <div class="flex gap-2">
                 <div class="relative w-full">
                     <div
+                        aria-hidden="true"
                         class="absolute top-2.5 left-2.5 text-muted-foreground"
                     >
                         <TicketPercent class="h-4 w-4" />
                     </div>
                     <Input
                         v-model="voucherCode"
-                        placeholder="Masukkan kode offer"
+                        aria-label="Kode voucher"
+                        placeholder="Masukkan kode voucher"
                         class="pl-9"
                         :disabled="!!appliedVoucherCode"
                         @keyup.enter="checkVoucher"
@@ -148,27 +150,39 @@ watch(
                 </div>
                 <Button
                     v-if="!appliedVoucherCode"
+                    type="button"
                     variant="secondary"
                     @click="checkVoucher"
                     :disabled="isCheckingVoucher || !voucherCode"
                 >
                     <Loader2
                         v-if="isCheckingVoucher"
+                        aria-hidden="true"
                         class="h-4 w-4 animate-spin"
                     />
                     <span v-else>Gunakan</span>
                 </Button>
-                <Button v-else variant="destructive" @click="removeVoucher">
+                <Button
+                    v-else
+                    type="button"
+                    variant="destructive"
+                    @click="removeVoucher"
+                >
                     Hapus
                 </Button>
             </div>
-            <p v-if="voucherError" class="mt-2 text-xs text-red-500">
-                {{ voucherError }}
-            </p>
-            <p v-if="appliedVoucherCode" class="mt-2 text-xs text-green-500">
-                Voucher berhasil digunakan! Hemat
-                {{ formatCurrency(discountAmount) }}
-            </p>
+            <div role="status" aria-live="polite">
+                <p v-if="voucherError" class="mt-2 text-xs text-red-500">
+                    {{ voucherError }}
+                </p>
+                <p
+                    v-if="appliedVoucherCode"
+                    class="mt-2 text-xs text-green-500"
+                >
+                    Voucher berhasil digunakan! Hemat
+                    {{ formatCurrency(discountAmount) }}
+                </p>
+            </div>
         </div>
 
         <div
@@ -225,7 +239,7 @@ watch(
                     "
                     class="flex justify-between"
                 >
-                    <span class="text-muted-foreground">Fee:</span>
+                    <span class="text-muted-foreground">Biaya Admin:</span>
                     <span class="font-medium text-foreground">
                         {{
                             formatCurrency(

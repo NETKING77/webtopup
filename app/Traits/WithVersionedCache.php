@@ -21,7 +21,27 @@ trait WithVersionedCache
      */
     protected function cacheGroupVersion(CacheGroupEnum $group): int
     {
-        return (int) Cache::rememberForever($this->cacheVersionKey($group), fn () => 1);
+        $hasRequest = app()->bound('request');
+
+        if ($hasRequest) {
+            /** @var array<string, int> $versions */
+            $versions = request()->attributes->get('_cache_versions', []);
+
+            if (isset($versions[$group->value])) {
+                return $versions[$group->value];
+            }
+        }
+
+        $version = (int) Cache::rememberForever($this->cacheVersionKey($group), fn () => 1);
+
+        if ($hasRequest) {
+            /** @var array<string, int> $versions */
+            $versions = request()->attributes->get('_cache_versions', []);
+            $versions[$group->value] = $version;
+            request()->attributes->set('_cache_versions', $versions);
+        }
+
+        return $version;
     }
 
     /**
@@ -43,16 +63,34 @@ trait WithVersionedCache
     }
 
     /**
+     * Remember a value within a cache group using a single fast cache lookup.
+     */
+    protected function rememberVersioned(CacheGroupEnum $group, string $key, int $ttl, Closure $callback): mixed
+    {
+        return Cache::remember($this->versionedCacheKey($group, $key), $ttl, $callback);
+    }
+
+    /**
      * Invalidate every cache entry belonging to the given groups.
      */
     protected function flushCacheGroup(CacheGroupEnum ...$groups): void
     {
+        $hasRequest = app()->bound('request');
+        /** @var array<string, int> $versions */
+        $versions = $hasRequest ? request()->attributes->get('_cache_versions', []) : [];
+
         foreach ($groups as $group) {
             $versionKey = $this->cacheVersionKey($group);
 
             if (Cache::increment($versionKey) === false) {
                 Cache::forever($versionKey, 1);
             }
+
+            unset($versions[$group->value]);
+        }
+
+        if ($hasRequest) {
+            request()->attributes->set('_cache_versions', $versions);
         }
     }
 

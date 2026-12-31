@@ -50,7 +50,10 @@ const hasServerDropdown = computed(
         <p
             class="mb-6 flex items-center gap-2 rounded-md bg-secondary p-3 text-sm text-muted-foreground"
         >
-            <CircleAlert class="h-4 w-4 flex-shrink-0 text-destructive" />
+            <CircleAlert
+                aria-hidden="true"
+                class="h-4 w-4 flex-shrink-0 text-destructive"
+            />
             Pastikan data akun yang kamu masukkan benar.
         </p>
 
@@ -122,10 +125,13 @@ const hasServerDropdown = computed(
 
         <div
             v-if="isLoadingCheck || resolvedUsername || checkError"
+            role="status"
+            aria-live="polite"
             class="mt-4 flex items-center gap-2 rounded-lg border bg-muted/50 p-3 text-sm"
         >
             <Loader2
                 v-if="isLoadingCheck"
+                aria-hidden="true"
                 class="h-4 w-4 animate-spin text-muted-foreground"
             />
             <div v-if="resolvedUsername" class="font-medium text-green-600">

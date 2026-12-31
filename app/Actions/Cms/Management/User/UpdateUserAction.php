@@ -2,6 +2,7 @@
 
 namespace App\Actions\Cms\Management\User;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
 
 class UpdateUserAction
@@ -16,6 +17,8 @@ class UpdateUserAction
         if (isset($data['role'])) {
             $user->syncRoles([$data['role']]);
         }
+
+        HandleInertiaRequests::forgetUserAuthCache($user->id);
 
         return $updated;
     }

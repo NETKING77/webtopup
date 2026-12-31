@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Order\Order;
+use App\Models\Support\SupportConversation;
 use App\Models\User;
 use App\Models\Voucher\Voucher;
 use App\Models\Web\Faq;
@@ -68,13 +69,14 @@ class PermissionSeeder extends Seeder
         'create'.Voucher::class,
         'update'.Voucher::class,
         'delete'.Voucher::class,
+        'view'.SupportConversation::class,
+        'show'.SupportConversation::class,
+        'update'.SupportConversation::class,
+        'delete'.SupportConversation::class,
     ];
 
-    // List user permissions
-    private $userPermissions = [
-        'view'.User::class,
-        'update'.User::class,
-    ];
+    // Regular storefront users do not receive CMS management permissions
+    private $userPermissions = [];
 
     /**
      * Run the database seeds.
@@ -92,6 +94,11 @@ class PermissionSeeder extends Seeder
         $roleAdmin = Role::findOrCreate('admin', $this->guardName);
         $roleUser = Role::findOrCreate('user', $this->guardName);
 
+        // Assign permissions to roles in bulk to avoid repeated cache invalidation per permission
+        $userRolePermissions = [];
+        $adminRolePermissions = [];
+        $superAdminRolePermissions = [];
+
         // Loop through each model and create permissions
         foreach ($this->prefixPermission as $permission) {
             foreach ($models as $model) {
@@ -104,22 +111,23 @@ class PermissionSeeder extends Seeder
                         'guard_name' => $this->guardName,
                     ]);
 
-                // Assign permissions to roles
-                if (in_array($permissionName, $this->userPermissions)) {
-                    $roleUser->givePermissionTo($permissionName);
+                if (in_array($permissionName, $this->userPermissions, true)) {
+                    $userRolePermissions[] = $permissionName;
                 }
 
-                // Assign permissions to admin role
-                if (in_array($permissionName, $this->adminPermissions)) {
-                    $roleAdmin->givePermissionTo($permissionName);
+                if (in_array($permissionName, $this->adminPermissions, true)) {
+                    $adminRolePermissions[] = $permissionName;
                 }
 
-                // Exclude superadmin permissions
-                if (! in_array($permissionName, $this->superAdminExcludePermission)) {
-                    $roleSuperAdmin->givePermissionTo($permissionName);
+                if (! in_array($permissionName, $this->superAdminExcludePermission, true)) {
+                    $superAdminRolePermissions[] = $permissionName;
                 }
             }
         }
+
+        $roleUser->syncPermissions($userRolePermissions);
+        $roleAdmin->syncPermissions($adminRolePermissions);
+        $roleSuperAdmin->syncPermissions($superAdminRolePermissions);
     }
 
     /**

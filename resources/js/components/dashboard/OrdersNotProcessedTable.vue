@@ -29,18 +29,18 @@ defineProps<{
 <template>
     <Card class="flex flex-col">
         <CardHeader>
-            <CardTitle>Not Processed</CardTitle>
+            <CardTitle>Belum Diproses</CardTitle>
             <CardDescription>
-                New orders waiting tobe processed.
+                Pesanan baru yang menunggu untuk diproses.
             </CardDescription>
         </CardHeader>
         <CardContent class="flex-1">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Reference</TableHead>
+                        <TableHead>Referensi</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead class="text-right">Action</TableHead>
+                        <TableHead class="text-right">Aksi</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -65,10 +65,10 @@ defineProps<{
                             >
                                 {{
                                     order.payment_status === 2
-                                        ? 'Paid'
+                                        ? 'Lunas'
                                         : order.payment_status === 0
-                                          ? 'Pending'
-                                          : 'Failed'
+                                          ? 'Menunggu'
+                                          : 'Gagal'
                                 }}
                             </Badge>
                         </TableCell>
@@ -82,14 +82,14 @@ defineProps<{
                                 "
                             >
                                 <Button variant="outline" size="sm">
-                                    Process
+                                    Proses
                                 </Button>
                             </Link>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="orders.length === 0">
                         <TableCell colspan="3" class="h-24 text-center">
-                            No pending orders.
+                            Tidak ada pesanan yang menunggu diproses.
                         </TableCell>
                     </TableRow>
                 </TableBody>

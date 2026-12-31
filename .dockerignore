@@ -7,7 +7,10 @@
 # Environment files (injected at runtime)
 .env
 .env.*
+**/.env
+**/.env.*
 !.env.example
+cpanel-release/
 
 # Dependencies (rebuilt inside Docker)
 node_modules

@@ -37,13 +37,13 @@ const getStatusLabel = (status: number, type: string) => {
     if (type === 'payment') {
         switch (status) {
             case 0:
-                return 'Pending';
+                return 'Menunggu';
             case 2:
                 return 'Lunas';
             case -1:
                 return 'Dibatalkan';
             case -2:
-                return 'Kadaluarsa';
+                return 'Kedaluwarsa';
             default:
                 return 'Tidak Diketahui';
         }
@@ -56,7 +56,7 @@ const getStatusLabel = (status: number, type: string) => {
             case 3:
                 return 'Gagal';
             default:
-                return 'Pending';
+                return 'Menunggu';
         }
     }
 };

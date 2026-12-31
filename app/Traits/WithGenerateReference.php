@@ -9,15 +9,15 @@ trait WithGenerateReference
 {
     public function generateReference(Model|Builder $model, string $prefix = '', string $suffix = '', $field = 'ref_number'): array
     {
-        $reference = $prefix;
-        $latest = $model->orderBy($field, 'desc')->first();
-        $latest = $latest ? $latest->{$field} : 0;
+        $latest = $model->newQuery()->orderBy($field, 'desc')->lockForUpdate()->first();
+        $nextNumber = ($latest ? (int) $latest->{$field} : 0) + 1;
+        $entropy = strtoupper(bin2hex(random_bytes(4)));
 
-        $reference = $reference.str_pad($latest + 1, 5, '0', STR_PAD_LEFT).$suffix;
+        $reference = $prefix.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT).'-'.$entropy.$suffix;
 
         return [
             'code' => $reference,
-            'number' => $latest + 1,
+            'number' => $nextNumber,
         ];
     }
 }

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useFilter } from '@/composables/useFilter';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
 import { OrderDataItem } from '@/types/cms/main';
@@ -37,23 +38,23 @@ const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 const { updateParams } = useFilter();
 
-const title = 'Gift Orders';
-const description = 'Manage and monitor all gift orders placed by customers.';
+const title = 'Gift Order';
+const description = 'Kelola dan pantau semua pesanan Gift Order dari pelanggan.';
 
 const columns = [
-    { label: 'Reference', key: 'reference', sortable: true },
-    { label: 'Customer', key: 'name', sortable: true },
+    { label: 'Referensi', key: 'reference', sortable: true },
+    { label: 'Pelanggan', key: 'name', sortable: true },
     {
-        label: 'Payment',
+        label: 'Pembayaran',
         key: 'payment_status',
         actualKey: 'gift_status',
         sortable: true,
     },
-    { label: 'Gift Status', key: 'gift_status', sortable: false },
-    { label: 'Created At', key: 'created_at', sortable: true },
-    { label: 'Expired At', key: 'expired_at', sortable: false },
+    { label: 'Status Gift', key: 'gift_status', sortable: false },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
+    { label: 'Kedaluwarsa Pada', key: 'expired_at', sortable: false },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -85,10 +86,11 @@ const selectedOrders = ref<(string | number)[]>([]);
 const isArchivingAll = ref(false);
 const handleArchiveAll = () => {
     confirm({
-        title: 'Archive All',
-        text: 'Are you sure you want to archive all Gift Orders? This action cannot be undone.',
+        title: 'Arsipkan Semua',
+        text: 'Apakah Anda yakin ingin mengarsipkan semua Gift Order? Tindakan ini tidak dapat dibatalkan.',
         icon: 'warning',
-        confirmButtonText: 'Yes, archive all!',
+        confirmButtonText: 'Ya, arsipkan semua!',
+        cancelButtonText: 'Batal',
     }).then((result) => {
         if (result.isConfirmed) {
             isArchivingAll.value = true;
@@ -101,7 +103,7 @@ const handleArchiveAll = () => {
                         selectedOrders.value = [];
                         toast.fire({
                             icon: 'success',
-                            title: 'All gift orders archived successfully.',
+                            title: 'Semua Gift Order berhasil diarsipkan.',
                         });
                     },
                     onFinish: () => {
@@ -117,10 +119,11 @@ const bulkArchive = () => {
     if (selectedOrders.value.length === 0) return;
 
     confirm({
-        title: 'Archive Selected',
-        text: `Are you sure you want to archive ${selectedOrders.value.length} selected orders?`,
+        title: 'Arsipkan Terpilih',
+        text: `Apakah Anda yakin ingin mengarsipkan ${selectedOrders.value.length} pesanan terpilih?`,
         icon: 'warning',
-        confirmButtonText: 'Yes, archive them!',
+        confirmButtonText: 'Ya, arsipkan!',
+        cancelButtonText: 'Batal',
     }).then((result) => {
         if (result.isConfirmed) {
             router.post(
@@ -132,7 +135,7 @@ const bulkArchive = () => {
                         selectedOrders.value = [];
                         toast.fire({
                             icon: 'success',
-                            title: 'Selected orders archived successfully.',
+                            title: 'Pesanan terpilih berhasil diarsipkan.',
                         });
                     },
                 },
@@ -164,12 +167,14 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
         page: 1,
     });
 };
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <div class="flex items-center gap-2">
@@ -179,7 +184,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                         @click="handleArchiveAll"
                         :disabled="isArchivingAll"
                     >
-                        Archive All
+                        Arsipkan Semua
                     </Button>
                     <Button
                         v-if="
@@ -190,7 +195,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                         @click="bulkArchive"
                     >
                         <Archive class="h-4 w-4" />
-                        Archive Selected ({{ selectedOrders.length }})
+                        Arsipkan Terpilih ({{ selectedOrders.length }})
                     </Button>
                     <ModalLink
                         :href="create().url"
@@ -199,7 +204,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                     >
                         <Button>
                             <Plus class="h-4 w-4" />
-                            Create
+                            Buat
                         </Button>
                     </ModalLink>
                 </div>
@@ -268,10 +273,10 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                             {{
                                 row.payment_status === 2 ||
                                 row.payment_status === 1
-                                    ? 'Successful'
+                                    ? 'Berhasil'
                                     : row.payment_status === 0
-                                      ? 'Pending'
-                                      : 'Failed'
+                                      ? 'Menunggu'
+                                      : 'Gagal'
                             }}
                         </span>
                     </div>
@@ -287,7 +292,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                                     !row.submited.gift_send,
                             }"
                         >
-                            {{ row.submited.gift_send ? 'Sent' : 'Not Sent' }}
+                            {{ row.submited.gift_send ? 'Terkirim' : 'Belum Dikirim' }}
                         </span>
 
                         <!-- Countdown -->
@@ -308,7 +313,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                                 "
                                 class="inline-flex animate-pulse items-center rounded-md bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 dark:bg-red-900/30 dark:text-red-400"
                             >
-                                READY TO SEND
+                                SIAP DIKIRIM
                             </span>
                             <span
                                 v-else
@@ -324,7 +329,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                                             .diff(dayjs()) /
                                             (1000 * 60 * 60 * 24),
                                     )
-                                }}d
+                                }} hari
                                 {{
                                     Math.floor(
                                         (dayjs(
@@ -336,7 +341,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                                             (1000 * 60 * 60 * 24)) /
                                             (1000 * 60 * 60),
                                     )
-                                }}h
+                                }} jam
                             </span>
                         </div>
                     </div>
@@ -368,7 +373,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                             <Button
                                 variant="default"
                                 size="icon"
-                                title="Validate Payment"
+                                title="Validasi Pembayaran"
                             >
                                 <CheckCircle class="h-4 w-4" />
                             </Button>
@@ -382,7 +387,7 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                title="View Details"
+                                title="Lihat Detail"
                             >
                                 <Eye class="h-4 w-4" />
                             </Button>
@@ -390,6 +395,5 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

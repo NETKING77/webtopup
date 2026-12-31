@@ -31,7 +31,7 @@ import {
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl, urlIsActive } from '@/lib/utils';
-import { dashboard } from '@/routes/cms';
+import { index as dashboard } from '@/actions/App/Http/Controllers/Cms/DashboardController';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import { InertiaLinkProps, Link, usePage } from '@inertiajs/vue3';
 import { Menu, Search } from 'lucide-vue-next';
@@ -64,7 +64,7 @@ const activeItemStyles = computed(
 
 const mainNavItems: NavItem[] = [
     {
-        name: 'Dashboard',
+        name: 'Dasbor',
         url: dashboard(),
         icon: 'LayoutGrid',
     },
@@ -72,12 +72,12 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
-        name: 'Repository',
+        name: 'Repositori',
         url: 'https://github.com/laravel/vue-starter-kit',
         icon: 'Folder',
     },
     {
-        name: 'Documentation',
+        name: 'Dokumentasi',
         url: 'https://laravel.com/docs/starter-kits#vue',
         icon: 'BookOpen',
     },
@@ -102,7 +102,7 @@ const rightNavItems: NavItem[] = [
                         </SheetTrigger>
                         <SheetContent side="left" class="w-[300px] p-6">
                             <SheetTitle class="sr-only"
-                                >Navigation Menu</SheetTitle
+                                >Menu Navigasi</SheetTitle
                             >
                             <SheetHeader class="flex justify-start text-left">
                                 <AppLogoIcon

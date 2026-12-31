@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models\Support;
+
+use App\Enums\SupportMessageSenderEnum;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SupportMessage extends Model
+{
+    protected $fillable = [
+        'conversation_id',
+        'sender_type',
+        'sender_id',
+        'sender_name',
+        'body',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'sender_type' => SupportMessageSenderEnum::class,
+        ];
+    }
+
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(SupportConversation::class, 'conversation_id');
+    }
+
+    public function sender(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sender_id');
+    }
+}

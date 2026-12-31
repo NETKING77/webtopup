@@ -16,30 +16,30 @@ defineProps<{
     <div class="space-y-6">
         <div class="grid gap-6 md:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="title">Website Title</Label>
+                <Label for="title">Judul Website</Label>
                 <Input
                     id="title"
                     name="value[title]"
                     :default-value="setting?.title"
-                    placeholder="Enter website title"
+                    placeholder="Masukkan judul website"
                 />
                 <InputError :message="errors['value.title']" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email Address</Label>
+                <Label for="email">Alamat Email</Label>
                 <Input
                     id="email"
                     type="email"
                     name="value[email]"
                     :default-value="setting?.email"
-                    placeholder="contact@example.com"
+                    placeholder="kontak@contoh.com"
                 />
                 <InputError :message="errors['value.email']" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="phone">Phone Number</Label>
+                <Label for="phone">Nomor Telepon</Label>
                 <Input
                     id="phone"
                     name="value[phone]"
@@ -50,36 +50,36 @@ defineProps<{
             </div>
 
             <div class="grid gap-2">
-                <Label for="cs">Customer Service</Label>
+                <Label for="cs">Layanan Pelanggan (CS)</Label>
                 <Input
                     id="cs"
                     name="value[cs]"
                     :default-value="setting?.cs"
-                    placeholder="WhatsApp number or contact"
+                    placeholder="Nomor WhatsApp atau kontak"
                 />
                 <InputError :message="errors['value.cs']" />
             </div>
         </div>
 
         <div class="grid gap-2">
-            <Label for="footer_description">Footer Description</Label>
+            <Label for="footer_description">Deskripsi Footer</Label>
             <Textarea
                 id="footer_description"
                 name="value[footer_description]"
                 :default-value="setting?.footer_description"
-                placeholder="Enter footer description"
+                placeholder="Masukkan deskripsi footer"
                 rows="3"
             />
             <InputError :message="errors['value.footer_description']" />
         </div>
 
-        <div class="grid gap-6 md:grid-cols-3">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <ImageUploadPreview
                 input-id="logo"
                 input-name="value[logo]"
-                label="Website Logo"
-                description="Upload website logo"
-                :max-size="2"
+                label="Logo Website"
+                description="Unggah logo website"
+                :max-size="10"
                 preview-height="100px"
                 :initial-preview="setting?.logo || ''"
                 :errors="errors['value.logo']"
@@ -88,9 +88,9 @@ defineProps<{
             <ImageUploadPreview
                 input-id="icon"
                 input-name="value[icon]"
-                label="App Icon"
-                description="Upload app icon (square)"
-                :max-size="2"
+                label="Ikon Aplikasi"
+                description="Unggah ikon aplikasi (persegi)"
+                :max-size="10"
                 preview-height="100px"
                 :initial-preview="setting?.icon || ''"
                 :errors="errors['value.icon']"
@@ -100,11 +100,22 @@ defineProps<{
                 input-id="favicon"
                 input-name="value[favicon]"
                 label="Favicon"
-                description="Upload favicon"
-                :max-size="1"
+                description="Unggah favicon"
+                :max-size="10"
                 preview-height="100px"
                 :initial-preview="setting?.favicon || ''"
                 :errors="errors['value.favicon']"
+            />
+
+            <ImageUploadPreview
+                input-id="footer_logo"
+                input-name="value[footer_logo]"
+                label="Logo Footer"
+                description="Unggah logo footer"
+                :max-size="10"
+                preview-height="100px"
+                :initial-preview="setting?.footer_logo || ''"
+                :errors="errors['value.footer_logo']"
             />
         </div>
     </div>

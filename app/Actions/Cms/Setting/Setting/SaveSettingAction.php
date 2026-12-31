@@ -12,60 +12,62 @@ class SaveSettingAction
     use WithSaveFile;
 
     /**
+     * Setting keys that represent uploaded image paths and their filename prefixes.
+     *
+     * @var array<string, string>
+     */
+    private const IMAGE_FIELDS = [
+        'manual_transfer_bank_logo' => 'transfer_bank_logo_',
+        'logo' => 'logo_',
+        'icon' => 'icon_',
+        'favicon' => 'favicon_',
+        'footer_logo' => 'footer_logo_',
+        'maintenance_image' => 'maintenance_image_',
+    ];
+
+    /**
      * Handle the action.
      */
     public function handle(array $data): bool
     {
-        // Forget the cache for global settings to ensure that the updated settings are reflected immediately.
-        Cache::forget('global:settings');
+        $incoming = $data['value'] ?? [];
+
+        foreach (self::IMAGE_FIELDS as $field => $prefix) {
+            if (! array_key_exists($field, $incoming)) {
+                continue;
+            }
+
+            $value = $incoming[$field];
+
+            if ($value instanceof UploadedFile) {
+                $file = $this->saveFile(
+                    file: $value,
+                    base_file_name: $prefix.time(),
+                );
+                $incoming[$field] = '/storage/'.$file;
+            } elseif ($value === null || $value === '') {
+                unset($incoming[$field]);
+            }
+        }
 
         $setting = Setting::first();
 
-        if ($data['value']['manual_transfer_bank_logo'] ?? null instanceof UploadedFile) {
-            $file = $this->saveFile(
-                file: $data['value']['manual_transfer_bank_logo'],
-                base_file_name: 'transfer_bank_logo_'.time(),
-            );
-            $data['value']['manual_transfer_bank_logo'] = '/storage/'.$file;
+        if (! $setting) {
+            Setting::create(['value' => $incoming]);
+            Cache::forget('global:settings');
+
+            return true;
         }
 
-        if ($data['value']['logo'] ?? null instanceof UploadedFile) {
-            $file = $this->saveFile(
-                file: $data['value']['logo'],
-                base_file_name: 'logo_'.time(),
-            );
-            $data['value']['logo'] = '/storage/'.$file;
-        }
-
-        if ($data['value']['icon'] ?? null instanceof UploadedFile) {
-            $file = $this->saveFile(
-                file: $data['value']['icon'],
-                base_file_name: 'icon_'.time(),
-            );
-            $data['value']['icon'] = '/storage/'.$file;
-        }
-
-        if ($data['value']['favicon'] ?? null instanceof UploadedFile) {
-            $file = $this->saveFile(
-                file: $data['value']['favicon'],
-                base_file_name: 'favicon_'.time(),
-            );
-            $data['value']['favicon'] = '/storage/'.$file;
-        }
-
-        if ($data['value']['maintenance_image'] ?? null instanceof UploadedFile) {
-            $file = $this->saveFile(
-                file: $data['value']['maintenance_image'],
-                base_file_name: 'maintenance_image_'.time(),
-            );
-            $data['value']['maintenance_image'] = '/storage/'.$file;
-        }
-
-        return $setting->update([
+        $updated = $setting->update([
             'value' => [
-                ...$setting->value,
-                ...$data['value'],
+                ...($setting->value ?? []),
+                ...$incoming,
             ],
         ]);
+
+        Cache::forget('global:settings');
+
+        return $updated;
     }
 }

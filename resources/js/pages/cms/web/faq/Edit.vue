@@ -34,10 +34,10 @@ const answer = ref<string>(props.faq.answer);
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Edit Faq</h2>
+            <h2 class="text-lg font-medium">Edit FAQ</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Edit the Faq details by modifying the form below.
+                Ubah detail FAQ melalui formulir di bawah ini.
             </p>
 
             <Form
@@ -47,7 +47,7 @@ const answer = ref<string>(props.faq.answer);
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Faq updated successfully.',
+                            title: 'FAQ berhasil diperbarui.',
                         });
                         close();
                     }
@@ -55,9 +55,9 @@ const answer = ref<string>(props.faq.answer);
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="question">Question</Label>
+                    <Label for="question">Pertanyaan</Label>
                     <InputDescription>
-                        The question of the Faq.
+                        Pertanyaan FAQ.
                     </InputDescription>
                     <Input
                         id="question"
@@ -79,9 +79,9 @@ const answer = ref<string>(props.faq.answer);
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="answer">Answer</Label>
+                    <Label for="answer">Jawaban</Label>
                     <InputDescription>
-                        The answer of the Faq.
+                        Jawaban FAQ.
                     </InputDescription>
                     <Input
                         id="answer"
@@ -102,8 +102,10 @@ const answer = ref<string>(props.faq.answer);
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="order">Order</Label>
-                    <InputDescription> The order of the Faq. </InputDescription>
+                    <Label for="order">Urutan</Label>
+                    <InputDescription>
+                        Urutan tampilan FAQ.
+                    </InputDescription>
                     <Input
                         id="order"
                         name="order"
@@ -119,15 +121,15 @@ const answer = ref<string>(props.faq.answer);
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
                     <InputDescription>
-                        Select the status of the faq.
+                        Pilih status FAQ.
                     </InputDescription>
                     <Select name="status" :default-value="String(faq.status)">
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -136,7 +138,7 @@ const answer = ref<string>(props.faq.answer);
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

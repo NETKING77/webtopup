@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,7 +21,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $proxies = trim($trustedProxies) === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
+            $middleware->trustProxies(at: $proxies);
+        }
+
+        $appHost = parse_url((string) env('APP_URL', ''), PHP_URL_HOST);
+        if (is_string($appHost) && $appHost !== '' && ! in_array($appHost, ['localhost', '127.0.0.1'], true)) {
+            $middleware->trustHosts(at: [$appHost]);
+        }
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [
             HandleAppearance::class,
@@ -41,7 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
                     'code' => 404,
-                    'message' => 'Resource not found',
+                    'message' => 'Data tidak ditemukan.',
                 ], 404);
             }
         });
@@ -49,7 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
                     'code' => 403,
-                    'message' => 'This action is unauthorized.',
+                    'message' => 'Anda tidak memiliki izin untuk melakukan tindakan ini.',
                 ], 403);
             }
         });
@@ -57,7 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
                     'code' => 429,
-                    'message' => 'Too many attempts, please try again later.',
+                    'message' => 'Terlalu banyak percobaan. Silakan coba lagi nanti.',
                 ], 429);
             }
         });

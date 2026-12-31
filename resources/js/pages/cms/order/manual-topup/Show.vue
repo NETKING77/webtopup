@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { index } from '@/actions/App/Http/Controllers/Cms/Order/ManualTopupOrderController';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { Head } from '@inertiajs/vue3';
 import { BreadcrumbItem } from '@/types';
 import { OrderDataItem } from '@/types/cms/main';
 import dayjs from 'dayjs';
@@ -17,24 +19,27 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Gift Orders', href: index().url },
+    { title: 'Manual Topup', href: index().url },
     { title: props.order.reference, href: '#' },
 ];
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbs);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs" title="Gift Order Detail">
-        <div class="container mx-auto py-6">
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="container mx-auto py-6">
+        <Head title="Detail Manual Topup" />
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <!-- Left Column: Order Information -->
                 <div class="space-y-6 lg:col-span-2">
                     <!-- Header -->
                     <div>
                         <h1 class="text-2xl font-bold">
-                            Order {{ order.reference }}
+                            Pesanan {{ order.reference }}
                         </h1>
                         <p class="text-sm text-muted-foreground">
-                            Created on
+                            Dibuat pada
                             {{
                                 dayjs(order.created_at).format(
                                     'DD MMMM YYYY, HH:mm',
@@ -57,7 +62,6 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <div class="space-y-6 lg:col-span-1">
                     <OrderNotificationsCard :order="order" />
                 </div>
-            </div>
         </div>
-    </AppLayout>
+    </div>
 </template>

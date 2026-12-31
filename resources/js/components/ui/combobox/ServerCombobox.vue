@@ -109,8 +109,14 @@ watch(
                 :model-value="inputValue"
                 @update:model-value="onInputUpdate"
             />
-            <ComboboxTrigger class="focus:outline-none">
-                <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
+            <ComboboxTrigger
+                aria-label="Tampilkan daftar server"
+                class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+                <ChevronsUpDown
+                    aria-hidden="true"
+                    class="h-4 w-4 shrink-0 opacity-50"
+                />
             </ComboboxTrigger>
         </ComboboxAnchor>
 

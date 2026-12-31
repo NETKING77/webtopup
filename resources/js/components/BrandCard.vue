@@ -4,14 +4,20 @@ import { PPOBBrandDataItem } from '@/types/cms/ppob';
 import { Link } from '@inertiajs/vue3';
 import { ShoppingBag } from 'lucide-vue-next';
 
-const props = defineProps<{
-    brand: PPOBBrandDataItem;
-}>();
+const props = withDefaults(
+    defineProps<{
+        brand: PPOBBrandDataItem;
+        eager?: boolean;
+    }>(),
+    {
+        eager: false,
+    },
+);
 </script>
 
 <template>
     <div
-        class="group relative overflow-hidden rounded-lg border border-border/50 bg-card shadow-md transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:shadow-xl"
+        class="group relative overflow-hidden rounded-lg border border-border/50 bg-card shadow-md transition-[transform,border-color,box-shadow] duration-200 hover:scale-105 hover:border-primary/50 hover:shadow-xl"
     >
         <Link
             :href="
@@ -19,6 +25,7 @@ const props = defineProps<{
                     brand: brand.slug,
                 }).url
             "
+            prefetch
         >
             <!-- Brand Image -->
             <div class="relative aspect-[3/4] overflow-hidden bg-muted">
@@ -27,7 +34,9 @@ const props = defineProps<{
                     :src="brand.image"
                     :alt="brand.name"
                     class="h-full w-full object-cover"
-                    loading="lazy"
+                    :loading="props.eager ? 'eager' : 'lazy'"
+                    :fetchpriority="props.eager ? 'high' : undefined"
+                    :decoding="props.eager ? 'sync' : 'async'"
                 />
                 <div
                     v-else

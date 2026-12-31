@@ -7,16 +7,61 @@ use App\Http\Controllers\Controller;
 use App\Models\PPOB\PPOBBrand;
 use App\Models\Web\Faq;
 use App\Traits\WithVersionedCache;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Inertia\Response;
 
 class BrandController extends Controller
 {
     use WithVersionedCache;
 
+    public function search(Request $request): JsonResponse
+    {
+        $rawQuery = $request->query('q');
+        $query = is_string($rawQuery) ? trim(mb_substr($rawQuery, 0, 100)) : '';
+
+        if ($query === '') {
+            return response()->json(['data' => []]);
+        }
+
+        $brands = PPOBBrand::query()
+            ->select(['id', 'p_p_o_b_category_id', 'name', 'slug', 'order'])
+            ->with([
+                'category:id,name,slug',
+                'media',
+            ])
+            ->where('status', true)
+            ->searchStorefront($query)
+            ->orderBy('order')
+            ->limit(8)
+            ->get()
+            ->map(fn (PPOBBrand $brand) => [
+                'id' => $brand->id,
+                'name' => $brand->name,
+                'slug' => $brand->slug,
+                'image' => $brand->getFirstMediaUrl('image'),
+                'category' => $brand->category ? [
+                    'name' => $brand->category->name,
+                    'slug' => $brand->category->slug,
+                ] : null,
+            ])
+            ->values();
+
+        return response()->json([
+            'data' => $brands,
+        ]);
+    }
+
     public function show(PPOBBrand $brand): Response
     {
+        abort_unless((bool) $brand->status, 404);
+
         $brand = $this->flexibleVersioned(CacheGroupEnum::BRANDS, "detail:{$brand->slug}", [1800, 3600], function () use ($brand) {
-            $brand->load(['products.media', 'category']);
+            $brand->load([
+                'products' => fn ($query) => $query->where('status', true)->with('media'),
+                'category',
+                'media',
+            ]);
 
             $brand->image = $brand->getFirstMediaUrl('image');
             $brand->banner = $brand->getFirstMediaUrl('banner');
@@ -36,13 +81,15 @@ class BrandController extends Controller
             return Faq::where('status', true)->orderBy('order', 'asc')->get();
         });
 
-        $settingTitle = getSetting('title');
-        $settingFavicon = getSetting('favicon') ?: '/favicon.svg';
+        $setting = getSetting();
+        $settingTitle = $setting['title'] ?? null;
+        $settingFavicon = ($setting['favicon'] ?? null) ?: '/favicon.svg';
 
         return inertia()->render('main/BrandDetail', [
             'brand' => $brand,
             'faqs' => $faqs,
         ])->withViewData([
+            'lcpImage' => $brand->banner ?: $brand->image,
             'meta' => [
                 'title' => "{$brand->name} - Top Up Murah & Cepat | {$settingTitle}",
                 'description' => "Top up {$brand->name} termurah dan terpercaya di {$settingTitle}. Proses instan, tersedia berbagai metode pembayaran.",

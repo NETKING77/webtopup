@@ -14,100 +14,100 @@ defineProps<{
     <div class="space-y-6">
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="template_checkout">Checkout Template</Label>
+                <Label for="template_checkout">Template Checkout</Label>
                 <Textarea
                     id="template_checkout"
                     name="value[template_checkout]"
                     :default-value="setting?.template_checkout"
-                    placeholder="WhatsApp template for checkout"
+                    placeholder="Template WhatsApp untuk checkout"
                     rows="8"
                 />
                 <InputError :message="errors['value.template_checkout']" />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {app_name}, {order_id}, {product},
+                    Variabel yang tersedia: {app_name}, {order_id}, {product},
                     {total}, {link}, {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_payment_confirmation"
-                    >Payment Confirmation Template</Label
+                    >Template Konfirmasi Pembayaran</Label
                 >
                 <Textarea
                     id="template_payment_confirmation"
                     name="value[template_payment_confirmation]"
                     :default-value="setting?.template_payment_confirmation"
-                    placeholder="WhatsApp template for payment confirmation"
+                    placeholder="Template WhatsApp untuk konfirmasi pembayaran"
                     rows="8"
                 />
                 <InputError
                     :message="errors['value.template_payment_confirmation']"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id},
+                    Variabel yang tersedia: {customer_name}, {order_id},
                     {app_name}, {link}, {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_payment_rejected"
-                    >Payment Rejected Template</Label
+                    >Template Pembayaran Ditolak</Label
                 >
                 <Textarea
                     id="template_payment_rejected"
                     name="value[template_payment_rejected]"
                     :default-value="setting?.template_payment_rejected"
-                    placeholder="WhatsApp template for payment rejection"
+                    placeholder="Template WhatsApp untuk penolakan pembayaran"
                     rows="8"
                 />
                 <InputError
                     :message="errors['value.template_payment_rejected']"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id}, {link},
+                    Variabel yang tersedia: {customer_name}, {order_id}, {link},
                     {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_order_completed"
-                    >Order Completed Template</Label
+                    >Template Pesanan Selesai</Label
                 >
                 <Textarea
                     id="template_order_completed"
                     name="value[template_order_completed]"
                     :default-value="setting?.template_order_completed"
-                    placeholder="WhatsApp template for completed orders"
+                    placeholder="Template WhatsApp untuk pesanan selesai"
                     rows="8"
                 />
                 <InputError
                     :message="errors['value.template_order_completed']"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id},
+                    Variabel yang tersedia: {customer_name}, {order_id},
                     {app_name}, {link}, {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
-                <Label for="template_order_failed">Order Failed Template</Label>
+                <Label for="template_order_failed">Template Pesanan Gagal</Label>
                 <Textarea
                     id="template_order_failed"
                     name="value[template_order_failed]"
                     :default-value="setting?.template_order_failed"
-                    placeholder="WhatsApp template for failed orders"
+                    placeholder="Template WhatsApp untuk pesanan gagal"
                     rows="8"
                 />
                 <InputError :message="errors['value.template_order_failed']" />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id}, {link},
+                    Variabel yang tersedia: {customer_name}, {order_id}, {link},
                     {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_gift_order_admin_friend_request"
-                    >Gift Order - Admin Friend Request Template</Label
+                    >Pesanan Gift - Template Permintaan Pertemanan Admin</Label
                 >
                 <Textarea
                     id="template_gift_order_admin_friend_request"
@@ -115,7 +115,7 @@ defineProps<{
                     :default-value="
                         setting?.template_gift_order_admin_friend_request
                     "
-                    placeholder="WhatsApp template for gift order admin friend request"
+                    placeholder="Template WhatsApp untuk permintaan pertemanan admin pada pesanan gift"
                     rows="8"
                 />
                 <InputError
@@ -124,13 +124,13 @@ defineProps<{
                     "
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id}, {cs_link}
+                    Variabel yang tersedia: {customer_name}, {order_id}, {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_gift_order_user_friend_confirmation"
-                    >Gift Order - User Friend Confirmation Template</Label
+                    >Pesanan Gift - Template Konfirmasi Pertemanan Pengguna</Label
                 >
                 <Textarea
                     id="template_gift_order_user_friend_confirmation"
@@ -138,7 +138,7 @@ defineProps<{
                     :default-value="
                         setting?.template_gift_order_user_friend_confirmation
                     "
-                    placeholder="WhatsApp template for gift order user friend confirmation"
+                    placeholder="Template WhatsApp untuk konfirmasi pertemanan pengguna pada pesanan gift"
                     rows="8"
                 />
                 <InputError
@@ -149,27 +149,27 @@ defineProps<{
                     "
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id},
+                    Variabel yang tersedia: {customer_name}, {order_id},
                     {app_name}, {cs_link}
                 </p>
             </div>
 
             <div class="grid gap-2">
                 <Label for="template_gift_order_completion"
-                    >Gift Order - Completion Template</Label
+                    >Pesanan Gift - Template Penyelesaian</Label
                 >
                 <Textarea
                     id="template_gift_order_completion"
                     name="value[template_gift_order_completion]"
                     :default-value="setting?.template_gift_order_completion"
-                    placeholder="WhatsApp template for gift order completion"
+                    placeholder="Template WhatsApp untuk penyelesaian pesanan gift"
                     rows="8"
                 />
                 <InputError
                     :message="errors['value.template_gift_order_completion']"
                 />
                 <p class="text-xs text-muted-foreground">
-                    Available variables: {customer_name}, {order_id},
+                    Variabel yang tersedia: {customer_name}, {order_id},
                     {app_name}, {cs_link}
                 </p>
             </div>

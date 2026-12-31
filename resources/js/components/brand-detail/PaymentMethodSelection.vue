@@ -50,7 +50,9 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
         <!-- Payment Type Selector -->
         <div class="mb-4 flex gap-2">
             <button
-                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-all"
+                type="button"
+                :aria-pressed="paymentType === 'automatic'"
+                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors duration-200"
                 :class="
                     paymentType === 'automatic'
                         ? 'border-primary bg-primary/5 text-primary'
@@ -61,7 +63,9 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
                 Otomatis
             </button>
             <button
-                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-all"
+                type="button"
+                :aria-pressed="paymentType === 'manual'"
+                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors duration-200"
                 :class="
                     paymentType === 'manual'
                         ? 'border-primary bg-primary/5 text-primary'
@@ -77,6 +81,8 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
         <div v-if="paymentType === 'manual'" class="space-y-2">
             <button
                 :key="manualBank.id"
+                type="button"
+                :aria-pressed="selectedPayment === manualBank.id"
                 class="flex w-full items-center gap-4 rounded-lg border-2 p-4 transition-all"
                 :class="
                     selectedPayment === manualBank.id
@@ -105,7 +111,7 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
                     </div>
                 </div>
                 <span class="text-sm font-medium text-emerald-500">
-                    Fee: Rp 0
+                    Biaya: Rp 0
                 </span>
             </button>
         </div>
@@ -115,6 +121,8 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
             <button
                 v-for="method in paymentMethods"
                 :key="method.id"
+                type="button"
+                :aria-pressed="selectedPayment === method.id"
                 class="flex w-full items-center gap-4 rounded-lg border-2 p-4 transition-all"
                 :class="
                     selectedPayment === method.id
@@ -133,7 +141,7 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
                     {{ method.name }}
                 </span>
                 <span class="text-sm text-muted-foreground">
-                    Fee:
+                    Biaya:
                     {{
                         method.action === 'multiply'
                             ? `${(method.fee * 100).toFixed(1)}%`

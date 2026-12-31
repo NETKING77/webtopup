@@ -14,13 +14,18 @@ services:
       DB_PORT: "3306"
       DB_DATABASE: ${DB_DATABASE:-webtopup}
       DB_USERNAME: ${DB_USERNAME:-webtopup}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in production}
       REDIS_CLIENT: predis
       REDIS_HOST: redis
       REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in production}
       CACHE_STORE: ${CACHE_STORE:-redis}
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
       SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      SESSION_ENCRYPT: ${SESSION_ENCRYPT:-true}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+      FILESYSTEM_DISK: ${FILESYSTEM_DISK:-local}
+      MEDIA_DISK: ${MEDIA_DISK:-public}
       RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
       APP_NAME: ${APP_NAME:-WebTopup}
       APP_KEY: ${APP_KEY}
@@ -55,15 +60,15 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set in production}
       MYSQL_DATABASE: ${DB_DATABASE:-webtopup}
       MYSQL_USER: ${DB_USERNAME:-webtopup}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in production}
     volumes:
       - db_data:/var/lib/mysql
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set in production}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -72,11 +77,11 @@ services:
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
-    command: redis-server --appendonly yes
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD must be set in production}"]
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"${REDIS_PASSWORD}\" redis-cli ping"]
       interval: 10s
       timeout: 5s
       retries: 5

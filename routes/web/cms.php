@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\Cms\DashboardController;
+use App\Http\Controllers\Cms\HelpController;
+use App\Http\Controllers\Cms\SafeLogViewerController;
 use Illuminate\Support\Facades\Route;
-use Rap2hpoutre\LaravelLogViewer\LogViewerController;
 
 Route::group([
     'prefix' => 'cms',
@@ -14,6 +15,9 @@ Route::group([
 
     // Dashboard Route
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Support Live Chat Routes
+    require 'cms/support.php';
 
     // Web Routes
     require 'cms/web.php';
@@ -30,6 +34,12 @@ Route::group([
     // Management Routes
     require 'cms/management.php';
 
-    // Logs
-    Route::get('logs', [LogViewerController::class, 'index'])->name('logs')->middleware('auth', 'role:superadmin');
+    // Help & Internal SOP Routes
+    Route::get('help', [HelpController::class, 'index'])->name('help.index');
+    Route::put('help/internal-notes', [HelpController::class, 'updateInternalNotes'])
+        ->name('help.internal-notes.update')
+        ->middleware('role:superadmin');
+
+    // Logs (read-only wrapper blocking GET-based CSRF deletion)
+    Route::get('logs', SafeLogViewerController::class)->name('logs')->middleware('auth', 'role:superadmin');
 });

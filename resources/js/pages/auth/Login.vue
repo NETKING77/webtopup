@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
+import TurnstileWidget from '@/components/TurnstileWidget.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -10,21 +11,31 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 defineProps<{
     status?: string;
     canResetPassword: boolean;
     canRegister: boolean;
 }>();
+
+const page = usePage();
+const googleOAuthEnabled = computed(() =>
+    Boolean(page.props.features?.google_oauth),
+);
+const turnstileEnabled = computed(() =>
+    Boolean(page.props.turnstile?.site_key),
+);
+const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
 </script>
 
 <template>
     <AuthBase
-        title="Log in to your account"
-        description="Enter your email and password below to log in"
+        title="Masuk ke akun Anda"
+        description="Masukkan email dan kata sandi Anda di bawah ini untuk masuk"
     >
-        <Head title="Log in" />
+        <Head title="Masuk" />
 
         <div
             v-if="status"
@@ -36,12 +47,13 @@ defineProps<{
         <Form
             v-bind="store.form()"
             :reset-on-success="['password']"
+            @error="turnstileRef?.reset()"
             v-slot="{ errors, processing }"
             class="flex flex-col gap-6"
         >
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
+                    <Label for="email">Alamat Email</Label>
                     <Input
                         id="email"
                         type="email"
@@ -50,21 +62,21 @@ defineProps<{
                         autofocus
                         :tabindex="1"
                         autocomplete="email"
-                        placeholder="email@example.com"
+                        placeholder="email@contoh.com"
                     />
                     <InputError :message="errors.email" />
                 </div>
 
                 <div class="grid gap-2">
                     <div class="flex items-center justify-between">
-                        <Label for="password">Password</Label>
+                        <Label for="password">Kata Sandi</Label>
                         <TextLink
                             v-if="canResetPassword"
                             :href="request()"
                             class="text-sm"
                             :tabindex="5"
                         >
-                            Forgot password?
+                            Lupa kata sandi?
                         </TextLink>
                     </div>
                     <Input
@@ -74,7 +86,7 @@ defineProps<{
                         required
                         :tabindex="2"
                         autocomplete="current-password"
-                        placeholder="Password"
+                        placeholder="Kata sandi"
                     />
                     <InputError :message="errors.password" />
                 </div>
@@ -82,32 +94,63 @@ defineProps<{
                 <div class="flex items-center justify-between">
                     <Label for="remember" class="flex items-center space-x-3">
                         <Checkbox id="remember" name="remember" :tabindex="3" />
-                        <span>Remember me</span>
+                        <span>Ingat saya</span>
                     </Label>
+                </div>
+
+                <div
+                    v-if="turnstileEnabled || errors.cf_turnstile_response"
+                    class="grid gap-1"
+                >
+                    <TurnstileWidget ref="turnstileRef" action="login" />
+                    <InputError :message="errors.cf_turnstile_response" />
                 </div>
 
                 <Button
                     type="submit"
-                    class="mt-4 w-full"
+                    class="mt-2 w-full"
                     :tabindex="4"
                     :disabled="processing"
                     data-test="login-button"
                 >
                     <Spinner v-if="processing" />
-                    Log in
+                    Masuk
                 </Button>
+
+                <template v-if="googleOAuthEnabled">
+                    <div class="relative flex items-center justify-center">
+                        <span class="w-full border-t border-border"></span>
+                        <span
+                            class="bg-background px-2 text-xs text-muted-foreground uppercase"
+                        >
+                            atau
+                        </span>
+                        <span class="w-full border-t border-border"></span>
+                    </div>
+                    <Button variant="outline" class="w-full" as-child>
+                        <a href="/auth/google/redirect">
+                            <svg class="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                                <path
+                                    fill="currentColor"
+                                    d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.74 4.35-5.27 4.35-3.17 0-5.76-2.63-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.78 4.1 14.68 3.2 12.17 3.2 7.11 3.2 3 7.31 3 12.5s4.11 9.3 9.17 9.3c5.29 0 8.8-3.72 8.8-8.95 0-.6-.06-1.15-.16-1.75z"
+                                />
+                            </svg>
+                            Lanjutkan dengan Google
+                        </a>
+                    </Button>
+                </template>
             </div>
 
             <div
                 class="text-center text-sm text-muted-foreground"
                 v-if="canRegister"
             >
-                Don't have an account?
-                <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+                Belum punya akun?
+                <TextLink :href="register()" :tabindex="5">Daftar</TextLink>
             </div>
             <div class="text-center text-sm text-muted-foreground">
-                Go to
-                <TextLink :href="home()" :tabindex="5">homepage</TextLink>
+                Kembali ke
+                <TextLink :href="home()" :tabindex="5">beranda</TextLink>
             </div>
         </Form>
     </AuthBase>

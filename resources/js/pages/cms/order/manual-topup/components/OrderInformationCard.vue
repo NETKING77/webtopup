@@ -13,7 +13,7 @@ defineProps<{
 
 <template>
     <Card class="p-6">
-        <h2 class="mb-4 text-lg font-semibold">Order Information</h2>
+        <h2 class="mb-4 text-lg font-semibold">Informasi Pesanan</h2>
 
         <div class="mb-4 flex items-start gap-4">
             <img
@@ -34,7 +34,7 @@ defineProps<{
                 </p>
                 <div v-if="order.discount_amount > 0" class="mt-1">
                     <p class="text-sm font-medium text-green-600">
-                        Discount: -{{ formatCurrency(order.discount_amount) }}
+                        Diskon: -{{ formatCurrency(order.discount_amount) }}
                     </p>
                     <p
                         v-if="order.voucher_use?.voucher?.code"
@@ -50,7 +50,7 @@ defineProps<{
 
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <Label class="text-muted-foreground">Account ID / Server</Label>
+                <Label class="text-muted-foreground">ID Akun / Server</Label>
                 <p class="font-mono font-medium">
                     {{ order.submited?.account_id || '-' }}
                     {{
@@ -67,7 +67,7 @@ defineProps<{
                 </p>
             </div>
             <div>
-                <Label class="text-muted-foreground">Customer</Label>
+                <Label class="text-muted-foreground">Pelanggan</Label>
                 <p class="font-medium">{{ order.name }}</p>
                 <p class="text-sm text-muted-foreground">
                     {{ order.phone }}

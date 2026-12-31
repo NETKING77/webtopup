@@ -28,10 +28,10 @@ const type = ref<string>('FIXED_AMOUNT');
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create Voucher</h2>
+            <h2 class="text-lg font-medium">Tambah Voucher</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new Voucher by filling out the form below.
+                Buat voucher baru dengan mengisi formulir di bawah ini.
             </p>
 
             <Form
@@ -41,7 +41,7 @@ const type = ref<string>('FIXED_AMOUNT');
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Voucher created successfully.',
+                            title: 'Voucher berhasil dibuat.',
                         });
                         close();
                     }
@@ -49,14 +49,14 @@ const type = ref<string>('FIXED_AMOUNT');
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="code">Code</Label>
+                    <Label for="code">Kode</Label>
                     <InputDescription
-                        >The unique code for the voucher.</InputDescription
+                        >Kode unik untuk voucher.</InputDescription
                     >
                     <Input
                         id="code"
                         name="code"
-                        placeholder="SUMMER2024"
+                        placeholder="PROMO2025"
                         required
                         autofocus
                     />
@@ -64,36 +64,36 @@ const type = ref<string>('FIXED_AMOUNT');
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
+                    <Label for="name">Nama</Label>
                     <InputDescription
-                        >The display name of the voucher.</InputDescription
+                        >Nama tampilan voucher.</InputDescription
                     >
                     <Input
                         id="name"
                         name="name"
-                        placeholder="Summer Sale Voucher"
+                        placeholder="Voucher Promo Spesial"
                         required
                     />
                     <InputError :message="errors.name" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="description">Description (Optional)</Label>
+                    <Label for="description">Deskripsi (Opsional)</Label>
                     <InputDescription
-                        >A brief description of the voucher.</InputDescription
+                        >Deskripsi singkat mengenai voucher.</InputDescription
                     >
                     <Textarea
                         id="description"
                         name="description"
-                        placeholder="Get 20% off for all items."
+                        placeholder="Dapatkan diskon 20% untuk semua produk."
                     />
                     <InputError :message="errors.description" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="type">Type</Label>
+                    <Label for="type">Tipe</Label>
                     <InputDescription
-                        >Select the discount type.</InputDescription
+                        >Pilih tipe diskon.</InputDescription
                     >
                     <!-- We use a hidden input for the actual form submission -->
                     <input type="hidden" name="type" :value="type" />
@@ -102,14 +102,14 @@ const type = ref<string>('FIXED_AMOUNT');
                         @update:model-value="(val) => (type = val)"
                     >
                         <SelectTrigger id="type" class="w-full">
-                            <SelectValue placeholder="Select a type" />
+                            <SelectValue placeholder="Pilih tipe" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="FIXED_AMOUNT"
-                                >Fixed Amount</SelectItem
+                                >Nominal Tetap</SelectItem
                             >
                             <SelectItem value="PERCENTAGE"
-                                >Percentage</SelectItem
+                                >Persentase</SelectItem
                             >
                         </SelectContent>
                     </Select>
@@ -117,9 +117,9 @@ const type = ref<string>('FIXED_AMOUNT');
                 </div>
 
                 <div v-if="type === 'FIXED_AMOUNT'" class="grid gap-2">
-                    <Label for="fixed_amount">Fixed Amount</Label>
+                    <Label for="fixed_amount">Nominal Tetap</Label>
                     <InputDescription
-                        >The fixed discount amount.</InputDescription
+                        >Jumlah diskon nominal tetap.</InputDescription
                     >
                     <MoneyInput
                         id="fixed_amount"
@@ -130,9 +130,9 @@ const type = ref<string>('FIXED_AMOUNT');
                 </div>
 
                 <div v-if="type === 'PERCENTAGE'" class="grid gap-2">
-                    <Label for="percentage">Percentage</Label>
+                    <Label for="percentage">Persentase</Label>
                     <InputDescription
-                        >The discount percentage (0-100).</InputDescription
+                        >Persentase diskon (0-100).</InputDescription
                     >
                     <Input
                         id="percentage"
@@ -146,7 +146,7 @@ const type = ref<string>('FIXED_AMOUNT');
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid gap-2">
-                        <Label for="start_date">Start Date (Optional)</Label>
+                        <Label for="start_date">Tanggal Mulai (Opsional)</Label>
                         <Input
                             id="start_date"
                             name="start_date"
@@ -155,7 +155,7 @@ const type = ref<string>('FIXED_AMOUNT');
                         <InputError :message="errors.start_date" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="end_date">End Date (Optional)</Label>
+                        <Label for="end_date">Tanggal Berakhir (Opsional)</Label>
                         <Input
                             id="end_date"
                             name="end_date"
@@ -168,10 +168,10 @@ const type = ref<string>('FIXED_AMOUNT');
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid gap-2">
                         <Label for="min_purchase_amount"
-                            >Min Purchase Amount (Optional)</Label
+                            >Minimal Pembelian (Opsional)</Label
                         >
                         <InputDescription
-                            >Minimum purchase to use.</InputDescription
+                            >Minimal pembelian untuk menggunakan voucher.</InputDescription
                         >
                         <MoneyInput
                             id="min_purchase_amount"
@@ -181,10 +181,10 @@ const type = ref<string>('FIXED_AMOUNT');
                         <InputError :message="errors.min_purchase_amount" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="usage_limit">Usage Limit (Optional)</Label>
+                        <Label for="usage_limit">Batas Penggunaan (Opsional)</Label>
                         <InputDescription
-                            >Total usage limit (0 for
-                            unlimited).</InputDescription
+                            >Total batas penggunaan (0 untuk tanpa
+                            batas).</InputDescription
                         >
                         <MoneyInput
                             id="usage_limit"
@@ -198,15 +198,15 @@ const type = ref<string>('FIXED_AMOUNT');
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
                     <InputDescription
-                        >Select the status of the voucher.</InputDescription
+                        >Pilih status voucher.</InputDescription
                     >
                     <Select name="status" default-value="1">
                         <SelectTrigger id="status" class="w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -215,7 +215,7 @@ const type = ref<string>('FIXED_AMOUNT');
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

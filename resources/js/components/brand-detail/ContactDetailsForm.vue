@@ -58,12 +58,12 @@ const emit = defineEmits<{
                 </InputDescription>
             </div>
             <div class="sm:col-span-2">
-                <Label for="email">Email (Optional)</Label>
+                <Label for="email">Email (Opsional)</Label>
                 <Input
                     id="email"
                     :model-value="email"
                     type="email"
-                    placeholder="email@example.com"
+                    placeholder="email@contoh.com"
                     class="mt-1"
                     @update:model-value="emit('update:email', $event)"
                 />

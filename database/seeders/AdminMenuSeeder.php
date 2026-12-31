@@ -24,6 +24,7 @@ class AdminMenuSeeder extends Seeder
 
         // Create menu
         $this->dashboardMenu();
+        $this->supportMenu();
         $this->orderMenu();
         $this->webMenu();
     }
@@ -32,7 +33,7 @@ class AdminMenuSeeder extends Seeder
     {
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Dashboard',
+            'name' => 'Dasbor',
             'url' => '/cms/dashboard',
             'icon' => 'LayoutGrid',
             'order' => 1,
@@ -41,11 +42,24 @@ class AdminMenuSeeder extends Seeder
         ]);
     }
 
+    public function supportMenu()
+    {
+        Menu::create([
+            'role_id' => $this->role->id,
+            'name' => 'Live Chat CS',
+            'url' => '/cms/support/chats',
+            'icon' => 'Headphones',
+            'order' => 4,
+            'active_pattern' => '/cms/support',
+            'status' => 1,
+        ]);
+    }
+
     public function orderMenu()
     {
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Topup Orders',
+            'name' => 'Pesanan Top Up',
             'url' => '/cms/order/topup-orders',
             'icon' => 'ShoppingCart',
             'order' => 5,
@@ -54,7 +68,7 @@ class AdminMenuSeeder extends Seeder
         ]);
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Gift Orders',
+            'name' => 'Pesanan Hadiah',
             'url' => '/cms/order/gift-orders',
             'icon' => 'Gift',
             'order' => 6,
@@ -63,7 +77,7 @@ class AdminMenuSeeder extends Seeder
         ]);
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Archive Orders',
+            'name' => 'Arsip Pesanan',
             'url' => '/cms/order/archives',
             'icon' => 'Archive',
             'order' => 8,
@@ -93,7 +107,7 @@ class AdminMenuSeeder extends Seeder
         ]);
         $web->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'FAQs',
+            'name' => 'FAQ',
             'url' => '/cms/web/faqs',
             'order' => 2,
             'active_pattern' => '/cms/web/faqs',
@@ -101,7 +115,7 @@ class AdminMenuSeeder extends Seeder
         ]);
         $web->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Vouchers',
+            'name' => 'Voucher',
             'url' => '/cms/web/vouchers',
             'order' => 3,
             'active_pattern' => '/cms/web/vouchers',

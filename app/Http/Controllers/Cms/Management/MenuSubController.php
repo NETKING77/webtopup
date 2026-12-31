@@ -112,6 +112,7 @@ class MenuSubController extends Controller
     public function edit(Menu $menu, MenuSub $subMenu)
     {
         Gate::authorize('update'.$this->resource);
+        abort_unless($subMenu->menu_id === $menu->id, 404);
 
         return inertia('cms/management/menu-sub/Edit', [
             'subMenu' => $subMenu,
@@ -125,6 +126,7 @@ class MenuSubController extends Controller
     public function update(UpdateMenuSubRequest $request, Menu $menu, MenuSub $subMenu, UpdateMenuSubAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        abort_unless($subMenu->menu_id === $menu->id, 404);
 
         $action->handle($subMenu, $request->validated());
 
@@ -137,6 +139,7 @@ class MenuSubController extends Controller
     public function destroy(Menu $menu, MenuSub $subMenu, DeleteMenuSubAction $action)
     {
         Gate::authorize('delete'.$this->resource);
+        abort_unless($subMenu->menu_id === $menu->id, 404);
 
         $action->handle($subMenu);
 

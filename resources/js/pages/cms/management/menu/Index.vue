@@ -10,6 +10,7 @@ import ResourceTable from '@/components/ResourceTable.vue';
 import { Button } from '@/components/ui/button';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, PaginationItem } from '@/types';
 import { MenuDataItem } from '@/types/cms/management';
@@ -31,12 +32,12 @@ defineProps<{
 const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 
-const title = 'Menu Management';
-const description = 'Manage menus within the application.';
+const title = 'Manajemen Menu';
+const description = 'Kelola daftar menu pada aplikasi.';
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {
-        title: 'Managements',
+        title: 'Manajemen',
         href: '#',
     },
     {
@@ -47,27 +48,28 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
 const columns = [
     { label: 'Role', key: 'roles.name', sortable: true },
-    { label: 'Name', key: 'menus.name', sortable: true },
+    { label: 'Nama', key: 'menus.name', sortable: true },
     { label: 'URL', key: 'menus.url', sortable: true },
     { label: 'Icon', key: 'menus.icon', sortable: true },
-    { label: 'Order', key: 'menus.order', sortable: true },
-    { label: 'Active Pattern', key: 'menus.active_pattern', sortable: true },
+    { label: 'Urutan', key: 'menus.order', sortable: true },
+    { label: 'Pola Aktif', key: 'menus.active_pattern', sortable: true },
     { label: 'Status', key: 'menus.status', sortable: true },
-    { label: 'Created At', key: 'menus.created_at', sortable: true },
+    { label: 'Dibuat Pada', key: 'menus.created_at', sortable: true },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
     },
 ];
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
 
@@ -78,7 +80,7 @@ const columns = [
                 >
                     <Button>
                         <Plus />
-                        Create
+                        Tambah
                     </Button>
                 </ModalLink>
             </div>
@@ -119,7 +121,7 @@ const columns = [
                             'bg-red-100 text-red-800': !row.status,
                         }"
                     >
-                        {{ row.status ? 'Active' : 'Inactive' }}
+                        {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
                     </span>
                 </template>
                 <template #menus.created_at="{ row }">
@@ -136,8 +138,13 @@ const columns = [
                             slideover
                             v-if="hasPermission('update' + resource)"
                         >
-                            <Button variant="ghost" size="icon">
-                                <Pencil class="h-4 w-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Edit menu"
+                            >
+                                <Pencil aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </ModalLink>
                         <Link
@@ -153,15 +160,18 @@ const columns = [
                             </Button>
                         </Link>
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label="Hapus menu"
                             v-if="hasPermission('delete' + resource)"
                             @click="
                                 confirm({
-                                    title: 'Delete Menu?',
-                                    text: 'This action cannot be undone.',
+                                    title: 'Hapus Menu?',
+                                    text: 'Tindakan ini tidak dapat dibatalkan.',
                                     icon: 'warning',
-                                    confirmButtonText: 'Yes, delete it!',
+                                    confirmButtonText: 'Ya, hapus!',
+                                    cancelButtonText: 'Batal',
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         router.delete(
@@ -172,7 +182,7 @@ const columns = [
                                                 onSuccess: () => {
                                                     toast.fire({
                                                         icon: 'success',
-                                                        title: 'Menu deleted.',
+                                                        title: 'Menu berhasil dihapus.',
                                                     });
                                                 },
                                             },
@@ -181,11 +191,13 @@ const columns = [
                                 })
                             "
                         >
-                            <Trash2 class="h-4 w-4 text-destructive" />
+                            <Trash2
+                                aria-hidden="true"
+                                class="h-4 w-4 text-destructive"
+                            />
                         </Button>
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

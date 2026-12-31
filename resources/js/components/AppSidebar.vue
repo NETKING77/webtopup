@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { index as dashboard } from '@/actions/App/Http/Controllers/Cms/DashboardController';
+import { index as helpIndex } from '@/actions/App/Http/Controllers/Cms/HelpController';
+import SafeLogViewerController from '@/actions/App/Http/Controllers/Cms/SafeLogViewerController';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -11,30 +14,41 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard, logs } from '@/routes/cms';
-import { type NavItem } from '@/types';
+import { type AppPageProps, type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
-// Get navigation items
-const page = usePage();
+// Get navigation items reactively so persistent layout stays up to date
+const page = usePage<AppPageProps>();
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-const mainNavItems: NavItem[] = page.props.auth.menus;
+const mainNavItems = computed<NavItem[]>(() => page.props.auth?.menus ?? []);
 
-const footerNavItems: NavItem[] = [
-    {
-        name: 'Log',
-        url: logs().url,
-        icon: 'FileText',
-    },
-    {
-        name: 'Support',
-        url: 'https://karuhundeveloper.com',
-        icon: 'Globe',
-    },
-];
+const isSuperadmin = computed<boolean>(
+    () => page.props.auth?.user?.roles?.includes('superadmin') ?? false,
+);
+
+const footerNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [];
+
+    if (isSuperadmin.value) {
+        items.push({
+            name: 'Log',
+            url: SafeLogViewerController().url,
+            icon: 'FileText',
+            external: true,
+        });
+    }
+
+    items.push({
+        name: 'Bantuan',
+        url: helpIndex().url,
+        icon: 'HelpCircle',
+        active_pattern: helpIndex().url,
+    });
+
+    return items;
+});
 </script>
 
 <template>
@@ -43,7 +57,7 @@ const footerNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link :href="dashboard()" prefetch>
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>

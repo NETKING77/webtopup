@@ -46,26 +46,26 @@ const modalConfig = computed<{
 }>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-Factor Authentication Enabled',
+            title: 'Autentikasi Dua Faktor Aktif',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                'Autentikasi dua faktor kini aktif. Pindai kode QR atau masukkan kunci pengaturan di aplikasi autentikator Anda.',
+            buttonText: 'Tutup',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify Authentication Code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'Verifikasi Kode Autentikasi',
+            description: 'Masukkan kode 6 digit dari aplikasi autentikator Anda',
+            buttonText: 'Lanjutkan',
         };
     }
 
     return {
-        title: 'Enable Two-Factor Authentication',
+        title: 'Aktifkan Autentikasi Dua Faktor',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            'Untuk menyelesaikan pengaktifan autentikasi dua faktor, pindai kode QR atau masukkan kunci pengaturan di aplikasi autentikator Anda',
+        buttonText: 'Lanjutkan',
     };
 });
 
@@ -190,7 +190,7 @@ watch(
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
                             <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                                >atau, masukkan kode secara manual</span
                             >
                         </div>
 
@@ -210,18 +210,30 @@ watch(
                                     <input
                                         type="text"
                                         readonly
+                                        aria-label="Kunci pengaturan manual"
                                         :value="manualSetupKey"
                                         class="h-full w-full bg-background p-3 text-foreground"
                                     />
                                     <button
+                                        type="button"
+                                        :aria-label="
+                                            copied
+                                                ? 'Kunci pengaturan disalin'
+                                                : 'Salin kunci pengaturan'
+                                        "
                                         @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
                                         <Check
                                             v-if="copied"
+                                            aria-hidden="true"
                                             class="w-4 text-green-500"
                                         />
-                                        <Copy v-else class="w-4" />
+                                        <Copy
+                                            v-else
+                                            aria-hidden="true"
+                                            class="w-4"
+                                        />
                                     </button>
                                 </template>
                             </div>
@@ -275,14 +287,14 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    Kembali
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    Konfirmasi
                                 </Button>
                             </div>
                         </div>

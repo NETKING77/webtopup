@@ -24,6 +24,7 @@ class SuperadminMenuSeeder extends Seeder
 
         // Create menu
         $this->dashboardMenu();
+        $this->supportMenu();
         $this->orderMenu();
         $this->ppobMenu();
         $this->webMenu();
@@ -35,7 +36,7 @@ class SuperadminMenuSeeder extends Seeder
     {
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Dashboard',
+            'name' => 'Dasbor',
             'url' => '/cms/dashboard',
             'icon' => 'LayoutGrid',
             'order' => 1,
@@ -44,11 +45,24 @@ class SuperadminMenuSeeder extends Seeder
         ]);
     }
 
+    public function supportMenu()
+    {
+        Menu::create([
+            'role_id' => $this->role->id,
+            'name' => 'Live Chat CS',
+            'url' => '/cms/support/chats',
+            'icon' => 'Headphones',
+            'order' => 4,
+            'active_pattern' => '/cms/support',
+            'status' => 1,
+        ]);
+    }
+
     public function orderMenu()
     {
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Topup Orders',
+            'name' => 'Pesanan Top Up',
             'url' => '/cms/order/topup-orders',
             'icon' => 'ShoppingCart',
             'order' => 5,
@@ -57,7 +71,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Gift Orders',
+            'name' => 'Pesanan Hadiah',
             'url' => '/cms/order/gift-orders',
             'icon' => 'Gift',
             'order' => 6,
@@ -66,7 +80,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Manual Topup Orders',
+            'name' => 'Pesanan Top Up Manual',
             'url' => '/cms/order/manual-topup-orders',
             'icon' => 'CreditCard',
             'order' => 7,
@@ -75,7 +89,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Archive Orders',
+            'name' => 'Arsip Pesanan',
             'url' => '/cms/order/archives',
             'icon' => 'Archive',
             'order' => 8,
@@ -97,7 +111,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $ppob->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Categories',
+            'name' => 'Kategori',
             'url' => '/cms/ppob/categories',
             'order' => 1,
             'active_pattern' => '/cms/ppob/categories',
@@ -105,7 +119,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $ppob->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Brands',
+            'name' => 'Merek',
             'url' => '/cms/ppob/brands',
             'order' => 2,
             'active_pattern' => '/cms/ppob/brands',
@@ -113,7 +127,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $ppob->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Products',
+            'name' => 'Produk',
             'url' => '/cms/ppob/products',
             'order' => 3,
             'active_pattern' => '/cms/ppob/products',
@@ -121,7 +135,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $ppob->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Migrate Products',
+            'name' => 'Migrasi Produk',
             'url' => '/cms/ppob/import-digiflazz',
             'order' => 4,
             'active_pattern' => '/cms/ppob/import-digiflazz',
@@ -150,7 +164,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $web->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'FAQs',
+            'name' => 'FAQ',
             'url' => '/cms/web/faqs',
             'order' => 2,
             'active_pattern' => '/cms/web/faqs',
@@ -158,7 +172,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $web->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Vouchers',
+            'name' => 'Voucher',
             'url' => '/cms/web/vouchers',
             'order' => 3,
             'active_pattern' => '/cms/web/vouchers',
@@ -170,7 +184,7 @@ class SuperadminMenuSeeder extends Seeder
     {
         Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Settings',
+            'name' => 'Pengaturan',
             'url' => '/cms/setting/settings',
             'icon' => 'Settings',
             'order' => 30,
@@ -183,7 +197,7 @@ class SuperadminMenuSeeder extends Seeder
     {
         $management = Menu::create([
             'role_id' => $this->role->id,
-            'name' => 'Managements',
+            'name' => 'Manajemen',
             'url' => '#',
             'icon' => 'Folder',
             'order' => 999,
@@ -192,7 +206,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $management->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Permission',
+            'name' => 'Hak Akses',
             'url' => '/cms/management/permissions',
             'order' => 1,
             'active_pattern' => '/cms/management/permissions',
@@ -200,7 +214,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $management->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'Role',
+            'name' => 'Peran',
             'url' => '/cms/management/roles',
             'order' => 2,
             'active_pattern' => '/cms/management/roles',
@@ -216,7 +230,7 @@ class SuperadminMenuSeeder extends Seeder
         ]);
         $management->subMenu()->create([
             'role_id' => $this->role->id,
-            'name' => 'User',
+            'name' => 'Pengguna',
             'url' => '/cms/management/users',
             'order' => 4,
             'active_pattern' => '/cms/management/users',

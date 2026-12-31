@@ -22,11 +22,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: hsl(220 15% 12%);
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: hsl(0 0% 3.9%);
             }
         </style>
 
@@ -59,8 +59,9 @@
             <meta property="og:image:height" content="630" />
             <meta property="image" content="{{ $meta['image'] }}" />
         @endif
-        <link rel="shortcut icon" href="{{ getSetting('favicon') ?: '/favicon.svg' }}" />
-        <link rel="icon" type="image/svg+xml" href="{{ getSetting('favicon') ?: '/favicon.svg' }}" />
+        @php($favicon = getSetting('favicon') ?: '/favicon.svg')
+        <link rel="shortcut icon" href="{{ $favicon }}" />
+        <link rel="icon" type="image/svg+xml" href="{{ $favicon }}" />
 
         <!-- Twitter -->
         <meta property="twitter:title" content="{{ $meta['title'] ?? config('app.name', 'Laravel') }}" />
@@ -75,8 +76,25 @@
 
         <meta name="robots" content="index, follow" />
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        <link
+            rel="preload"
+            as="style"
+            href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap"
+        />
+        <link
+            href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap"
+            rel="stylesheet"
+            media="print"
+            onload="this.media='all'"
+        />
+        <noscript>
+            <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap" rel="stylesheet" />
+        </noscript>
+
+        @if(! empty($lcpImage))
+            <link rel="preload" as="image" href="{{ $lcpImage }}" fetchpriority="high" />
+        @endif
 
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         @inertiaHead

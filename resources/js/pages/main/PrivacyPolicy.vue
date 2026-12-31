@@ -1,36 +1,47 @@
 <script setup lang="ts">
-import { privacyPolicy } from '@/actions/App/Http/Controllers/Main/ContentController';
-import MainFooter from '@/components/MainFooter.vue';
-import MainHeader from '@/components/MainHeader.vue';
+import { privacyPolicy as privacyPolicyRoute } from '@/actions/App/Http/Controllers/Main/ContentController';
+import { useMainLayout } from '@/composables/useMainLayout';
+import { sanitizeHtml } from '@/lib/sanitize';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+defineOptions({
+    layout: MainLayout,
+});
+
+useMainLayout();
+
+const props = defineProps<{
+    privacyPolicy?: string;
+}>();
 
 const page = usePage();
-const setting = page.props.setting;
-const appUrl = page.props.app_url;
+const setting = computed(() => page.props.setting);
+const content = computed(
+    () => props.privacyPolicy ?? setting.value?.privacy_policy ?? '',
+);
 </script>
 
 <template>
-    <Head>
-        <title>Kebijakan Privasi</title>
-        <component :is="'script'" type="application/ld+json">
-            {{
-                JSON.stringify({
-                    '@context': 'https://schema.org',
-                    '@type': 'WebPage',
-                    name: 'Kebijakan Privasi',
-                    description: `Kebijakan Privasi ${setting?.title}. Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda saat menggunakan layanan kami.`,
-                    url: privacyPolicy().url,
-                })
-            }}
-        </component>
-    </Head>
-
-    <div class="min-h-screen bg-background">
-        <!-- Header -->
-        <MainHeader :show-search="false" />
+    <div class="flex flex-1 flex-col">
+        <Head>
+            <title>Kebijakan Privasi</title>
+            <component :is="'script'" type="application/ld+json">
+                {{
+                    JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'WebPage',
+                        name: 'Kebijakan Privasi',
+                        description: `Kebijakan Privasi ${setting?.title}. Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda saat menggunakan layanan kami.`,
+                        url: privacyPolicyRoute().url,
+                    })
+                }}
+            </component>
+        </Head>
 
         <!-- Main Content -->
-        <main class="mx-auto max-w-4xl px-4 py-8">
+        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
             <div class="rounded-lg border border-border/50 bg-card p-6 md:p-8">
                 <h1 class="mb-6 text-2xl font-bold text-foreground md:text-3xl">
                     Kebijakan Privasi
@@ -38,12 +49,9 @@ const appUrl = page.props.app_url;
 
                 <div
                     class="prose prose-sm prose-headings:text-foreground prose-a:text-primary prose-strong:text-foreground max-w-none text-muted-foreground"
-                    v-html="setting?.privacy_policy"
+                    v-html="sanitizeHtml(content)"
                 />
             </div>
         </main>
-
-        <!-- Footer -->
-        <MainFooter />
     </div>
 </template>

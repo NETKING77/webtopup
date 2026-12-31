@@ -2,6 +2,7 @@
 
 namespace App\Actions\Cms\Management\RolePermission;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Spatie\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -13,6 +14,7 @@ class UpdateRolePermissionsAction
     public function assignAll(Role $role): void
     {
         $role->syncPermissions(Permission::all()->pluck('name')->toArray());
+        HandleInertiaRequests::forgetAllAuthCaches();
     }
 
     /**
@@ -21,6 +23,7 @@ class UpdateRolePermissionsAction
     public function revokeAll(Role $role): void
     {
         $role->syncPermissions([]);
+        HandleInertiaRequests::forgetAllAuthCaches();
     }
 
     /**
@@ -29,6 +32,7 @@ class UpdateRolePermissionsAction
     public function assign(Role $role, string $permissionName): void
     {
         $role->givePermissionTo($permissionName);
+        HandleInertiaRequests::forgetAllAuthCaches();
     }
 
     /**
@@ -37,5 +41,6 @@ class UpdateRolePermissionsAction
     public function revoke(Role $role, string $permissionName): void
     {
         $role->revokePermissionTo($permissionName);
+        HandleInertiaRequests::forgetAllAuthCaches();
     }
 }

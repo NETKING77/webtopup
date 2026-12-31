@@ -29,10 +29,10 @@ const description = ref<string>('');
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create PPOB Category</h2>
+            <h2 class="text-lg font-medium">Buat Kategori PPOB</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new PPOB category by filling out the form below.
+                Buat kategori PPOB baru dengan mengisi formulir di bawah ini.
             </p>
 
             <Form
@@ -42,7 +42,7 @@ const description = ref<string>('');
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'PPOB Category created successfully.',
+                            title: 'Kategori PPOB berhasil dibuat.',
                         });
                         close();
                     }
@@ -50,9 +50,9 @@ const description = ref<string>('');
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
+                    <Label for="name">Nama</Label>
                     <InputDescription>
-                        The name of the PPOB category.
+                        Nama kategori PPOB.
                     </InputDescription>
                     <Input
                         id="name"
@@ -66,9 +66,9 @@ const description = ref<string>('');
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="description">Description</Label>
+                    <Label for="description">Deskripsi</Label>
                     <InputDescription>
-                        A brief description of the PPOB category.
+                        Deskripsi singkat mengenai kategori PPOB.
                     </InputDescription>
                     <Input
                         id="description"
@@ -87,15 +87,15 @@ const description = ref<string>('');
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="logo">Image</Label>
+                    <Label for="logo">Gambar</Label>
                     <InputDescription>
-                        Upload the PPOB category image (Max 5MB).
+                        Unggah gambar kategori PPOB (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="image"
                         input-name="image"
                         label=""
-                        description="Upload your PPOB category image here."
+                        description="Unggah gambar kategori PPOB Anda di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
@@ -106,15 +106,15 @@ const description = ref<string>('');
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
                     <InputDescription>
-                        Select the status of the category.
+                        Pilih status kategori.
                     </InputDescription>
                     <Select name="status" default-value="1">
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -123,7 +123,7 @@ const description = ref<string>('');
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

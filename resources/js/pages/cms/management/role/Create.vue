@@ -23,10 +23,10 @@ const { toast } = useSwal();
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create Role</h2>
+            <h2 class="text-lg font-medium">Tambah Role</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new role that can be assigned to users.
+                Buat role baru yang dapat diberikan kepada pengguna.
             </p>
 
             <Form
@@ -36,7 +36,7 @@ const { toast } = useSwal();
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Role created.',
+                            title: 'Role berhasil dibuat.',
                         });
                         close();
                     }
@@ -44,9 +44,9 @@ const { toast } = useSwal();
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
+                    <Label for="name">Nama</Label>
                     <InputDescription>
-                        The name of the role (e.g., 'admin', 'editor').
+                        Nama role (misal: 'admin', 'editor').
                     </InputDescription>
                     <Input
                         id="name"
@@ -60,13 +60,13 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="guard_name">Guard Name</Label>
+                    <Label for="guard_name">Nama Guard</Label>
                     <InputDescription>
-                        The guard name for the role, usually 'web' or 'api'.
+                        Nama guard untuk role, biasanya 'web' atau 'api'.
                     </InputDescription>
                     <Select name="guard_name" default-value="api">
                         <SelectTrigger id="guard_name" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a guard" />
+                            <SelectValue placeholder="Pilih guard" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="web">web</SelectItem>
@@ -79,7 +79,7 @@ const { toast } = useSwal();
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

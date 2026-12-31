@@ -39,14 +39,14 @@ function handleFileChange(event: Event) {
 function validateAndPreview(file: File) {
     // Check file type
     if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file');
+        alert('Silakan pilih file gambar yang valid');
         return;
     }
 
     // Check file size
     const maxBytes = props.maxSize * 1024 * 1024;
     if (file.size > maxBytes) {
-        alert(`File size must be less than ${props.maxSize}MB`);
+        alert(`Ukuran file harus kurang dari ${props.maxSize}MB`);
         return;
     }
 
@@ -112,7 +112,7 @@ watch(
 
 <template>
     <div class="grid gap-2">
-        <label class="text-sm font-medium">{{ label }}</label>
+        <label :for="inputId" class="text-sm font-medium">{{ label }}</label>
 
         <p v-if="description" class="text-xs text-muted-foreground">
             {{ description }}
@@ -126,7 +126,7 @@ watch(
             <img
                 :src="preview"
                 :alt="label"
-                class="w-full object-cover"
+                class="w-full object-contain"
                 :style="{ maxHeight: previewHeight }"
             />
             <div
@@ -137,14 +137,14 @@ watch(
                     @click="triggerFileInput"
                     class="rounded bg-primary px-3 py-1 text-sm text-primary-foreground transition-all hover:bg-primary/90"
                 >
-                    Change
+                    Ubah
                 </button>
                 <button
                     type="button"
                     @click="clearPreview"
                     class="rounded bg-destructive px-3 py-1 text-sm text-destructive-foreground transition-all hover:bg-destructive/90"
                 >
-                    Remove
+                    Hapus
                 </button>
             </div>
             <div
@@ -157,18 +157,24 @@ watch(
         <!-- Upload Area -->
         <div
             v-else
+            role="button"
+            tabindex="0"
+            :aria-label="`Unggah ${label}`"
             :class="[
-                'relative cursor-pointer rounded border-2 border-dashed p-8 text-center transition-colors',
+                'relative cursor-pointer rounded border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 isDragging
                     ? 'border-primary bg-primary/5'
                     : 'border-muted-foreground/30 hover:border-primary/50',
             ]"
             @click="triggerFileInput"
+            @keydown.enter.prevent="triggerFileInput"
+            @keydown.space.prevent="triggerFileInput"
             @dragover="handleDragOver"
             @dragleave="handleDragLeave"
             @drop="handleDrop"
         >
             <svg
+                aria-hidden="true"
                 class="mx-auto h-12 w-12 text-muted-foreground"
                 stroke="currentColor"
                 fill="none"
@@ -182,10 +188,10 @@ watch(
                 />
             </svg>
             <p class="mt-2 text-sm font-medium text-foreground">
-                Drag and drop your image here, or click to select
+                Seret dan letakkan gambar di sini, atau klik untuk memilih
             </p>
             <p class="mt-1 text-xs text-muted-foreground">
-                Supports: {{ accept }} • Max size: {{ maxSize }}MB
+                Mendukung: {{ accept }} • Ukuran maks.: {{ maxSize }}MB
             </p>
         </div>
 

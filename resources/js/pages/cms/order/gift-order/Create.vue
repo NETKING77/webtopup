@@ -76,7 +76,7 @@ const submit = (close: () => void) => {
         onSuccess: () => {
             toast.fire({
                 icon: 'success',
-                title: 'Order created successfully.',
+                title: 'Pesanan berhasil dibuat.',
             });
             close();
         },
@@ -87,19 +87,19 @@ const submit = (close: () => void) => {
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create Gift Order</h2>
+            <h2 class="text-lg font-medium">Buat Gift Order</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new manual gift order.
+                Buat pesanan Gift Order manual baru.
             </p>
 
             <form @submit.prevent="submit(close)" class="mt-6 space-y-6">
                 <!-- Product Selection -->
                 <div class="grid gap-2">
-                    <Label for="product">Product</Label>
+                    <Label for="product">Produk</Label>
                     <Select v-model="form.product_id" name="product_id">
                         <SelectTrigger id="product" class="w-full">
-                            <SelectValue placeholder="Select a product" />
+                            <SelectValue placeholder="Pilih produk" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem
@@ -127,7 +127,7 @@ const submit = (close: () => void) => {
                             v-model="form.account_id"
                             type="text"
                             class="mt-1 block w-full"
-                            placeholder="Enter User ID"
+                            placeholder="Masukkan User ID"
                             required
                         />
                         <InputError :message="form.errors.account_id" />
@@ -145,7 +145,7 @@ const submit = (close: () => void) => {
                             v-model="form.server_id"
                             type="text"
                             class="mt-1 block w-full"
-                            placeholder="Enter Server ID"
+                            placeholder="Masukkan Server ID"
                             required
                         />
                         <Select
@@ -154,7 +154,7 @@ const submit = (close: () => void) => {
                             name="server_id"
                         >
                             <SelectTrigger id="server_id" class="mt-1 w-full">
-                                <SelectValue placeholder="Select Server" />
+                                <SelectValue placeholder="Pilih Server" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -173,20 +173,20 @@ const submit = (close: () => void) => {
                 <!-- User Data -->
                 <div class="grid gap-4 md:grid-cols-2">
                     <div class="grid gap-2">
-                        <Label for="name">Customer Name</Label>
+                        <Label for="name">Nama Pelanggan</Label>
                         <Input
                             id="name"
                             name="name"
                             v-model="form.name"
                             type="text"
                             class="mt-1 block w-full"
-                            placeholder="Admin Order"
+                            placeholder="Pesanan Admin"
                             required
                         />
                         <InputError :message="form.errors.name" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="phone">Phone Number</Label>
+                        <Label for="phone">Nomor Telepon</Label>
                         <Input
                             id="phone"
                             name="phone"
@@ -203,7 +203,7 @@ const submit = (close: () => void) => {
                 <div class="flex justify-end gap-4">
                     <Button :disabled="form.processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Create Order
+                        Buat Pesanan
                     </Button>
                 </div>
             </form>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sanitizeHtml } from '@/lib/sanitize';
 import { usePage } from '@inertiajs/vue3';
 
 const page = usePage();
@@ -14,7 +15,10 @@ const setting = page.props.setting;
                 v-if="setting?.maintenance_image"
                 :src="setting?.maintenance_image"
                 alt="Maintenance"
-                class="mx-auto h-auto w-full max-w-[300px] object-contain"
+                width="300"
+                height="300"
+                decoding="async"
+                class="mx-auto aspect-square h-auto w-full max-w-[300px] object-contain"
             />
             <div v-else class="text-6xl text-primary">🛠️</div>
         </div>
@@ -25,7 +29,7 @@ const setting = page.props.setting;
 
         <div
             class="prose prose-sm dark:prose-invert mx-auto text-muted-foreground sm:prose-base"
-            v-html="setting?.maintenance_description || '<p>Mohon maaf, saat ini sistem sedang dalam perbaikan rutin. Silakan kembali lagi nanti.</p>'"
+            v-html="sanitizeHtml(setting?.maintenance_description || '<p>Mohon maaf, saat ini sistem sedang dalam perbaikan rutin. Silakan kembali lagi nanti.</p>')"
         ></div>
     </main>
 </template>

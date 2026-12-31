@@ -58,16 +58,16 @@ watch(
 );
 
 const paymentStatusOptions: FilterOption[] = [
-    { label: 'Pending', value: 'pending' },
-    { label: 'Settlement', value: 'settlement' },
-    { label: 'Failed', value: 'failed' },
+    { label: 'Menunggu', value: 'pending' },
+    { label: 'Lunas', value: 'settlement' },
+    { label: 'Gagal', value: 'failed' },
 ];
 
 const topupStatusOptions: FilterOption[] = [
-    { label: 'Pending', value: 0 },
-    { label: 'On Progress', value: 1 },
-    { label: 'Success', value: 2 },
-    { label: 'Failed', value: 3 },
+    { label: 'Menunggu', value: 0 },
+    { label: 'Diproses', value: 1 },
+    { label: 'Sukses', value: 2 },
+    { label: 'Gagal', value: 3 },
 ];
 
 const giftSendStatusOptions: FilterOption[] = [
@@ -113,7 +113,7 @@ const toggleGiftSendFilter = (value: number) => {
         <!-- Payment Status Filters -->
         <div class="flex flex-col gap-2" v-if="showPaymentFilter">
             <span class="text-sm font-medium text-foreground"
-                >Payment Status</span
+                >Status Pembayaran</span
             >
             <div class="flex flex-wrap gap-2">
                 <Button
@@ -135,7 +135,7 @@ const toggleGiftSendFilter = (value: number) => {
         <!-- Topup Status Filters -->
         <div class="flex flex-col gap-2" v-if="showTopupFilter">
             <span class="text-sm font-medium text-foreground"
-                >Topup Status</span
+                >Status Top Up</span
             >
             <div class="flex flex-wrap gap-2">
                 <Button
@@ -157,7 +157,7 @@ const toggleGiftSendFilter = (value: number) => {
         <!-- Gift Send Status Filters -->
         <div class="flex flex-col gap-2" v-if="showGiftSendFilter">
             <span class="text-sm font-medium text-foreground"
-                >Gift Send Status</span
+                >Status Pengiriman Gift</span
             >
             <div class="flex flex-wrap gap-2">
                 <Button

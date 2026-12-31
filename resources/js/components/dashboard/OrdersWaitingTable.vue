@@ -28,18 +28,18 @@ defineProps<{
 <template>
     <Card class="flex flex-col">
         <CardHeader>
-            <CardTitle>In Progress (Waiting 7 Days)</CardTitle>
+            <CardTitle>Sedang Diproses (Menunggu 7 Hari)</CardTitle>
             <CardDescription>
-                Orders where friend request was sent but waiting for 7 day delay.
+                Pesanan dengan permintaan pertemanan terkirim dan menunggu masa tunggu 7 hari.
             </CardDescription>
         </CardHeader>
         <CardContent class="flex-1">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Reference</TableHead>
-                        <TableHead>Countdown</TableHead>
-                        <TableHead class="text-right">Action</TableHead>
+                        <TableHead>Referensi</TableHead>
+                        <TableHead>Hitung Mundur</TableHead>
+                        <TableHead class="text-right">Aksi</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -70,7 +70,7 @@ defineProps<{
                                     "
                                     class="inline-flex animate-pulse items-center rounded-md bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/30 dark:text-green-400"
                                 >
-                                    READY
+                                    SIAP
                                 </span>
                                 <span
                                     v-else
@@ -86,7 +86,7 @@ defineProps<{
                                                 .diff(dayjs()) /
                                                 (1000 * 60 * 60 * 24),
                                         )
-                                    }}d
+                                    }} hari
                                     {{
                                         Math.floor(
                                             (dayjs(
@@ -98,21 +98,21 @@ defineProps<{
                                                 (1000 * 60 * 60 * 24)) /
                                                 (1000 * 60 * 60),
                                         )
-                                    }}h
+                                    }} jam
                                 </span>
                             </div>
                         </TableCell>
                         <TableCell class="text-right">
                             <Link :href="show({ order: order.reference }).url">
                                 <Button variant="outline" size="sm">
-                                    View
+                                    Lihat
                                 </Button>
                             </Link>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="orders.length === 0">
                         <TableCell colspan="3" class="h-24 text-center">
-                            No waiting orders.
+                            Tidak ada pesanan dalam masa tunggu.
                         </TableCell>
                     </TableRow>
                 </TableBody>

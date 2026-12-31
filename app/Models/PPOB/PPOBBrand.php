@@ -2,6 +2,7 @@
 
 namespace App\Models\PPOB;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -53,5 +54,17 @@ class PPOBBrand extends Model implements HasMedia
     public function products()
     {
         return $this->hasMany(PPOBProduct::class, 'p_p_o_b_brand_id');
+    }
+
+    public function scopeSearchStorefront(Builder $query, string $term): Builder
+    {
+        $pattern = "%{$term}%";
+
+        return $query->where(function (Builder $subQuery) use ($pattern) {
+            $subQuery->whereLike('name', $pattern)
+                ->orWhereHas('category', fn (Builder $categoryQuery) => $categoryQuery
+                    ->where('status', true)
+                    ->whereLike('name', $pattern));
+        });
     }
 }

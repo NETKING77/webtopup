@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import MainFooter from '@/components/MainFooter.vue';
-import MainHeader from '@/components/MainHeader.vue';
 import DepositTab from '@/components/profile/DepositTab.vue';
 import PasswordTab from '@/components/profile/PasswordTab.vue';
 import ProfileTab from '@/components/profile/ProfileTab.vue';
 import TransactionTab from '@/components/profile/TransactionTab.vue';
+import { useMainLayout } from '@/composables/useMainLayout';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { PaginationItem } from '@/types';
 import { OrderDataItem } from '@/types/cms/main';
 import { Head } from '@inertiajs/vue3';
 import { Lock, Receipt, User } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+defineOptions({
+    layout: MainLayout,
+});
+
+useMainLayout();
 
 type Tab = 'profile' | 'password' | 'transactions' | 'deposit';
 
@@ -24,17 +30,14 @@ const activeTab = ref<Tab>('profile');
 </script>
 
 <template>
-    <Head title="Profile" />
-
-    <div class="flex min-h-screen flex-col bg-background">
-        <!-- Header -->
-        <MainHeader />
+    <div class="flex flex-1 flex-col">
+        <Head title="Profil" />
 
         <!-- Main Content -->
         <main class="flex-1">
             <div class="mx-auto max-w-7xl px-4 py-8">
                 <h1 class="mb-6 text-2xl font-bold text-foreground">
-                    My Profile
+                    Profil Saya
                 </h1>
 
                 <div class="grid gap-6 lg:grid-cols-4">
@@ -45,6 +48,12 @@ const activeTab = ref<Tab>('profile');
                         >
                             <nav class="space-y-1">
                                 <button
+                                    type="button"
+                                    :aria-current="
+                                        activeTab === 'profile'
+                                            ? 'page'
+                                            : undefined
+                                    "
                                     class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
                                     :class="
                                         activeTab === 'profile'
@@ -53,11 +62,17 @@ const activeTab = ref<Tab>('profile');
                                     "
                                     @click="activeTab = 'profile'"
                                 >
-                                    <User class="h-5 w-5" />
-                                    Profile
+                                    <User aria-hidden="true" class="h-5 w-5" />
+                                    Profil
                                 </button>
 
                                 <button
+                                    type="button"
+                                    :aria-current="
+                                        activeTab === 'password'
+                                            ? 'page'
+                                            : undefined
+                                    "
                                     class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
                                     :class="
                                         activeTab === 'password'
@@ -66,11 +81,17 @@ const activeTab = ref<Tab>('profile');
                                     "
                                     @click="activeTab = 'password'"
                                 >
-                                    <Lock class="h-5 w-5" />
-                                    Password
+                                    <Lock aria-hidden="true" class="h-5 w-5" />
+                                    Kata Sandi
                                 </button>
 
                                 <button
+                                    type="button"
+                                    :aria-current="
+                                        activeTab === 'transactions'
+                                            ? 'page'
+                                            : undefined
+                                    "
                                     class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
                                     :class="
                                         activeTab === 'transactions'
@@ -79,8 +100,11 @@ const activeTab = ref<Tab>('profile');
                                     "
                                     @click="activeTab = 'transactions'"
                                 >
-                                    <Receipt class="h-5 w-5" />
-                                    Transactions
+                                    <Receipt
+                                        aria-hidden="true"
+                                        class="h-5 w-5"
+                                    />
+                                    Transaksi
                                 </button>
 
                                 <!-- <button
@@ -122,8 +146,5 @@ const activeTab = ref<Tab>('profile');
                 </div>
             </div>
         </main>
-
-        <!-- Footer -->
-        <MainFooter />
     </div>
 </template>

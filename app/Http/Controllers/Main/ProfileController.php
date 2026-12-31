@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Main;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\Order\Order;
 use App\Traits\WithGetFilterData;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class ProfileController extends Controller
 {
@@ -28,7 +28,18 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => session('status'),
             'transactions' => $this->getDataWithFilter(
-                model: Order::with('payment', 'product', 'brand')->where('user_id', $user->id),
+                model: Order::with(['product:id,name', 'brand:id,name'])
+                    ->select([
+                        'id',
+                        'user_id',
+                        'p_p_o_b_brand_id',
+                        'p_p_o_b_product_id',
+                        'reference',
+                        'total_amount',
+                        'payment_status',
+                        'created_at',
+                    ])
+                    ->where('user_id', $user->id),
                 searchBy: [
                     'reference',
                 ],
@@ -37,7 +48,16 @@ class ProfileController extends Controller
                 paginate: $paginate,
                 searchBySpecific: $searchBySpecific,
                 s: $search,
-            ),
+            )->through(fn (Order $tx) => [
+                'id' => $tx->id,
+                'reference' => $tx->reference,
+                'created_at' => $tx->created_at,
+                'total_amount' => $tx->total_amount,
+                'payment_status' => $tx->payment_status,
+                'detail_url' => transactionUrl($tx),
+                'product' => $tx->product ? ['name' => $tx->product->name] : null,
+                'brand' => $tx->brand ? ['name' => $tx->brand->name] : null,
+            ]),
             'balance' => $user->balance ?? 0,
         ]);
     }
@@ -55,7 +75,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        Cache::forget('auth:user:'.$request->user()->id);
+        HandleInertiaRequests::forgetUserAuthCache($request->user()->id);
 
         return to_route('main.profile.index');
     }

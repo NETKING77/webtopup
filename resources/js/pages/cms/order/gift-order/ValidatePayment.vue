@@ -30,10 +30,10 @@ const copyToClipboard = (text: string) => {
 
 const approvePayment = async (close: () => void) => {
     const result = await confirm({
-        title: 'Approve Payment?',
-        text: 'Pesanan akan diproses setelah payment disetujui',
+        title: 'Setujui Pembayaran?',
+        text: 'Pesanan akan diproses setelah pembayaran disetujui.',
         icon: 'question',
-        confirmButtonText: 'Ya, Approve',
+        confirmButtonText: 'Ya, Setujui',
         cancelButtonText: 'Batal',
     });
 
@@ -48,7 +48,7 @@ const approvePayment = async (close: () => void) => {
                 onSuccess: () => {
                     toast.fire({
                         icon: 'success',
-                        title: 'Payment berhasil diapprove!',
+                        title: 'Pembayaran berhasil disetujui!',
                     });
                     close();
                 },
@@ -59,10 +59,10 @@ const approvePayment = async (close: () => void) => {
 
 const rejectPayment = async (close: () => void) => {
     const result = await confirm({
-        title: 'Reject Payment?',
+        title: 'Tolak Pembayaran?',
         text: 'Yakin ingin menolak pembayaran ini?',
         icon: 'warning',
-        confirmButtonText: 'Ya, Reject',
+        confirmButtonText: 'Ya, Tolak',
         cancelButtonText: 'Batal',
     });
 
@@ -77,7 +77,7 @@ const rejectPayment = async (close: () => void) => {
                 onSuccess: () => {
                     toast.fire({
                         icon: 'success',
-                        title: 'Payment berhasil ditolak',
+                        title: 'Pembayaran berhasil ditolak.',
                     });
                     close();
                 },
@@ -92,7 +92,7 @@ const rejectPayment = async (close: () => void) => {
         <div class="p-6">
             <!-- Header -->
             <div class="mb-6 border-b pb-4">
-                <h2 class="text-xl font-bold">Order {{ order.reference }}</h2>
+                <h2 class="text-xl font-bold">Pesanan {{ order.reference }}</h2>
                 <p class="text-sm text-muted-foreground">
                     {{ dayjs(order.created_at).format('DD MMMM YYYY, HH:mm') }}
                 </p>
@@ -120,7 +120,7 @@ const rejectPayment = async (close: () => void) => {
                             </p>
                             <div v-if="order.discount_amount > 0" class="mt-1">
                                 <p class="text-sm font-medium text-green-600">
-                                    Discount: -{{
+                                    Diskon: -{{
                                         formatCurrency(order.discount_amount)
                                     }}
                                 </p>
@@ -154,7 +154,7 @@ const rejectPayment = async (close: () => void) => {
                         </div>
                         <div>
                             <p class="text-xs text-muted-foreground">
-                                Customer
+                                Pelanggan
                             </p>
                             <p class="font-medium">{{ order.name }}</p>
                             <p class="text-sm text-muted-foreground">
@@ -166,7 +166,7 @@ const rejectPayment = async (close: () => void) => {
 
                 <!-- Payment Info -->
                 <div v-if="order.payment" class="space-y-4">
-                    <h3 class="font-semibold">Payment Details</h3>
+                    <h3 class="font-semibold">Detail Pembayaran</h3>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div class="rounded-lg border bg-card p-3">
@@ -219,7 +219,7 @@ const rejectPayment = async (close: () => void) => {
                                     {{
                                         order.payment.driver === 'manual'
                                             ? 'Nomor Rekening'
-                                            : 'Account Number'
+                                            : 'Nomor Akun'
                                     }}
                                 </p>
                                 <p class="font-mono text-lg font-bold">
@@ -233,15 +233,17 @@ const rejectPayment = async (close: () => void) => {
                                 </p>
                             </div>
                             <Button
+                                type="button"
                                 variant="outline"
                                 size="icon"
+                                aria-label="Salin nomor rekening atau VA"
                                 @click="
                                     copyToClipboard(
                                         order.payment.account_number,
                                     )
                                 "
                             >
-                                <Copy class="h-4 w-4" />
+                                <Copy aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </div>
                     </div>
@@ -319,7 +321,7 @@ const rejectPayment = async (close: () => void) => {
                             :disabled="validationForm.processing"
                         >
                             <CheckCircle class="mr-2 h-5 w-5" />
-                            Approve
+                            Setujui
                         </Button>
                         <Button
                             variant="destructive"
@@ -329,7 +331,7 @@ const rejectPayment = async (close: () => void) => {
                             :disabled="validationForm.processing"
                         >
                             <XCircle class="mr-2 h-5 w-5" />
-                            Reject
+                            Tolak
                         </Button>
                     </div>
                 </div>

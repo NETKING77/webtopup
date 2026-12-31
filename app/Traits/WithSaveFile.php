@@ -15,7 +15,7 @@ trait WithSaveFile
         }
 
         $filename = $base_file_name.uniqid().'.'.$file->extension();
-        $file->storeAs($path, $filename);
+        $file->storeAs($path, $filename, 'public');
 
         return $path.'/'.$filename;
     }

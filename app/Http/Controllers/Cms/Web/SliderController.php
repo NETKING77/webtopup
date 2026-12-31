@@ -49,6 +49,7 @@ class SliderController extends Controller
         // Load media
         $model->map(function ($item) {
             $item->image = $item->getFirstMediaUrl('image');
+            $item->makeHidden('media');
 
             return $item;
         });

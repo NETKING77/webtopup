@@ -23,7 +23,7 @@ class SettingController extends Controller
         Gate::authorize('view'.$this->resource);
 
         return inertia('cms/setting/setting/Index', [
-            'setting' => Setting::first(),
+            'settingRecord' => Setting::first(),
         ]);
     }
 

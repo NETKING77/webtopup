@@ -39,7 +39,7 @@ const { state } = useSidebar();
 
 <template>
     <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
+        <SidebarGroupLabel>Menu</SidebarGroupLabel>
         <SidebarMenu>
             <template v-for="item in items" :key="item.name">
                 <template
@@ -79,6 +79,7 @@ const { state } = useSidebar();
                                 >
                                     <Link
                                         :href="subItem.url"
+                                        prefetch
                                         :class="{
                                             'bg-accent': urlIsActive(
                                                 subItem.active_pattern,
@@ -130,7 +131,7 @@ const { state } = useSidebar();
                                             )
                                         "
                                     >
-                                        <Link :href="subItem.url">
+                                        <Link :href="subItem.url" prefetch>
                                             <span>{{ subItem.name }}</span>
                                         </Link>
                                     </SidebarMenuSubButton>
@@ -146,7 +147,7 @@ const { state } = useSidebar();
                         :is-active="urlIsActive(item.active_pattern, page.url)"
                         :tooltip="item.name"
                     >
-                        <Link :href="item.url">
+                        <Link :href="item.url" prefetch>
                             <Icon :name="item.icon" v-if="item.icon" />
                             <span>{{ item.name }}</span>
                         </Link>

@@ -40,14 +40,23 @@ class HandleMidtransCallbackAction
             'transaction_status' => $payload['transaction_status'],
         ]);
 
-        // Get the order ID without the suffix
-        $orderId = explode('-', $payload['order_id'])[0];
+        // Match exact order_id first (supports PAY-<hex>); fallback to legacy hyphenated suffix only if needed.
+        $rawOrderId = (string) $payload['order_id'];
+        $legacyOrderId = str_starts_with($rawOrderId, 'PAY-') ? $rawOrderId : explode('-', $rawOrderId)[0];
 
         $outcome = null;
         $order = null;
 
-        $payment = DB::transaction(function () use ($payload, $orderId, &$outcome, &$order) {
-            $payment = Payment::where('order_id', $orderId)->lockForUpdate()->first();
+        $payment = DB::transaction(function () use ($payload, $rawOrderId, $legacyOrderId, &$outcome, &$order) {
+            $payment = Payment::where('driver', 'midtrans')
+                ->where(function ($query) use ($rawOrderId, $legacyOrderId) {
+                    $query->where('order_id', $rawOrderId);
+                    if ($legacyOrderId !== $rawOrderId) {
+                        $query->orWhere('order_id', $legacyOrderId);
+                    }
+                })
+                ->lockForUpdate()
+                ->first();
 
             if (! $payment) {
                 throw new \Exception('Transaction not found', 404);
@@ -59,24 +68,40 @@ class HandleMidtransCallbackAction
                 return $payment;
             }
 
-            if ($payment->expired_at && $payment->expired_at->isPast()) {
-                throw new \Exception('Transaction already expired', 400);
+            $order = $this->resolveOrder($payment);
+
+            // Prevent late callbacks from resurrecting or re-notifying terminal orders.
+            if ($order && $order->payment_status !== PaymentStatusEnum::PENDING) {
+                return $payment;
             }
 
             $transactionStatus = $payload['transaction_status'];
+            $fraudStatus = strtolower((string) ($payload['fraud_status'] ?? 'accept'));
 
-            if (in_array($transactionStatus, ['capture', 'settlement'], true)) {
+            if ($transactionStatus === 'settlement' || ($transactionStatus === 'capture' && $fraudStatus === 'accept')) {
+                if ((int) round((float) $payload['gross_amount']) !== (int) $payment->amount) {
+                    throw new \Exception('Gross amount mismatch', 400);
+                }
+
                 $payment->update(['paid_at' => now()]);
 
-                $order = $this->resolveOrder($payment);
                 $order?->update(['payment_status' => PaymentStatusEnum::SETTLEMENT]);
 
                 $outcome = 'settled';
-            } elseif (in_array($transactionStatus, ['deny', 'expire', 'cancel'], true)) {
-                $payment->update(['expired_at' => now()]);
+            } elseif (
+                in_array($transactionStatus, ['deny', 'expire', 'cancel'], true)
+                || ($transactionStatus === 'capture' && $fraudStatus === 'deny')
+            ) {
+                $payment->update(['expired_at' => $payment->expired_at ?? now()]);
 
-                $order = $this->resolveOrder($payment);
-                $order?->update(['payment_status' => PaymentStatusEnum::DENY]);
+                $mappedStatus = match ($transactionStatus) {
+                    'expire' => PaymentStatusEnum::EXPIRED,
+                    'cancel' => PaymentStatusEnum::CANCEL,
+                    default => PaymentStatusEnum::DENY,
+                };
+
+                $order?->update(['payment_status' => $mappedStatus]);
+                $order?->releaseVoucherUsage();
 
                 $outcome = 'denied';
             }
@@ -123,31 +148,37 @@ class HandleMidtransCallbackAction
     protected function sendOrderNotification(Order $order, bool $isSuccess): void
     {
         if ($isSuccess) {
-            $message = getSetting('template_payment_confirmation') ?? '';
-            $message = str_replace('{customer_name}', $order->name, $message);
-            $message = str_replace('{order_id}', $order->reference, $message);
-            $message = str_replace('{app_name}', config('app.name'), $message);
-            $message = str_replace('{link}', transactionUrl($order), $message);
-            $message = str_replace('{cs_link}', getSetting('cs'), $message);
+            $message = (string) (getSetting('template_payment_confirmation') ?? '');
         } else {
-            $message = getSetting('template_payment_rejected') ?? '';
-            $message = str_replace('{customer_name}', $order->name, $message);
-            $message = str_replace('{order_id}', $order->reference, $message);
-            $message = str_replace('{app_name}', config('app.name'), $message);
-            $message = str_replace('{link}', transactionUrl($order), $message);
-            $message = str_replace('{cs_link}', getSetting('cs'), $message);
+            $message = (string) (getSetting('template_payment_rejected') ?? '');
         }
+        $message = str_replace('{customer_name}', (string) ($order->name ?? ''), $message);
+        $message = str_replace('{order_id}', (string) ($order->reference ?? ''), $message);
+        $message = str_replace('{app_name}', (string) config('app.name'), $message);
+        $message = str_replace('{link}', transactionUrl($order), $message);
+        $message = str_replace('{cs_link}', (string) (getSetting('cs') ?? ''), $message);
 
         // Send message via email
-        Mail::to($order->email)->send(
-            $isSuccess ? new PaymentSuccess($order) : new PaymentFailed($order)
-        );
+        $isError = false;
+        if ($order->email) {
+            try {
+                Mail::to($order->email)->send(
+                    $isSuccess ? new PaymentSuccess($order) : new PaymentFailed($order)
+                );
+            } catch (\Throwable $e) {
+                $isError = true;
+                Log::error('Failed to send Midtrans callback email', [
+                    'reference' => $order->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         $order->notifications()->create([
             'provider' => 'email',
             'title' => 'Payment '.($isSuccess ? 'Confirmed' : 'Rejected'),
             'content' => $message,
-            'error' => false,
+            'error' => $isError,
         ]);
     }
 }

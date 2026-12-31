@@ -1,36 +1,45 @@
 <script setup lang="ts">
-import { terms } from '@/actions/App/Http/Controllers/Main/ContentController';
-import MainFooter from '@/components/MainFooter.vue';
-import MainHeader from '@/components/MainHeader.vue';
+import { terms as termsRoute } from '@/actions/App/Http/Controllers/Main/ContentController';
+import { useMainLayout } from '@/composables/useMainLayout';
+import { sanitizeHtml } from '@/lib/sanitize';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+defineOptions({
+    layout: MainLayout,
+});
+
+useMainLayout();
+
+const props = defineProps<{
+    terms?: string;
+}>();
 
 const page = usePage();
-const setting = page.props.setting;
-const appUrl = page.props.app_url;
+const setting = computed(() => page.props.setting);
+const content = computed(() => props.terms ?? setting.value?.terms ?? '');
 </script>
 
 <template>
-    <Head>
-        <title>Syarat & Ketentuan</title>
-        <component :is="'script'" type="application/ld+json">
-            {{
-                JSON.stringify({
-                    '@context': 'https://schema.org',
-                    '@type': 'WebPage',
-                    name: 'Syarat & Ketentuan',
-                    description: `Syarat & Ketentuan ${setting?.title}. Baca ketentuan penggunaan layanan kami untuk pengalaman transaksi yang aman dan nyaman.`,
-                    url: terms().url,
-                })
-            }}
-        </component>
-    </Head>
-
-    <div class="min-h-screen bg-background">
-        <!-- Header -->
-        <MainHeader :show-search="false" />
+    <div class="flex flex-1 flex-col">
+        <Head>
+            <title>Syarat & Ketentuan</title>
+            <component :is="'script'" type="application/ld+json">
+                {{
+                    JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'WebPage',
+                        name: 'Syarat & Ketentuan',
+                        description: `Syarat & Ketentuan ${setting?.title}. Baca ketentuan penggunaan layanan kami untuk pengalaman transaksi yang aman dan nyaman.`,
+                        url: termsRoute().url,
+                    })
+                }}
+            </component>
+        </Head>
 
         <!-- Main Content -->
-        <main class="mx-auto max-w-4xl px-4 py-8">
+        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
             <div class="rounded-lg border border-border/50 bg-card p-6 md:p-8">
                 <h1 class="mb-6 text-2xl font-bold text-foreground md:text-3xl">
                     Syarat & Ketentuan
@@ -38,12 +47,9 @@ const appUrl = page.props.app_url;
 
                 <div
                     class="prose prose-sm prose-headings:text-foreground prose-a:text-primary prose-strong:text-foreground max-w-none text-muted-foreground"
-                    v-html="setting?.terms"
+                    v-html="sanitizeHtml(content)"
                 />
             </div>
         </main>
-
-        <!-- Footer -->
-        <MainFooter />
     </div>
 </template>

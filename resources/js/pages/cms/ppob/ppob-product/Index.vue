@@ -18,6 +18,7 @@ import {
 import { useFilter } from '@/composables/useFilter';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { formatCurrency } from '@/lib/utils';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
@@ -48,22 +49,22 @@ const props = defineProps<{
 const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 
-const title = 'PPOB Products';
+const title = 'Produk PPOB';
 const description =
-    'Manage PPOB products available in the system, including their categories and brands.';
+    'Kelola produk PPOB yang tersedia di sistem beserta kategori dan brand-nya.';
 
 const columns = [
-    { label: 'Category', key: 'category', sortable: false },
+    { label: 'Kategori', key: 'category', sortable: false },
     { label: 'Brand', key: 'brand', sortable: false },
-    { label: 'Name', key: 'name', sortable: true },
-    { label: 'Sku', key: 'sku', sortable: true },
-    { label: 'Buy Price', key: 'buy_price', sortable: true },
-    { label: 'Sell Price', key: 'sell_price', sortable: true },
-    { label: 'Image', key: 'image', sortable: false },
+    { label: 'Nama', key: 'name', sortable: true },
+    { label: 'SKU', key: 'sku', sortable: true },
+    { label: 'Harga Beli', key: 'buy_price', sortable: true },
+    { label: 'Harga Jual', key: 'sell_price', sortable: true },
+    { label: 'Gambar', key: 'image', sortable: false },
     { label: 'Status', key: 'status', sortable: true },
-    { label: 'Created At', key: 'created_at', sortable: true },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -119,12 +120,14 @@ watch(filter_brand_id, (newValue) => {
 
     updateParams(params);
 });
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex flex-wrap items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <div class="flex items-center gap-2">
@@ -135,14 +138,14 @@ watch(filter_brand_id, (newValue) => {
                     >
                         <Button>
                             <Plus class="h-4 w-4" />
-                            Create
+                            Tambah
                         </Button>
                     </ModalLink>
                 </div>
             </div>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div class="flex flex-col">
-                    <Label for="status" class="mb-3">Category Filter</Label>
+                    <Label for="status" class="mb-3">Filter Kategori</Label>
                     <Select
                         name="filter_category_id"
                         v-model="filter_category_id"
@@ -151,11 +154,11 @@ watch(filter_brand_id, (newValue) => {
                             id="filter_category_id"
                             class="mt-1 w-full"
                         >
-                            <SelectValue placeholder="Select a Category" />
+                            <SelectValue placeholder="Pilih Kategori" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">
-                                -- All Categories --
+                                -- Semua Kategori --
                             </SelectItem>
                             <SelectItem
                                 v-for="category in categories"
@@ -168,14 +171,14 @@ watch(filter_brand_id, (newValue) => {
                     </Select>
                 </div>
                 <div class="flex flex-col">
-                    <Label for="status" class="mb-3">Brand Filter</Label>
+                    <Label for="status" class="mb-3">Filter Brand</Label>
                     <Select name="filter_brand_id" v-model="filter_brand_id">
                         <SelectTrigger id="filter_brand_id" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a Brand" />
+                            <SelectValue placeholder="Pilih Brand" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">
-                                -- All Brands --
+                                -- Semua Brand --
                             </SelectItem>
                             <SelectItem
                                 v-for="brand in brands"
@@ -216,14 +219,14 @@ watch(filter_brand_id, (newValue) => {
                             'bg-red-100 text-red-800': !row.status,
                         }"
                     >
-                        {{ row.status ? 'Active' : 'Inactive' }}
+                        {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
                     </span>
                 </template>
                 <template #image="{ row }">
                     <img
                         v-if="row.image"
                         :src="row.image"
-                        alt="Brand Image"
+                        alt="Gambar Produk"
                         class="h-15 w-15 rounded object-cover"
                     />
                     <div
@@ -243,20 +246,28 @@ watch(filter_brand_id, (newValue) => {
                             slideover
                             v-if="hasPermission('update' + resource)"
                         >
-                            <Button variant="ghost" size="icon">
-                                <Pencil class="h-4 w-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Edit produk PPOB"
+                            >
+                                <Pencil aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </ModalLink>
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label="Hapus produk PPOB"
                             v-if="hasPermission('delete' + resource)"
                             @click="
                                 confirm({
-                                    title: 'Delete PPOB Product',
-                                    text: 'This action cannot be undone.',
+                                    title: 'Hapus Produk PPOB',
+                                    text: 'Tindakan ini tidak dapat dibatalkan.',
                                     icon: 'warning',
-                                    confirmButtonText: 'Yes, delete it!',
+                                    confirmButtonText: 'Ya, hapus!',
+                                    cancelButtonText: 'Batal',
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         router.delete(
@@ -267,7 +278,7 @@ watch(filter_brand_id, (newValue) => {
                                                 onSuccess: () => {
                                                     toast.fire({
                                                         icon: 'success',
-                                                        title: 'PPOB Product deleted successfully.',
+                                                        title: 'Produk PPOB berhasil dihapus.',
                                                     });
                                                 },
                                             },
@@ -276,11 +287,13 @@ watch(filter_brand_id, (newValue) => {
                                 })
                             "
                         >
-                            <Trash2 class="h-4 w-4 text-destructive" />
+                            <Trash2
+                                aria-hidden="true"
+                                class="h-4 w-4 text-destructive"
+                            />
                         </Button>
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

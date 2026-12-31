@@ -3,6 +3,7 @@ import ImageUploadPreview from '@/components/ImageUploadPreview.vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import QuilTextEditor from '@/components/ui/quil-editor/QuilTextEditor.vue';
 import {
     Select,
     SelectContent,
@@ -10,7 +11,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import QuilTextEditor from '@/components/ui/quil-editor/QuilTextEditor.vue';
 import { type SettingValue } from '@/types/cms/setting';
 import { ref, watch } from 'vue';
 
@@ -19,7 +19,9 @@ const props = defineProps<{
     errors: Record<string, string>;
 }>();
 
-const maintenanceDescriptionContent = ref(props.setting?.maintenance_description || '');
+const maintenanceDescriptionContent = ref(
+    props.setting?.maintenance_description || '',
+);
 
 watch(
     () => props.setting?.maintenance_description,
@@ -33,39 +35,36 @@ watch(
     <div class="space-y-6">
         <div class="grid gap-6 md:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="maintenance_status">Maintenance Status</Label>
+                <Label for="maintenance_status">Status Pemeliharaan</Label>
                 <Select
                     name="value[maintenance_status]"
                     :default-value="setting?.maintenance_status || 'inactive'"
                 >
-                    <SelectTrigger
-                        id="maintenance_status"
-                        class="mt-1 w-full"
-                    >
-                        <SelectValue placeholder="Select maintenance status" />
+                    <SelectTrigger id="maintenance_status" class="mt-1 w-full">
+                        <SelectValue placeholder="Pilih status pemeliharaan" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="inactive">Inactive</SelectItem>
+                        <SelectItem value="active">Aktif</SelectItem>
+                        <SelectItem value="inactive">Nonaktif</SelectItem>
                     </SelectContent>
                 </Select>
                 <InputError :message="errors['value.maintenance_status']" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="maintenance_title">Maintenance Title</Label>
+                <Label for="maintenance_title">Judul Pemeliharaan</Label>
                 <Input
                     id="maintenance_title"
                     name="value[maintenance_title]"
                     :default-value="setting?.maintenance_title"
-                    placeholder="e.g., Under Maintenance"
+                    placeholder="contoh: Sistem Sedang Pemeliharaan"
                 />
                 <InputError :message="errors['value.maintenance_title']" />
             </div>
         </div>
 
         <div class="grid gap-2">
-            <Label for="maintenance_description">Maintenance Description</Label>
+            <Label for="maintenance_description">Deskripsi Pemeliharaan</Label>
             <QuilTextEditor
                 :content="maintenanceDescriptionContent"
                 @update:content="maintenanceDescriptionContent = $event"
@@ -81,9 +80,9 @@ watch(
         <ImageUploadPreview
             input-id="maintenance_image"
             input-name="value[maintenance_image]"
-            label="Maintenance Image"
-            description="Upload maintenance image (PNG, JPG, or SVG max 2MB)"
-            :max-size="2"
+            label="Gambar Pemeliharaan"
+            description="Unggah gambar pemeliharaan (PNG, JPG, atau SVG maks. 10MB)"
+            :max-size="10"
             preview-height="150px"
             :initial-preview="setting?.maintenance_image || ''"
             :errors="errors['value.maintenance_image']"

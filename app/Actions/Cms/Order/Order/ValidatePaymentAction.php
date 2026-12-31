@@ -3,12 +3,14 @@
 namespace App\Actions\Cms\Order\Order;
 
 use App\Enums\PaymentStatusEnum;
+use App\Jobs\SubmitOrderToProvider;
 use App\Mail\PaymentFailed;
 use App\Mail\PaymentSuccess;
 use App\Models\Order\Order;
+use App\Models\Payment\Payment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Triyatna\Digiflazz\Digiflazz;
 
 class ValidatePaymentAction
 {
@@ -17,46 +19,49 @@ class ValidatePaymentAction
      */
     public function handle(Order $order, int $status): void
     {
-        $payment = $order->payment;
-
-        if ($payment->paid_at) {
-            throw new \Exception('Payment already validated');
-        }
-
         $isApproved = $status === PaymentStatusEnum::SETTLEMENT->value;
 
-        if ($isApproved) {
-            // Approve payment
-            $payment->update([
-                'paid_at' => now(),
-            ]);
+        DB::transaction(function () use ($order, $status, $isApproved) {
+            $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::where('id', $lockedOrder->payment?->id)->lockForUpdate()->firstOrFail();
 
-            $order->update([
-                'payment_status' => PaymentStatusEnum::SETTLEMENT,
-            ]);
-
-            // Proccess Transaction
-            $accountId = $order->submited['account_id'] ?? '';
-            $serverId = $order->submited['server_id'] ?? '';
-            $customer = $accountId.$serverId;
-
-            // If the provider is Digiflazz, create transaction to Digiflazz
-            if ($order->product->provider === 'digiflazz') {
-                // Digiflazz::createPrepaidTransaction(\n//     productCode: $order->product->sku,
-                //     customerNo: $customer,
-                //     refId: $order->reference,
-                // );
+            if ($payment->driver !== 'manual') {
+                throw new \Exception('Manual payment validation is only allowed for manual transfer payments.');
             }
 
-            // Send success notification
+            if ($payment->paid_at || $lockedOrder->payment_status !== PaymentStatusEnum::PENDING) {
+                throw new \Exception('Payment cannot be validated in its current state.');
+            }
+
+            if ($isApproved && $payment->expired_at && $payment->expired_at->isPast()) {
+                throw new \Exception('Payment has already expired.');
+            }
+
+            if ($isApproved) {
+                $payment->update([
+                    'paid_at' => now(),
+                ]);
+
+                $lockedOrder->update([
+                    'payment_status' => PaymentStatusEnum::SETTLEMENT,
+                ]);
+            } else {
+                $lockedOrder->update([
+                    'payment_status' => $status,
+                ]);
+                $lockedOrder->releaseVoucherUsage();
+            }
+        });
+
+        $order->loadMissing('product');
+
+        if ($isApproved) {
+            if ($order->product?->provider === 'digiflazz') {
+                SubmitOrderToProvider::dispatch($order->id);
+            }
+
             $this->sendNotification($order, true);
         } else {
-            // Reject payment
-            $order->update([
-                'payment_status' => $status,
-            ]);
-
-            // Send rejection notification
             $this->sendNotification($order, false);
         }
 
@@ -71,52 +76,34 @@ class ValidatePaymentAction
 
     protected function sendNotification(Order $order, bool $isSuccess): void
     {
-        if ($isSuccess) {
-            $message = getSetting('template_payment_confirmation');
-            $message = str_replace('{customer_name}', $order->name, $message);
-            $message = str_replace('{order_id}', $order->reference, $message);
-            $message = str_replace('{app_name}', config('app.name'), $message);
-            $message = str_replace('{link}', transactionUrl($order), $message);
-            $message = str_replace('{cs_link}', getSetting('cs'), $message);
-        } else {
-            $message = getSetting('template_payment_rejected');
-            $message = str_replace('{customer_name}', $order->name, $message);
-            $message = str_replace('{order_id}', $order->reference, $message);
-            $message = str_replace('{link}', transactionUrl($order), $message);
-            $message = str_replace('{cs_link}', getSetting('cs'), $message);
+        $templateKey = $isSuccess ? 'template_payment_confirmation' : 'template_payment_rejected';
+        $message = (string) (getSetting($templateKey) ?? '');
+        $message = str_replace('{customer_name}', (string) $order->name, $message);
+        $message = str_replace('{order_id}', (string) $order->reference, $message);
+        $message = str_replace('{app_name}', (string) config('app.name'), $message);
+        $message = str_replace('{link}', transactionUrl($order), $message);
+        $message = str_replace('{cs_link}', (string) (getSetting('cs') ?? ''), $message);
+
+        $isError = false;
+        if ($order->email) {
+            try {
+                Mail::to($order->email)->send(
+                    $isSuccess ? new PaymentSuccess($order) : new PaymentFailed($order)
+                );
+            } catch (\Throwable $e) {
+                $isError = true;
+                Log::error('Failed to send payment validation email', [
+                    'reference' => $order->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
-
-        // // Send message via Voda
-        // $isNotificationError = false;
-        // try {
-        //     $this->vodaService->sendMessage(
-        //         phone: $order->phone,
-        //         message: $message,
-        //         linkPreview: true,
-        //     );
-        // } catch (\Exception $e) {
-        //     Log::error('Failed to send Voda message: '.$e->getMessage());
-        //     $isNotificationError = true;
-        // }
-
-        // // Create notification record
-        // $order->notifications()->create([
-        //     'provider' => 'voda',
-        //     'title' => 'Payment '.($isSuccess ? 'Confirmed' : 'Rejected'),
-        //     'content' => $message,
-        //     'error' => $isNotificationError,
-        // ]);
-
-        // Send message via email
-        Mail::to($order->email)->send(
-            $isSuccess ? new PaymentSuccess($order) : new PaymentFailed($order)
-        );
 
         $order->notifications()->create([
             'provider' => 'email',
             'title' => 'Payment '.($isSuccess ? 'Confirmed' : 'Rejected'),
             'content' => $message,
-            'error' => false,
+            'error' => $isError,
         ]);
     }
 }

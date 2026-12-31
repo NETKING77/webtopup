@@ -5,6 +5,7 @@ export interface SettingValue {
     logo: string;
     icon: string;
     favicon: string;
+    footer_logo?: string;
     privacy_policy: string;
     terms: string;
     footer_description: string;

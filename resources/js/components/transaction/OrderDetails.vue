@@ -11,7 +11,7 @@ defineProps<{
 
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h3 class="mb-4 text-lg font-bold text-foreground">Detail Pesanan</h3>
+        <h2 class="mb-4 text-lg font-bold text-foreground">Detail Pesanan</h2>
 
         <div class="space-y-4">
             <!-- Order Reference -->

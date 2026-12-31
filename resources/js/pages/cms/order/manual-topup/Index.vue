@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useFilter } from '@/composables/useFilter';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
 import { OrderDataItem } from '@/types/cms/main';
@@ -37,23 +38,23 @@ const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 const { updateParams } = useFilter();
 
-const title = 'Gift Orders';
-const description = 'Manage and monitor all gift orders placed by customers.';
+const title = 'Manual Topup';
+const description = 'Kelola dan pantau semua pesanan Manual Topup dari pelanggan.';
 
 const columns = [
-    { label: 'Reference', key: 'reference', sortable: true },
-    { label: 'Customer', key: 'name', sortable: true },
+    { label: 'Referensi', key: 'reference', sortable: true },
+    { label: 'Pelanggan', key: 'name', sortable: true },
     {
-        label: 'Payment',
+        label: 'Pembayaran',
         key: 'payment_status',
         actualKey: 'gift_status',
         sortable: true,
     },
-    { label: 'Gift Status', key: 'gift_status', sortable: false },
-    { label: 'Created At', key: 'created_at', sortable: true },
-    { label: 'Expired At', key: 'expired_at', sortable: false },
+    { label: 'Status Pengiriman', key: 'gift_status', sortable: false },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
+    { label: 'Kedaluwarsa Pada', key: 'expired_at', sortable: false },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -123,10 +124,11 @@ const handleGiftSendFiltersUpdate = (filters: string[]) => {
 const isArchivingAll = ref(false);
 const handleArchiveAll = () => {
     confirm({
-        title: 'Archive All',
-        text: 'Are you sure you want to archive all Manual Topup Orders? This action cannot be undone.',
+        title: 'Arsipkan Semua',
+        text: 'Apakah Anda yakin ingin mengarsipkan semua pesanan Manual Topup? Tindakan ini tidak dapat dibatalkan.',
         icon: 'warning',
-        confirmButtonText: 'Yes, archive all!',
+        confirmButtonText: 'Ya, arsipkan semua!',
+        cancelButtonText: 'Batal',
     }).then((result) => {
         if (result.isConfirmed) {
             isArchivingAll.value = true;
@@ -139,7 +141,7 @@ const handleArchiveAll = () => {
                         selectedOrders.value = [];
                         toast.fire({
                             icon: 'success',
-                            title: 'All orders archived successfully.',
+                            title: 'Semua pesanan berhasil diarsipkan.',
                         });
                     },
                     onFinish: () => {
@@ -150,12 +152,14 @@ const handleArchiveAll = () => {
         }
     });
 };
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <div class="flex items-center gap-2">
@@ -165,7 +169,7 @@ const handleArchiveAll = () => {
                         @click="handleArchiveAll"
                         :disabled="isArchivingAll"
                     >
-                        Archive All
+                        Arsipkan Semua
                     </Button>
                     <Button
                         v-if="selectedOrders.length > 0 && hasPermission('update' + resource)"
@@ -173,7 +177,7 @@ const handleArchiveAll = () => {
                         @click="bulkArchive"
                     >
                         <Archive class="h-4 w-4" />
-                        Archive Selected ({{ selectedOrders.length }})
+                        Arsipkan Terpilih ({{ selectedOrders.length }})
                     </Button>
                     <ModalLink
                         :href="create().url"
@@ -182,7 +186,7 @@ const handleArchiveAll = () => {
                     >
                         <Button>
                             <Plus class="h-4 w-4" />
-                            Create
+                            Buat
                         </Button>
                     </ModalLink>
                 </div>
@@ -251,10 +255,10 @@ const handleArchiveAll = () => {
                             {{
                                 row.payment_status === 2 ||
                                 row.payment_status === 1
-                                    ? 'Successful'
+                                    ? 'Berhasil'
                                     : row.payment_status === 0
-                                      ? 'Pending'
-                                      : 'Failed'
+                                      ? 'Menunggu'
+                                      : 'Gagal'
                             }}
                         </span>
                     </div>
@@ -270,7 +274,7 @@ const handleArchiveAll = () => {
                                     !row.submited.gift_send,
                             }"
                         >
-                            {{ row.submited.gift_send ? 'Sent' : 'Not Sent' }}
+                            {{ row.submited.gift_send ? 'Terkirim' : 'Belum Dikirim' }}
                         </span>
                     </div>
                 </template>
@@ -301,7 +305,7 @@ const handleArchiveAll = () => {
                             <Button
                                 variant="default"
                                 size="icon"
-                                title="Validate Payment"
+                                title="Validasi Pembayaran"
                             >
                                 <CheckCircle class="h-4 w-4" />
                             </Button>
@@ -315,7 +319,7 @@ const handleArchiveAll = () => {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                title="View Details"
+                                title="Lihat Detail"
                             >
                                 <Eye class="h-4 w-4" />
                             </Button>
@@ -323,6 +327,5 @@ const handleArchiveAll = () => {
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

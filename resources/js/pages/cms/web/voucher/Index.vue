@@ -9,6 +9,7 @@ import ResourceTable from '@/components/ResourceTable.vue';
 import { Button } from '@/components/ui/button';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
@@ -28,20 +29,20 @@ defineProps<{
 const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 
-const title = 'Vouchers';
+const title = 'Voucher';
 const description =
-    'Manage vouchers for discounts. You can create, edit, and delete vouchers.';
+    'Kelola voucher diskon. Anda dapat menambah, mengubah, dan menghapus voucher sesuai kebutuhan.';
 
 const columns = [
-    { label: 'Code', key: 'code', sortable: true },
-    { label: 'Name', key: 'name', sortable: true },
-    { label: 'Type', key: 'type', sortable: true },
-    { label: 'Value', key: 'value', sortable: false },
-    { label: 'Usage', key: 'usage', sortable: false },
+    { label: 'Kode', key: 'code', sortable: true },
+    { label: 'Nama', key: 'name', sortable: true },
+    { label: 'Tipe', key: 'type', sortable: true },
+    { label: 'Nilai', key: 'value', sortable: false },
+    { label: 'Penggunaan', key: 'usage', sortable: false },
     { label: 'Status', key: 'status', sortable: true },
-    { label: 'Created At', key: 'created_at', sortable: true },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -51,7 +52,7 @@ const columns = [
 // Breadcrumbs
 const breadcrumbItems: BreadcrumbItem[] = [
     {
-        title: 'Marketing',
+        title: 'Pemasaran',
         href: '#',
     },
     {
@@ -67,12 +68,14 @@ const formatCurrency = (value: number) => {
         minimumFractionDigits: 0,
     }).format(value);
 };
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <ModalLink
@@ -82,7 +85,7 @@ const formatCurrency = (value: number) => {
                 >
                     <Button>
                         <Plus class="h-4 w-4" />
-                        Create
+                        Tambah
                     </Button>
                 </ModalLink>
             </div>
@@ -102,7 +105,11 @@ const formatCurrency = (value: number) => {
                             'bg-purple-100 text-purple-800': row.type === 'PERCENTAGE',
                         }"
                     >
-                        {{ row.type === 'FIXED_AMOUNT' ? 'Fixed' : 'Percentage' }}
+                        {{
+                            row.type === 'FIXED_AMOUNT'
+                                ? 'Nominal Tetap'
+                                : 'Persentase'
+                        }}
                     </span>
                 </template>
                 <template #value="{ row }">
@@ -115,7 +122,12 @@ const formatCurrency = (value: number) => {
                 </template>
                 <template #usage="{ row }">
                     <span>
-                        {{ row.used_count }} / {{ row.usage_limit > 0 ? row.usage_limit : 'Unlimited' }}
+                        {{ row.used_count }} /
+                        {{
+                            row.usage_limit > 0
+                                ? row.usage_limit
+                                : 'Tanpa Batas'
+                        }}
                     </span>
                 </template>
                 <template #status="{ row }">
@@ -126,7 +138,7 @@ const formatCurrency = (value: number) => {
                             'bg-red-100 text-red-800': !row.status,
                         }"
                     >
-                        {{ row.status ? 'Active' : 'Inactive' }}
+                        {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
                     </span>
                 </template>
                 <template #created_at="{ row }">
@@ -139,20 +151,28 @@ const formatCurrency = (value: number) => {
                             slideover
                             v-if="hasPermission('update' + resource)"
                         >
-                            <Button variant="ghost" size="icon">
-                                <Pencil class="h-4 w-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Edit voucher"
+                            >
+                                <Pencil aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </ModalLink>
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label="Hapus voucher"
                             v-if="hasPermission('delete' + resource)"
                             @click="
                                 confirm({
-                                    title: 'Delete Voucher',
-                                    text: 'This action cannot be undone.',
+                                    title: 'Hapus Voucher?',
+                                    text: 'Tindakan ini tidak dapat dibatalkan.',
                                     icon: 'warning',
-                                    confirmButtonText: 'Yes, delete it!',
+                                    confirmButtonText: 'Ya, hapus!',
+                                    cancelButtonText: 'Batal',
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         router.delete(
@@ -163,7 +183,7 @@ const formatCurrency = (value: number) => {
                                                 onSuccess: () => {
                                                     toast.fire({
                                                         icon: 'success',
-                                                        title: 'Voucher deleted successfully.',
+                                                        title: 'Voucher berhasil dihapus.',
                                                     });
                                                 },
                                             },
@@ -172,11 +192,13 @@ const formatCurrency = (value: number) => {
                                 })
                             "
                         >
-                            <Trash2 class="h-4 w-4 text-destructive" />
+                            <Trash2
+                                aria-hidden="true"
+                                class="h-4 w-4 text-destructive"
+                            />
                         </Button>
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

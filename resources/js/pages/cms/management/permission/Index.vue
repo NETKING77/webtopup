@@ -9,6 +9,7 @@ import ResourceTable from '@/components/ResourceTable.vue';
 import { Button } from '@/components/ui/button';
 import { usePermission } from '@/composables/usePermission';
 import { useSwal } from '@/composables/useSwal';
+import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PaginationItem, type BreadcrumbItem } from '@/types';
 import { PermissionDataItem } from '@/types/cms/management';
@@ -29,16 +30,15 @@ defineProps<{
 const { confirm, toast } = useSwal();
 const { hasPermission } = usePermission();
 
-const title = 'Permission Management';
-const description =
-    'Manage permissions and their permissions within the application.';
+const title = 'Manajemen Hak Akses';
+const description = 'Kelola daftar hak akses pada aplikasi.';
 
 const columns = [
-    { label: 'Name', key: 'name', sortable: true },
+    { label: 'Nama', key: 'name', sortable: true },
     { label: 'Guard', key: 'guard_name', sortable: true },
-    { label: 'Created At', key: 'created_at', sortable: true },
+    { label: 'Dibuat Pada', key: 'created_at', sortable: true },
     {
-        label: 'Actions',
+        label: 'Aksi',
         key: 'actions',
         sortable: false,
         class: 'w-24 text-center',
@@ -48,7 +48,7 @@ const columns = [
 // Breadcrumbs
 const breadcrumbItems: BreadcrumbItem[] = [
     {
-        title: 'Managements',
+        title: 'Manajemen',
         href: '#',
     },
     {
@@ -56,12 +56,14 @@ const breadcrumbItems: BreadcrumbItem[] = [
         href: '#',
     },
 ];
+
+defineOptions({ layout: AppLayout });
+usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <Head :title="title" />
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="flex items-center justify-between">
                 <Heading :title="title" :description="description" />
                 <ModalLink
@@ -71,7 +73,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 >
                     <Button>
                         <Plus class="h-4 w-4" />
-                        Create
+                        Tambah
                     </Button>
                 </ModalLink>
             </div>
@@ -93,20 +95,28 @@ const breadcrumbItems: BreadcrumbItem[] = [
                             slideover
                             v-if="hasPermission('update' + resource)"
                         >
-                            <Button variant="ghost" size="icon">
-                                <Pencil class="h-4 w-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Edit hak akses"
+                            >
+                                <Pencil aria-hidden="true" class="h-4 w-4" />
                             </Button>
                         </ModalLink>
                         <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
+                            aria-label="Hapus hak akses"
                             v-if="hasPermission('delete' + resource)"
                             @click="
                                 confirm({
-                                    title: 'Delete Permission?',
-                                    text: 'This action cannot be undone.',
+                                    title: 'Hapus Hak Akses?',
+                                    text: 'Tindakan ini tidak dapat dibatalkan.',
                                     icon: 'warning',
-                                    confirmButtonText: 'Yes, delete it!',
+                                    confirmButtonText: 'Ya, hapus!',
+                                    cancelButtonText: 'Batal',
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         router.delete(
@@ -117,7 +127,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                                                 onSuccess: () => {
                                                     toast.fire({
                                                         icon: 'success',
-                                                        title: 'Permission deleted successfully.',
+                                                        title: 'Hak akses berhasil dihapus.',
                                                     });
                                                 },
                                             },
@@ -126,11 +136,13 @@ const breadcrumbItems: BreadcrumbItem[] = [
                                 })
                             "
                         >
-                            <Trash2 class="h-4 w-4 text-destructive" />
+                            <Trash2
+                                aria-hidden="true"
+                                class="h-4 w-4 text-destructive"
+                            />
                         </Button>
                     </div>
                 </template>
             </ResourceTable>
-        </div>
-    </AppLayout>
+    </div>
 </template>

@@ -54,6 +54,8 @@ const handleSystemThemeChange = () => {
     updateTheme(currentAppearance || 'light');
 };
 
+let themeInitialized = false;
+
 export function initializeTheme() {
     if (typeof window === 'undefined') {
         return;
@@ -63,8 +65,11 @@ export function initializeTheme() {
     const savedAppearance = getStoredAppearance();
     updateTheme(savedAppearance || 'light');
 
-    // Set up system theme change listener...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    // Set up system theme change listener once...
+    if (!themeInitialized) {
+        themeInitialized = true;
+        mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    }
 }
 
 const appearance = ref<Appearance>('light');

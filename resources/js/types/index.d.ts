@@ -39,17 +39,26 @@ export interface NavItem {
     isActive?: boolean;
     active_pattern?: string[] | string;
     sub_menu?: NavItem[];
+    external?: boolean;
 }
 
 export type AppPageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
     name: string;
-    quote: { message: string; author: string };
+    quote?: { message: string; author: string } | null;
     auth: Auth;
     setting: SettingValue;
     app_url: string;
     sidebarOpen: boolean;
+    turnstile?: {
+        site_key: string | null;
+    };
+    features?: {
+        google_oauth: boolean;
+        ai_support: boolean;
+        payment_gateway: string;
+    };
 };
 
 export interface User {

@@ -3,6 +3,7 @@
 namespace App\Actions\Api\V1\Callback;
 
 use App\Enums\DigiflazzStatusEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Mail\TopupFailed;
 use App\Mail\TopupSuccess;
 use App\Models\Order\Order;
@@ -23,11 +24,11 @@ class HandleDigiflazzCallbackAction
         $this->assertData($data);
 
         /**
-         * Signature validation
+         * Signature validation (fail closed if secret is missing)
          */
         $secret = config('digiflazz.webhook_secret');
 
-        if (! Webhook::validate($signature ?? '', $payload, $secret)) {
+        if (! is_string($secret) || $secret === '' || ! Webhook::validate($signature ?? '', $payload, $secret)) {
             throw new \Exception('Invalid signature', 403);
         }
 
@@ -43,12 +44,33 @@ class HandleDigiflazzCallbackAction
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Idempotent: ignore duplicate callbacks for an already-fulfilled order.
+            // Only accept Digiflazz updates for settled Digiflazz orders.
+            if ($order->payment_status !== PaymentStatusEnum::SETTLEMENT || $order->product?->provider !== 'digiflazz') {
+                return null;
+            }
+
+            // Idempotent: ignore duplicate callbacks for an already-fulfilled or already-failed order.
             if ($order->topup_status === DigiflazzStatusEnum::SUCCESS) {
                 return null;
             }
 
-            $isSuccess = $data['status'] === 'Sukses' && ($data['rc'] ?? '') === '00';
+            $status = strtolower((string) ($data['status'] ?? ''));
+            $rc = (string) ($data['rc'] ?? '');
+
+            // Pending callbacks mean Digiflazz is still processing — never mark failed yet.
+            if ($status === 'pending' || $rc === '03') {
+                $order->update([
+                    'topup_status' => DigiflazzStatusEnum::ON_PROGRESS,
+                ]);
+
+                return null;
+            }
+
+            $isSuccess = $status === 'sukses' && $rc === '00';
+
+            if (! $isSuccess && $order->topup_status === DigiflazzStatusEnum::FAILED) {
+                return null;
+            }
 
             $order->update(
                 $isSuccess
@@ -89,39 +111,61 @@ class HandleDigiflazzCallbackAction
 
     protected function sendSuccessNotification(Order $order): void
     {
-        $message = getSetting('template_order_completed') ?? '';
-        $message = str_replace('{customer_name}', $order->name, $message);
-        $message = str_replace('{order_id}', $order->reference, $message);
-        $message = str_replace('{app_name}', config('app.name'), $message);
+        $message = (string) (getSetting('template_order_completed') ?? '');
+        $message = str_replace('{customer_name}', (string) $order->name, $message);
+        $message = str_replace('{order_id}', (string) $order->reference, $message);
+        $message = str_replace('{app_name}', (string) config('app.name'), $message);
         $message = str_replace('{link}', transactionUrl($order), $message);
-        $message = str_replace('{cs_link}', getSetting('cs'), $message);
+        $message = str_replace('{cs_link}', (string) (getSetting('cs') ?? ''), $message);
 
-        Mail::to($order->email)->send(new TopupSuccess($order));
+        $isError = false;
+        if ($order->email) {
+            try {
+                Mail::to($order->email)->send(new TopupSuccess($order));
+            } catch (\Throwable $e) {
+                $isError = true;
+                Log::error('Failed to send Digiflazz success email', [
+                    'reference' => $order->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         $order->notifications()->create([
             'provider' => 'email',
             'title' => 'Order Completed',
             'content' => $message,
-            'error' => false,
+            'error' => $isError,
         ]);
     }
 
     protected function sendFailedNotification(Order $order): void
     {
-        $message = getSetting('template_order_failed') ?? '';
-        $message = str_replace('{customer_name}', $order->name, $message);
-        $message = str_replace('{order_id}', $order->reference, $message);
-        $message = str_replace('{app_name}', config('app.name'), $message);
+        $message = (string) (getSetting('template_order_failed') ?? '');
+        $message = str_replace('{customer_name}', (string) $order->name, $message);
+        $message = str_replace('{order_id}', (string) $order->reference, $message);
+        $message = str_replace('{app_name}', (string) config('app.name'), $message);
         $message = str_replace('{link}', transactionUrl($order), $message);
-        $message = str_replace('{cs_link}', getSetting('cs'), $message);
+        $message = str_replace('{cs_link}', (string) (getSetting('cs') ?? ''), $message);
 
-        Mail::to($order->email)->send(new TopupFailed($order));
+        $isError = false;
+        if ($order->email) {
+            try {
+                Mail::to($order->email)->send(new TopupFailed($order));
+            } catch (\Throwable $e) {
+                $isError = true;
+                Log::error('Failed to send Digiflazz failed email', [
+                    'reference' => $order->reference,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         $order->notifications()->create([
             'provider' => 'email',
             'title' => 'Order Failed',
             'content' => $message,
-            'error' => false,
+            'error' => $isError,
         ]);
     }
 }

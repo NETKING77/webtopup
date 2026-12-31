@@ -29,10 +29,10 @@ const { toast } = useSwal();
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create Menu Sub</h2>
+            <h2 class="text-lg font-medium">Tambah Sub Menu</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new sub-menu item.
+                Buat item sub menu baru.
             </p>
 
             <Form
@@ -42,7 +42,7 @@ const { toast } = useSwal();
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Menu Sub created.',
+                            title: 'Sub menu berhasil dibuat.',
                         });
                         close();
                     }
@@ -50,9 +50,9 @@ const { toast } = useSwal();
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
+                    <Label for="name">Nama</Label>
                     <InputDescription>
-                        The name of the sub-menu item.
+                        Nama tampilan untuk item sub menu.
                     </InputDescription>
                     <Input
                         id="name"
@@ -68,7 +68,7 @@ const { toast } = useSwal();
                 <div class="grid gap-2">
                     <Label for="url">URL</Label>
                     <InputDescription>
-                        The URL path the sub-menu item points to.
+                        Path URL tujuan dari item sub menu.
                     </InputDescription>
                     <Input
                         id="url"
@@ -83,7 +83,7 @@ const { toast } = useSwal();
                 <div class="grid gap-2">
                     <Label for="icon">Icon</Label>
                     <InputDescription>
-                        The icon class for the sub-menu item (e.g., 'XSquare').
+                        Nama icon untuk item sub menu (misal: 'XSquare').
                     </InputDescription>
                     <Input
                         id="icon"
@@ -95,9 +95,9 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="order">Order</Label>
+                    <Label for="order">Urutan</Label>
                     <InputDescription>
-                        The display order of the sub-menu item.
+                        Urutan tampilan item sub menu.
                     </InputDescription>
                     <Input
                         id="order"
@@ -111,10 +111,10 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="active_pattern">Active Pattern</Label>
+                    <Label for="active_pattern">Pola Aktif</Label>
                     <InputDescription>
-                        The URL pattern to determine when the menu item is
-                        active (e.g., '/cms/management/menu').
+                        Pola URL untuk menentukan kapan item sub menu aktif
+                        (misal: '/cms/management/menu').
                     </InputDescription>
                     <Input
                         id="active_pattern"
@@ -128,11 +128,11 @@ const { toast } = useSwal();
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
                     <InputDescription>
-                        Status of the menu item (Active or Inactive).
+                        Status item sub menu (Aktif atau Tidak Aktif).
                     </InputDescription>
                     <Select name="status" :default-value="1">
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
                             <template
@@ -140,7 +140,11 @@ const { toast } = useSwal();
                                 :key="commnStatus.value"
                             >
                                 <SelectItem :value="commnStatus.value">
-                                    {{ commnStatus.label }}
+                                    {{
+                                        commnStatus.value === 1
+                                            ? 'Aktif'
+                                            : 'Tidak Aktif'
+                                    }}
                                 </SelectItem>
                             </template>
                         </SelectContent>
@@ -151,7 +155,7 @@ const { toast } = useSwal();
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

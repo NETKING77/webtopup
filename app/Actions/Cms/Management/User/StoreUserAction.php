@@ -12,6 +12,7 @@ class StoreUserAction
     public function handle(array $data): User
     {
         $user = User::create($data);
+        $user->markEmailAsVerified();
 
         if (isset($data['role'])) {
             $user->syncRoles([$data['role']]);

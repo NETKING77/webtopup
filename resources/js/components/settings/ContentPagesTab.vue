@@ -34,7 +34,7 @@ watch(
     <div class="space-y-6">
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="privacy_policy">Privacy Policy</Label>
+                <Label for="privacy_policy">Kebijakan Privasi</Label>
                 <QuilTextEditor
                     :content="privacyPolicyContent"
                     @update:content="privacyPolicyContent = $event"
@@ -48,7 +48,7 @@ watch(
             </div>
 
             <div class="grid gap-2">
-                <Label for="terms">Terms & Conditions</Label>
+                <Label for="terms">Syarat & Ketentuan</Label>
                 <QuilTextEditor
                     :content="termsContent"
                     @update:content="termsContent = $event"

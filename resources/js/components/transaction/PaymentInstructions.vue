@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import { PaymentDataItem } from '@/types/cms/main';
 import { useForm, usePage } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
-import { Clock, Copy, Upload } from 'lucide-vue-next';
+import { Clock, Copy, ExternalLink, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const props = defineProps<{
@@ -22,6 +22,7 @@ const { toast } = useSwal();
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const uploadForm = useForm({
+    _method: 'put',
     image: null as File | null,
 });
 
@@ -49,33 +50,31 @@ const uploadProof = () => {
         return;
     }
 
-    uploadForm.submit(
-        props.updateUrl,
-        {
-            method: 'put',
-            preserveScroll: true,
-            onSuccess: () => {
-                toast.fire({
-                    icon: 'success',
-                    title: 'Bukti transfer berhasil diupload!',
-                });
-            },
-            onError: () => {
-                toast.fire({
-                    icon: 'error',
-                    title: 'Gagal mengupload bukti transfer',
-                });
-            },
+    uploadForm.post(props.updateUrl, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            uploadForm.reset('image');
+            toast.fire({
+                icon: 'success',
+                title: 'Bukti transfer berhasil diunggah!',
+            });
         },
-    );
+        onError: () => {
+            toast.fire({
+                icon: 'error',
+                title: 'Gagal mengunggah bukti transfer',
+            });
+        },
+    });
 };
 </script>
 
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h3 class="mb-4 text-lg font-bold text-foreground">
+        <h2 class="mb-4 text-lg font-bold text-foreground">
             Instruksi Pembayaran
-        </h3>
+        </h2>
 
         <!-- Midtrans Bank Transfer -->
         <div
@@ -85,10 +84,32 @@ const uploadProof = () => {
             "
             class="space-y-4"
         >
-            <div class="rounded-lg bg-muted/50 p-4">
-                <p class="mb-2 text-sm text-muted-foreground">
+            <div class="rounded-lg bg-muted/50 p-4 space-y-3">
+                <p class="text-sm text-muted-foreground">
                     Transfer ke Virtual Account:
                 </p>
+                <div
+                    v-if="payment.account_code"
+                    class="flex items-center justify-between border-b border-border/50 pb-2"
+                >
+                    <div>
+                        <p class="text-xs text-muted-foreground">
+                            Kode Perusahaan / Biller Code
+                        </p>
+                        <p class="text-xl font-bold text-foreground">
+                            {{ payment.account_code }}
+                        </p>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label="Salin kode perusahaan"
+                        @click="copyToClipboard(payment.account_code)"
+                    >
+                        <Copy aria-hidden="true" class="h-4 w-4" />
+                    </Button>
+                </div>
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs text-muted-foreground">
@@ -99,11 +120,13 @@ const uploadProof = () => {
                         </p>
                     </div>
                     <Button
+                        type="button"
                         variant="outline"
                         size="sm"
+                        aria-label="Salin nomor Virtual Account"
                         @click="copyToClipboard(payment.account_number)"
                     >
-                        <Copy class="h-4 w-4" />
+                        <Copy aria-hidden="true" class="h-4 w-4" />
                     </Button>
                 </div>
             </div>
@@ -201,6 +224,95 @@ const uploadProof = () => {
             </div>
         </div>
 
+        <!-- Kasera Pay (QRIS & Virtual Account) -->
+        <div v-else-if="payment.driver === 'kasera'" class="space-y-4">
+            <div
+                v-if="
+                    payment.payment_type === 'bank_transfer' &&
+                    payment.account_number &&
+                    !payment.account_number.startsWith('http')
+                "
+                class="rounded-lg bg-muted/50 p-4"
+            >
+                <p class="mb-2 text-sm text-muted-foreground">
+                    Transfer ke Virtual Account (Kasera Pay):
+                </p>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-muted-foreground">
+                            {{ payment.channel.toUpperCase() }}
+                        </p>
+                        <p class="text-2xl font-bold text-foreground">
+                            {{ payment.account_number }}
+                        </p>
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label="Salin nomor Virtual Account"
+                        @click="copyToClipboard(payment.account_number)"
+                    >
+                        <Copy aria-hidden="true" class="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+
+            <div class="rounded-lg bg-muted/50 p-4">
+                <p class="mb-2 text-sm text-muted-foreground">Total Bayar:</p>
+                <p class="text-2xl font-bold text-primary">
+                    {{ formatCurrency(totalAmount) }}
+                </p>
+            </div>
+
+            <div v-if="payment.account_code" class="space-y-2">
+                <Button class="w-full" size="lg" as-child>
+                    <a
+                        :href="payment.account_code"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <ExternalLink class="mr-2 h-4 w-4" />
+                        {{
+                            payment.payment_type === 'qris'
+                                ? 'Buka QRIS & Bayar di Kasera Pay'
+                                : 'Buka Halaman Pembayaran Kasera Pay'
+                        }}
+                    </a>
+                </Button>
+                <p class="text-center text-xs text-muted-foreground">
+                    Halaman pembayaran resmi Kasera Pay akan menampilkan QRIS /
+                    instruksi VA lengkap secara real-time.
+                </p>
+            </div>
+
+            <div
+                class="flex items-center gap-4 rounded-xl border border-yellow-500/50 bg-yellow-500/10 p-5 text-yellow-600 shadow-[0_0_15px_rgba(234,179,8,0.1)]"
+                v-if="payment?.paid_at === null"
+            >
+                <div
+                    class="flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-yellow-500/20"
+                >
+                    <Clock class="h-6 w-6 text-yellow-600" />
+                </div>
+
+                <div>
+                    <p
+                        class="text-xs font-bold tracking-wider uppercase opacity-80"
+                    >
+                        Batas Waktu Pembayaran
+                    </p>
+                    <p class="text-xl font-black tabular-nums">
+                        {{
+                            dayjs(payment.expired_at)
+                                .locale('id')
+                                .format('DD MMM YYYY, HH:mm')
+                        }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
         <!-- Manual Payment -->
         <div v-else-if="payment.driver === 'manual'" class="space-y-4">
             <div
@@ -227,11 +339,13 @@ const uploadProof = () => {
                             </p>
                         </div>
                         <Button
+                            type="button"
                             variant="outline"
                             size="sm"
+                            aria-label="Salin nomor rekening"
                             @click="copyToClipboard(payment.account_number)"
                         >
-                            <Copy class="h-4 w-4" />
+                            <Copy aria-hidden="true" class="h-4 w-4" />
                         </Button>
                     </div>
                     <div>
@@ -273,10 +387,11 @@ const uploadProof = () => {
             </div>
 
             <!-- Upload Proof -->
-            <div class="space-y-2">
-                <Label>Upload Bukti Transfer</Label>
+            <div v-if="updateUrl" class="space-y-2">
+                <Label for="payment-proof-upload">Unggah Bukti Transfer</Label>
                 <div class="flex gap-2">
                     <input
+                        id="payment-proof-upload"
                         ref="fileInput"
                         type="file"
                         accept="image/*"
@@ -296,17 +411,17 @@ const uploadProof = () => {
                         }}
                     </Button>
                     <Button :disabled="!uploadForm.image" @click="uploadProof">
-                        Upload
+                        Unggah
                     </Button>
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Format: JPG, PNG. Max 2MB
+                    Format: JPG, PNG. Maks. 2MB
                 </p>
             </div>
 
             <div v-if="payment.image" class="space-y-1">
                 <p class="text-sm text-muted-foreground">
-                    Bukti transfer yang sudah diupload:
+                    Bukti transfer yang sudah diunggah:
                 </p>
                 <img
                     :src="payment.image"
@@ -320,7 +435,7 @@ const uploadProof = () => {
             >
                 <p class="font-medium">⚠️ Penting:</p>
                 <p class="mt-1">
-                    Setelah transfer, upload bukti transfer untuk mempercepat
+                    Setelah transfer, unggah bukti transfer untuk mempercepat
                     proses verifikasi.
                 </p>
             </div>

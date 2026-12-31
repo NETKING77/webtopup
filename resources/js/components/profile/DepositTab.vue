@@ -16,50 +16,50 @@ const paymentMethods = [
     { id: 'dana', name: 'DANA', fee: 500 },
     { id: 'ovo', name: 'OVO', fee: 500 },
     { id: 'gopay', name: 'GoPay', fee: 500 },
-    { id: 'va_bca', name: 'BCA Virtual Account', fee: 4000 },
-    { id: 'va_mandiri', name: 'Mandiri Virtual Account', fee: 4000 },
+    { id: 'va_bca', name: 'Virtual Account BCA', fee: 4000 },
+    { id: 'va_mandiri', name: 'Virtual Account Mandiri', fee: 4000 },
 ];
 
 const handleDeposit = () => {
     if (!depositAmount.value) {
-        alert('Please enter deposit amount');
+        alert('Silakan masukkan jumlah deposit');
         return;
     }
     if (!selectedPayment.value) {
-        alert('Please select payment method');
+        alert('Silakan pilih metode pembayaran');
         return;
     }
-    alert('Deposit functionality will be implemented');
+    alert('Fitur deposit akan segera tersedia');
 };
 </script>
 
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-bold text-foreground">Deposit Balance</h2>
+        <h2 class="mb-6 text-lg font-bold text-foreground">Saldo Deposit</h2>
 
         <!-- Current Balance -->
         <div
             class="mb-6 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-6 text-white"
         >
-            <p class="mb-2 text-sm opacity-90">Current Balance</p>
+            <p class="mb-2 text-sm opacity-90">Saldo Saat Ini</p>
             <p class="text-3xl font-bold">{{ formatCurrency(balance) }}</p>
         </div>
 
         <!-- Deposit Form -->
         <form class="space-y-4" @submit.prevent="handleDeposit">
             <div>
-                <Label for="depositAmount">Deposit Amount</Label>
+                <Label for="depositAmount">Jumlah Deposit</Label>
                 <Input
                     id="depositAmount"
                     v-model="depositAmount"
                     type="number"
-                    placeholder="Enter amount (e.g., 100000)"
+                    placeholder="Masukkan jumlah (contoh: 100000)"
                     class="mt-1"
                 />
             </div>
 
             <div>
-                <Label>Payment Method</Label>
+                <Label>Metode Pembayaran</Label>
                 <div class="mt-2 space-y-2">
                     <button
                         v-for="method in paymentMethods"
@@ -77,14 +77,14 @@ const handleDeposit = () => {
                             {{ method.name }}
                         </span>
                         <span class="text-sm text-muted-foreground">
-                            Fee: {{ formatCurrency(method.fee) }}
+                            Biaya: {{ formatCurrency(method.fee) }}
                         </span>
                     </button>
                 </div>
             </div>
 
             <Button type="submit" class="w-full bg-primary hover:bg-primary/90">
-                Deposit Now
+                Deposit Sekarang
             </Button>
         </form>
     </div>

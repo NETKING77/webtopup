@@ -1,5 +1,5 @@
 <script setup lang="ts"></script>
 
 <template>
-    <p>Welcome</p>
+    <p>Selamat Datang</p>
 </template>

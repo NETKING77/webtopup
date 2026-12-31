@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { show } from '@/actions/App/Http/Controllers/Main/BrandController';
 import { store } from '@/actions/App/Http/Controllers/Main/TransactionController';
 import AccountDataForm from '@/components/brand-detail/AccountDataForm.vue';
 import BrandBanner from '@/components/brand-detail/BrandBanner.vue';
@@ -7,22 +6,33 @@ import ContactDetailsForm from '@/components/brand-detail/ContactDetailsForm.vue
 import OrderSummary from '@/components/brand-detail/OrderSummary.vue';
 import PaymentMethodSelection from '@/components/brand-detail/PaymentMethodSelection.vue';
 import ProductSelection from '@/components/brand-detail/ProductSelection.vue';
-import MainFooter from '@/components/MainFooter.vue';
-import MainHeader from '@/components/MainHeader.vue';
-import Maintenance from '@/pages/main/Maintenance.vue';
+import TurnstileWidget from '@/components/TurnstileWidget.vue';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { useMainLayout } from '@/composables/useMainLayout';
 import { useSwal } from '@/composables/useSwal';
+import { sanitizeHtml } from '@/lib/sanitize';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { PPOBBrandDataItem, PPOBProductDataItem } from '@/types/cms/ppob';
 import { FaqDataItem } from '@/types/cms/web';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
 import { ChevronDown } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
+
+defineOptions({
+    layout: MainLayout,
+});
+
+useMainLayout({ showBackButton: true });
+
+const Maintenance = defineAsyncComponent(
+    () => import('@/pages/main/Maintenance.vue'),
+);
 
 const props = defineProps<{
     brand: PPOBBrandDataItem;
@@ -31,7 +41,6 @@ const props = defineProps<{
 const page = usePage();
 const user = page.props.auth.user;
 const setting = page.props.setting;
-const appUrl = page.props.app_url;
 
 // Form data using Inertia's useForm
 const form = useForm({
@@ -45,7 +54,10 @@ const form = useForm({
     phone: user?.phone || '',
     payment_type: 'manual' as 'manual' | 'automatic',
     payment_method: null as string | null,
+    cf_turnstile_response: '',
 });
+
+const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
 
 const resolvedUsername = ref<string | null>(null);
 const checkError = ref<string | null>(null);
@@ -53,8 +65,13 @@ const isLoadingCheck = ref(false);
 const discountAmount = ref(0);
 
 const abortController = ref<AbortController | null>(null);
+let isUnmounted = false;
 
 const checkGameAccount = useDebounceFn(async () => {
+    if (isUnmounted) {
+        return;
+    }
+
     // Check if brand is mobile legends
     if (!props.brand.name.toLowerCase().includes('mobile legend')) {
         return;
@@ -67,7 +84,8 @@ const checkGameAccount = useDebounceFn(async () => {
     if (abortController.value) {
         abortController.value.abort();
     }
-    abortController.value = new AbortController();
+    const controller = new AbortController();
+    abortController.value = controller;
 
     isLoadingCheck.value = true;
     resolvedUsername.value = null;
@@ -82,9 +100,13 @@ const checkGameAccount = useDebounceFn(async () => {
                 slug: props.brand.slug,
             },
             {
-                signal: abortController.value.signal,
+                signal: controller.signal,
             },
         );
+
+        if (isUnmounted || controller.signal.aborted) {
+            return;
+        }
 
         if (response.data.status || response.data.code === 200) {
             resolvedUsername.value =
@@ -95,25 +117,24 @@ const checkGameAccount = useDebounceFn(async () => {
                 response.data.message || 'Game ID tidak ditemukan';
         }
     } catch (error: any) {
-        if (axios.isCancel(error)) {
+        if (isUnmounted || controller.signal.aborted || axios.isCancel(error)) {
             return;
         }
         resolvedUsername.value = null;
         checkError.value =
             error.response?.data?.message || 'Gagal mengecek Game ID';
     } finally {
-        if (abortController.value?.signal.aborted) {
-            // Do nothing if aborted, wait for the next request to finish or set loading false only if this was the last one?
-            // Actually if we abort, we don't want to set isLoadingCheck to false immediately if a NEW request started.
-            // But here we are in the flow of the *aborted* request.
-            // Ideally we should track if *this* request is the specific one.
-            // But simpler: if aborted, don't touch isLoadingCheck.
-            // The NEW request would have set isLoadingCheck = true.
-        } else {
+        if (!isUnmounted && !controller.signal.aborted) {
             isLoadingCheck.value = false;
         }
     }
 }, 800);
+
+onBeforeUnmount(() => {
+    isUnmounted = true;
+    abortController.value?.abort();
+    abortController.value = null;
+});
 
 watch(
     () => [form.account_id, form.server_id],
@@ -281,11 +302,14 @@ const handleCheckout = () => {
             });
         },
         onError: (errors) => {
+            turnstileRef.value?.reset();
             toast.fire({
                 icon: 'error',
-                title: errors.account_id
-                    ? 'Game ID/Server tidak valid'
-                    : 'Terjadi kesalahan',
+                title: errors.cf_turnstile_response
+                    ? 'Verifikasi Cloudflare Turnstile gagal'
+                    : errors.account_id
+                      ? 'Game ID/Server tidak valid'
+                      : errors.error || 'Terjadi kesalahan',
             });
         },
     });
@@ -293,7 +317,8 @@ const handleCheckout = () => {
 </script>
 
 <template>
-    <Head>
+    <div class="flex flex-1 flex-col">
+        <Head>
         <title>{{ `${brand.name} - Top Up Murah & Cepat` }}</title>
         <component :is="'script'" type="application/ld+json">
             {{
@@ -333,11 +358,7 @@ const handleCheckout = () => {
         </component>
     </Head>
 
-    <div class="flex min-h-screen flex-col bg-background">
-        <!-- Header -->
-        <MainHeader :show-back-button="true" />
-
-        <template v-if="setting?.maintenance_status === 'active'">
+    <template v-if="setting?.maintenance_status === 'active'">
             <Maintenance />
         </template>
         <!-- Main Content -->
@@ -386,6 +407,24 @@ const handleCheckout = () => {
                             :payment-methods="paymentMethods"
                         />
 
+                        <!-- Cloudflare Turnstile Verification -->
+                        <div
+                            v-if="page.props.turnstile?.site_key"
+                            class="rounded-lg border border-border/50 bg-card p-4 shadow-sm"
+                        >
+                            <TurnstileWidget
+                                ref="turnstileRef"
+                                v-model="form.cf_turnstile_response"
+                                action="checkout"
+                            />
+                            <p
+                                v-if="form.errors.cf_turnstile_response"
+                                class="mt-2 text-center text-xs text-destructive"
+                            >
+                                {{ form.errors.cf_turnstile_response }}
+                            </p>
+                        </div>
+
                         <!-- Brand Description -->
                         <div
                             v-if="brand.description"
@@ -395,7 +434,7 @@ const handleCheckout = () => {
                                 Deskripsi
                             </h2>
                             <div
-                                v-html="brand.description"
+                                v-html="sanitizeHtml(brand.description)"
                                 class="text-sm"
                             ></div>
                         </div>
@@ -435,7 +474,7 @@ const handleCheckout = () => {
                         <CollapsibleTrigger
                             class="flex w-full items-center justify-between p-4 font-medium"
                         >
-                            <span v-html="faq.question"></span>
+                            <span v-html="sanitizeHtml(faq.question)"></span>
                             <ChevronDown
                                 class="h-4 w-4 transition-transform duration-200"
                                 :class="{ 'rotate-180': open }"
@@ -444,14 +483,11 @@ const handleCheckout = () => {
                         <CollapsibleContent
                             class="p-4 pt-0 text-sm text-muted-foreground"
                         >
-                            <div v-html="faq.answer"></div>
+                            <div v-html="sanitizeHtml(faq.answer)"></div>
                         </CollapsibleContent>
                     </Collapsible>
                 </div>
             </div>
         </main>
-
-        <!-- Footer -->
-        <MainFooter />
     </div>
 </template>

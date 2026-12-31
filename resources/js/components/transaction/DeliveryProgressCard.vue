@@ -22,15 +22,6 @@ const isGiftOrder = computed(() => {
     return props.order.product?.provider === 'gift';
 });
 
-// Helper to check if it's a manual topup based on data presence or type
-const isManualTopup = computed(() => {
-    // Adjust logic if there is a specific type for manual topup,
-    // otherwise we can infer from the presence of manual topup specific fields if needed
-    // or just rely on the fact that if it's not gift order but has delivery proof, it might be relevant.
-    // For now, let's assume if it has 'gift_send_proof' it's relevant for both.
-    return true;
-});
-
 // Logic for Gift Order
 const userConfirmFriendAt = computed(() => {
     return props.order.submited?.user_confirm_friend_timestamp
@@ -46,13 +37,13 @@ const countdownRemaining = computed(() => {
     if (!countdownEndDate.value) return null;
     const now = dayjs();
     const diff = countdownEndDate.value.diff(now);
-    if (diff <= 0) return 'READY TO SEND';
+    if (diff <= 0) return 'SIAP DIKIRIM';
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `${days}d ${hours}h ${minutes}m`;
+    return `${days} hari ${hours} jam ${minutes} menit`;
 });
 
 // Check specific flags
@@ -141,8 +132,10 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                 >
                                 <img
                                     :src="order.submited.admin_add_friend_proof"
-                                    class="w-full rounded-lg"
+                                    class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
                                     alt="Bukti Admin"
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                             </div>
                         </div>
@@ -166,7 +159,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                     "
                                 />
                                 <span class="text-sm font-semibold"
-                                    >User Menerima Permintaan</span
+                                    >Pengguna Menerima Permintaan</span
                                 >
                             </div>
                             <div
@@ -195,8 +188,10 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                     :src="
                                         order.submited.user_confirm_friend_proof
                                     "
-                                    class="w-full rounded-lg"
-                                    alt="Bukti User"
+                                    class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
+                                    alt="Bukti Pengguna"
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                             </div>
                         </div>
@@ -210,7 +205,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                     v-if="countdownEndDate && !giftSent"
                     class="rounded-lg border p-4"
                     :class="
-                        countdownRemaining === 'READY TO SEND'
+                        countdownRemaining === 'SIAP DIKIRIM'
                             ? 'border-green-500/50 bg-green-500/10'
                             : 'border-orange-500/50 bg-orange-500/10'
                     "
@@ -225,7 +220,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                         <span
                             class="font-mono text-lg font-bold"
                             :class="
-                                countdownRemaining === 'READY TO SEND'
+                                countdownRemaining === 'SIAP DIKIRIM'
                                     ? 'text-green-600'
                                     : 'text-orange-600'
                             "
@@ -250,7 +245,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                         </div>
                     </div>
                     <div
-                        v-if="countdownRemaining === 'READY TO SEND'"
+                        v-if="countdownRemaining === 'SIAP DIKIRIM'"
                         class="mt-3 text-center"
                     >
                         <p class="text-sm font-bold text-green-600">
@@ -270,8 +265,10 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                 >
                 <img
                     :src="order.submited.gift_send_proof"
-                    class="w-full rounded-lg"
+                    class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
                     alt="Bukti Pengiriman"
+                    loading="lazy"
+                    decoding="async"
                 />
             </div>
 

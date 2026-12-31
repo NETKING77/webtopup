@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cms\PPOB;
 use App\Actions\Cms\PPOB\PPOBProduct\DeletePPOBProductAction;
 use App\Actions\Cms\PPOB\PPOBProduct\StorePPOBProductAction;
 use App\Actions\Cms\PPOB\PPOBProduct\UpdatePPOBProductAction;
+use App\Enums\CacheGroupEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\PPOB\PPOBProduct\StorePPOBProductRequest;
 use App\Http\Requests\Cms\PPOB\PPOBProduct\UpdatePPOBProductRequest;
@@ -12,12 +13,13 @@ use App\Models\PPOB\PPOBBrand;
 use App\Models\PPOB\PPOBCategory;
 use App\Models\PPOB\PPOBProduct;
 use App\Traits\WithGetFilterData;
+use App\Traits\WithVersionedCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class PPOBProductController extends Controller
 {
-    use WithGetFilterData;
+    use WithGetFilterData, WithVersionedCache;
 
     protected string $resource = PPOBProduct::class;
 
@@ -59,16 +61,28 @@ class PPOBProductController extends Controller
         // Load media
         $model->map(function ($item) {
             $item->image = $item->getFirstMediaUrl('image');
+            $item->makeHidden('media');
             $item->makeVisible('buy_price');
 
             return $item;
         });
 
+        $categories = $this->rememberVersioned(
+            CacheGroupEnum::CATEGORIES,
+            'cms:active',
+            600,
+            fn () => PPOBCategory::where('status', true)->get(),
+        );
+
+        $brands = $request->filled('filter_category_id')
+            ? PPOBBrand::where('status', true)->where('p_p_o_b_category_id', $request->filter_category_id)->get()
+            : [];
+
         return inertia('cms/ppob/ppob-product/Index', [
-            'categories' => PPOBCategory::where('status', true)->get(),
-            'brands' => PPOBBrand::where('status', true)->where('p_p_o_b_category_id', $request->filter_category_id)->get(),
-            'filter_category_id' => (int) $request->filter_category_id ?? null,
-            'filter_brand_id' => (int) $request->filter_brand_id ?? null,
+            'categories' => $categories,
+            'brands' => $brands,
+            'filter_category_id' => $request->filled('filter_category_id') ? (int) $request->filter_category_id : null,
+            'filter_brand_id' => $request->filled('filter_brand_id') ? (int) $request->filter_brand_id : null,
             'data' => $model,
             'order' => $order,
             'orderBy' => $orderBy,

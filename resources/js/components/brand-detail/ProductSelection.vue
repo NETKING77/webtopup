@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatCurrency } from '@/lib/utils';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { PPOBProductDataItem } from '@/types/cms/ppob';
 import { ClockIcon } from 'lucide-vue-next';
 
@@ -32,7 +33,9 @@ const emit = defineEmits<{
             <button
                 v-for="product in products"
                 :key="product.id"
-                class="flex h-full flex-col overflow-hidden rounded-xl border-2 text-left transition-all"
+                type="button"
+                :aria-pressed="selectedProduct === product.id"
+                class="flex h-full flex-col overflow-hidden rounded-xl border-2 text-left transition-colors duration-200"
                 :class="
                     selectedProduct === product.id
                         ? 'border-primary bg-primary/5'
@@ -52,6 +55,9 @@ const emit = defineEmits<{
                                 v-if="product.image"
                                 :src="product.image"
                                 :alt="product.name"
+                                width="32"
+                                height="32"
+                                decoding="async"
                                 class="h-8 object-cover"
                                 loading="lazy"
                             />
@@ -59,7 +65,6 @@ const emit = defineEmits<{
                         <div>
                             <span
                                 class="flex items-center text-[14px] font-semibold text-primary md:text-[16px]"
-                                id="headlessui-description-:r1u:"
                             >
                                 {{ formatCurrency(product.sell_price) }}</span
                             >
@@ -78,7 +83,7 @@ const emit = defineEmits<{
                             <span>Delay</span>
                         </div>
                         <span
-                            v-html="product.description"
+                            v-html="sanitizeHtml(product.description)"
                             class="text-muted-foreground"
                         ></span>
                     </div>

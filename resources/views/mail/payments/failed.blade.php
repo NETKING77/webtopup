@@ -1,9 +1,9 @@
 <x-mail::message>
-🎉 Konfirmasi Pembayaran Ditolak
+⚠️ Konfirmasi Pembayaran Ditolak
 <br />
 Halo **{{ $order->name }}**, kami menyesal memberitahukan bahwa konfirmasi pembayaran Anda untuk pesanan **{{ $order->reference }}** telah ditolak.
 <br />
-Silakan periksa kembali detail pembayaran Anda dan coba lagi, detail pesanan anda bisa dilihat di link berikut:
+Silakan periksa kembali detail pembayaran Anda dan coba lagi. Detail pesanan Anda dapat dilihat pada tautan berikut:
 <br />
 <x-mail::button :url="transactionUrl($order->reference)">
 Detail Pesanan

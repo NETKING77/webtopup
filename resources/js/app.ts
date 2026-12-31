@@ -2,7 +2,6 @@ import '../css/app.css';
 
 import { createInertiaApp, usePage } from '@inertiajs/vue3';
 import { putConfig, renderApp } from '@inertiaui/modal-vue';
-import { VueQueryPlugin } from '@tanstack/vue-query';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
@@ -12,10 +11,26 @@ import { initializeTheme } from './composables/useAppearance';
 
 dayjs.locale('id');
 
-const app = usePage();
+const defaultAppName = import.meta.env.VITE_APP_NAME || 'GGStore.Id';
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${app.props.name}` : app.props.name),
+    title: (title) => {
+        let siteName = defaultAppName;
+        try {
+            const pageName = usePage().props?.name;
+            if (typeof pageName === 'string' && pageName.length > 0) {
+                siteName = pageName;
+            }
+        } catch {
+            // Fallback to defaultAppName before Inertia page context is initialized
+        }
+
+        if (!title || title === siteName) {
+            return siteName;
+        }
+
+        return `${title} - ${siteName}`;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.vue`,
@@ -24,7 +39,6 @@ createInertiaApp({
     setup({ el, App, props, plugin }) {
         createApp({ render: renderApp(App, props) })
             .use(plugin)
-            .use(VueQueryPlugin)
             .mount(el);
     },
     progress: {

@@ -8,9 +8,12 @@ use App\Models\Payment\Payment;
 use App\Models\PPOB\PPOBProduct;
 use App\Models\Voucher\Voucher;
 use App\Models\Voucher\VoucherUse;
+use App\Services\KaseraService;
 use App\Services\MidtransService;
 use App\Services\VodaService;
 use App\Traits\WithGenerateReference;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -20,6 +23,7 @@ class StoreTransactionAction
 
     public function __construct(
         public readonly MidtransService $midtransService,
+        public readonly KaseraService $kaseraService,
         public readonly VodaService $vodaService,
     ) {}
 
@@ -45,31 +49,34 @@ class StoreTransactionAction
         $voucher = null;
         $discountAmount = 0;
         if (isset($data['voucher_code']) && $data['voucher_code']) {
-            $voucher = Voucher::where('code', $data['voucher_code'])->first();
+            $voucher = Voucher::where('code', $data['voucher_code'])->lockForUpdate()->first();
 
-            if ($voucher) {
-                // Basic validation (should match checkVoucher logic)
-                $now = now();
-                $isValid = $voucher->status
-                    && (! $voucher->start_date || $now->gte($voucher->start_date))
-                    && (! $voucher->end_date || $now->lte($voucher->end_date))
-                    && ($voucher->usage_limit === 0 || $voucher->used_count < $voucher->usage_limit)
-                    && ($voucher->min_purchase_amount === 0 || $data['amount'] >= $voucher->min_purchase_amount);
-
-                if ($isValid) {
-                    if ($voucher->type === 'FIXED_AMOUNT') {
-                        $discountAmount = $voucher->fixed_amount;
-                    } elseif ($voucher->type === 'PERCENTAGE') {
-                        $discountAmount = ($data['amount'] * $voucher->percentage) / 100;
-                    }
-                    $discountAmount = min($discountAmount, $data['amount']);
-                }
+            if (! $voucher) {
+                throw new \Exception('Kode voucher tidak ditemukan.');
             }
+
+            $now = now();
+            $isValid = $voucher->status
+                && (! $voucher->start_date || $now->gte($voucher->start_date))
+                && (! $voucher->end_date || $now->lte($voucher->end_date))
+                && ($voucher->usage_limit === 0 || $voucher->used_count < $voucher->usage_limit)
+                && ($voucher->min_purchase_amount === 0 || $data['amount'] >= $voucher->min_purchase_amount);
+
+            if (! $isValid) {
+                throw new \Exception('Voucher tidak valid, sudah kadaluwarsa, atau kuota telah habis.');
+            }
+
+            if ($voucher->type === 'FIXED_AMOUNT') {
+                $discountAmount = (int) ($voucher->fixed_amount ?? 0);
+            } elseif ($voucher->type === 'PERCENTAGE') {
+                $discountAmount = (int) round(($data['amount'] * (float) ($voucher->percentage ?? 0)) / 100);
+            }
+            $discountAmount = max(0, min($discountAmount, (int) $data['amount']));
         }
 
         // Apply discount
-        $data['discount_amount'] = $discountAmount;
-        $amountAfterDiscount = $data['amount'] - $discountAmount;
+        $data['discount_amount'] = (int) $discountAmount;
+        $amountAfterDiscount = (int) ($data['amount'] - $data['discount_amount']);
 
         // Get fee if payment type is automatic
         if ($data['payment_type'] === 'automatic') {
@@ -78,7 +85,7 @@ class StoreTransactionAction
                 : 4000; // Flat 4000 fee for bank transfer
 
             $data['fee'] = (int) round($fee);
-            $data['total_amount'] = $amountAfterDiscount + $data['fee'];
+            $data['total_amount'] = (int) ($amountAfterDiscount + $data['fee']);
         } else {
             $data['fee'] = 0;
             $data['total_amount'] = $amountAfterDiscount;
@@ -126,9 +133,10 @@ class StoreTransactionAction
         }
 
         // Create payment record
-        $orderId = uniqid().time();
+        $gateway = strtolower((string) config('payment.gateway', 'midtrans'));
+        $orderId = 'PAY-'.bin2hex(random_bytes(12));
         $payment = Payment::create([
-            'driver' => $data['payment_type'] === 'automatic' ? 'midtrans' : 'manual',
+            'driver' => $data['payment_type'] === 'automatic' ? $gateway : 'manual',
             'payable_type' => Order::class,
             'payable_id' => $order->id,
             'order_id' => $orderId,
@@ -141,31 +149,59 @@ class StoreTransactionAction
             'amount' => $order->total_amount,
         ]);
 
-        // Create Midtrans transaction if payment type is automatic
+        // Create automatic gateway transaction (Kasera Pay or Midtrans)
         if ($data['payment_type'] === 'automatic') {
-            if ($data['payment_method'] === 'qris') {
-                $midtrans = $this->midtransService->createQris(
-                    orderId: $payment->order_id,
+            if ($payment->amount < 1) {
+                throw new \Exception('Total pembayaran otomatis minimal Rp 1.');
+            }
+
+            if ($gateway === 'kasera') {
+                $kasera = $this->kaseraService->createTransaction(
+                    externalId: $payment->order_id,
                     amount: $payment->amount,
+                    method: $payment->channel,
+                    description: trim(($product->brand?->name ? $product->brand->name.' - ' : '').$product->name.' ('.$order->reference.')'),
+                    customerName: (string) $order->name,
+                    customerEmail: $order->email,
+                    returnUrl: transactionUrl($order),
                 );
+
+                if (! $kasera['successful']) {
+                    throw new \Exception('Failed to create Kasera transaction: '.$kasera['message']);
+                }
+
+                $payment->transaction_id = $kasera['transaction_id'];
+                $payment->account_number = $kasera['account'] ?? $kasera['checkout_url'];
+                $payment->account_code = $kasera['checkout_url'];
+                if (! empty($kasera['expires_at'])) {
+                    $payment->expired_at = Carbon::parse($kasera['expires_at']);
+                }
+                $payment->save();
             } else {
-                $midtrans = $this->midtransService->createBankTransfer(
-                    orderId: $payment->order_id,
-                    bank: $payment->channel,
-                    amount: $payment->amount,
-                );
-            }
+                if ($data['payment_method'] === 'qris') {
+                    $midtrans = $this->midtransService->createQris(
+                        orderId: $payment->order_id,
+                        amount: $payment->amount,
+                    );
+                } else {
+                    $midtrans = $this->midtransService->createBankTransfer(
+                        orderId: $payment->order_id,
+                        bank: $payment->channel,
+                        amount: $payment->amount,
+                    );
+                }
 
-            // Throw an exception if Midtrans transaction creation failed
-            if (! $midtrans['successful']) {
-                throw new \Exception('Failed to create Midtrans transaction: '.$midtrans['message']);
-            }
+                // Throw an exception if Midtrans transaction creation failed
+                if (! $midtrans['successful']) {
+                    throw new \Exception('Failed to create Midtrans transaction: '.$midtrans['message']);
+                }
 
-            // Update payment with Midtrans details
-            $payment->transaction_id = $midtrans['transaction_id'];
-            $payment->account_number = $midtrans['account'];
-            $payment->account_code = $midtrans['code'] ?? null;
-            $payment->save();
+                // Update payment with Midtrans details
+                $payment->transaction_id = $midtrans['transaction_id'];
+                $payment->account_number = $midtrans['account'];
+                $payment->account_code = $midtrans['code'] ?? null;
+                $payment->save();
+            }
         } else {
             // For manual payment, we can set the account number to the payment method for easier reconciliation
             $payment->channel = getSetting('manual_transfer_bank');
@@ -174,47 +210,38 @@ class StoreTransactionAction
             $payment->save();
         }
 
-        // Send notification to user
-        $message = getSetting('template_checkout');
-        $message = str_replace('{app_name}', config('app.name'), $message);
-        $message = str_replace('{order_id}', $order->reference, $message);
-        $message = str_replace('{product}', $product->name, $message);
+        // Send notification to user after DB commit so SMTP latency never holds row locks
+        $message = (string) (getSetting('template_checkout') ?? '');
+        $message = str_replace('{app_name}', (string) config('app.name'), $message);
+        $message = str_replace('{order_id}', (string) $order->reference, $message);
+        $message = str_replace('{product}', (string) $product->name, $message);
         $message = str_replace('{total}', numberToCurrency($order->total_amount), $message);
         $message = str_replace('{link}', transactionUrl($order), $message);
-        $message = str_replace('{cs_link}', getSetting('cs'), $message);
+        $message = str_replace('{cs_link}', (string) (getSetting('cs') ?? ''), $message);
 
-        // // Send message via Voda
-        // $isNotificationError = false;
-        // try {
-        //     $this->vodaService->sendMessage(
-        //         phone: $order->phone,
-        //         message: $message,
-        //         linkPreview: true,
-        //     );
-        // } catch (\Exception $e) {
-        //     Log::error('Failed to send Voda message: '.$e->getMessage());
-        //     $isNotificationError = true;
-        // }
+        DB::afterCommit(function () use ($order, $message) {
+            $isMailError = false;
+            if ($order->email) {
+                try {
+                    Mail::to($order->email)->send(
+                        new OrderCreated($order)
+                    );
+                } catch (\Throwable $e) {
+                    $isMailError = true;
+                    Log::error('Failed to send OrderCreated email', [
+                        'reference' => $order->reference,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
 
-        // // Create notification record
-        // $order->notifications()->create([
-        //     'provider' => 'voda',
-        //     'title' => 'Order Created',
-        //     'content' => $message,
-        //     'error' => $isNotificationError,
-        // ]);
-
-        // Send message via email
-        Mail::to($order->email)->send(
-            new OrderCreated($order)
-        );
-
-        $order->notifications()->create([
-            'provider' => 'email',
-            'title' => 'Order Created',
-            'content' => $message,
-            'error' => false,
-        ]);
+            $order->notifications()->create([
+                'provider' => 'email',
+                'title' => 'Order Created',
+                'content' => $message,
+                'error' => $isMailError,
+            ]);
+        });
 
         return $order;
     }

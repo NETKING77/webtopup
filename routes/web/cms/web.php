@@ -13,5 +13,5 @@ Route::group([
         'sliders' => SliderController::class,
         'faqs' => FaqController::class,
         'vouchers' => VoucherController::class,
-    ]);
+    ], ['except' => ['show']]);
 });

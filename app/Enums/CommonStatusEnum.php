@@ -10,8 +10,8 @@ enum CommonStatusEnum: int
     public function label(): string
     {
         return match ($this) {
-            self::ACTIVE => 'Active',
-            self::INACTIVE => 'Inactive',
+            self::ACTIVE => 'Aktif',
+            self::INACTIVE => 'Tidak Aktif',
         };
     }
 

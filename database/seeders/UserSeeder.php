@@ -12,6 +12,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command?->warn('Skipping default UserSeeder in production environment.');
+
+            return;
+        }
+
         $superadmin = User::firstOrCreate(
             [
                 'email' => 'superadmin@superadmin.com',
@@ -54,5 +60,6 @@ class UserSeeder extends Seeder
 
         // Add role to the admin user
         $admin->assignRole('admin');
+        $admin->markEmailAsVerified();
     }
 }

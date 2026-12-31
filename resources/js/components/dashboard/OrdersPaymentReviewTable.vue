@@ -37,18 +37,18 @@ const formatCurrency = (amount: number) => {
 <template>
     <Card class="flex flex-col">
         <CardHeader>
-            <CardTitle>Payment Review</CardTitle>
+            <CardTitle>Tinjauan Pembayaran</CardTitle>
             <CardDescription>
-                Manual transfer orders waiting for validation.
+                Pesanan transfer manual yang menunggu validasi.
             </CardDescription>
         </CardHeader>
         <CardContent class="flex-1">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Reference</TableHead>
-                        <TableHead>Amount</TableHead>
-                        <TableHead class="text-right">Action</TableHead>
+                        <TableHead>Referensi</TableHead>
+                        <TableHead>Nominal</TableHead>
+                        <TableHead class="text-right">Aksi</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -82,17 +82,17 @@ const formatCurrency = (amount: number) => {
                                 <Button
                                     variant="default"
                                     size="sm"
-                                    title="Validate Payment"
+                                    title="Validasi Pembayaran"
                                 >
                                     <CheckCircle class="h-3 w-3 mr-1" />
-                                    Validate
+                                    Validasi
                                 </Button>
                             </ModalLink>
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="orders.length === 0">
                         <TableCell colspan="3" class="h-24 text-center">
-                            No orders pending review.
+                            Tidak ada pesanan yang menunggu tinjauan.
                         </TableCell>
                     </TableRow>
                 </TableBody>

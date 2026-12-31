@@ -17,12 +17,19 @@ function currencyToNumber($value)
 
 function getSetting(?string $key = null)
 {
-    $setting = Cache::flexible('global:settings', [
-        60,
-        120,
-    ], function () {
-        return Setting::first()?->value ?? [];
-    });
+    $hasRequest = app()->bound('request');
+
+    if ($hasRequest && request()->attributes->has('_global_settings')) {
+        $setting = request()->attributes->get('_global_settings');
+    } else {
+        $setting = Cache::remember('global:settings', 600, function () {
+            return Setting::first()?->value ?? [];
+        });
+
+        if ($hasRequest) {
+            request()->attributes->set('_global_settings', $setting);
+        }
+    }
 
     // If no key is provided, return the whole setting object
     if (is_null($key)) {
@@ -36,12 +43,12 @@ function transactionUrl(Order|string $order): string
 {
     $reference = $order instanceof Order ? $order->reference : $order;
 
-    return URL::signedRoute('transaction.show', ['order' => $reference]);
+    return URL::temporarySignedRoute('transaction.show', now()->addDays(7), ['order' => $reference]);
 }
 
 function transactionUpdateUrl(Order|string $order): string
 {
     $reference = $order instanceof Order ? $order->reference : $order;
 
-    return URL::signedRoute('transaction.update', ['order' => $reference]);
+    return URL::temporarySignedRoute('transaction.update', now()->addHours(24), ['order' => $reference]);
 }

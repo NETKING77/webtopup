@@ -14,12 +14,12 @@ enum PaymentStatusEnum: int
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'Pending',
-            self::CAPTURED => 'Captured',
-            self::SETTLEMENT => 'Settlement',
-            self::DENY => 'Denied',
-            self::EXPIRED => 'Expired',
-            self::CANCEL => 'Cancelled',
+            self::PENDING => 'Menunggu',
+            self::CAPTURED => 'Diterima',
+            self::SETTLEMENT => 'Lunas',
+            self::DENY => 'Ditolak',
+            self::EXPIRED => 'Kedaluwarsa',
+            self::CANCEL => 'Dibatalkan',
         };
     }
 

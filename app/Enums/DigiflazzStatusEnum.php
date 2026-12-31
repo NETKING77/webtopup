@@ -12,10 +12,10 @@ enum DigiflazzStatusEnum: int
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'Pending',
-            self::ON_PROGRESS => 'On Progress',
-            self::SUCCESS => 'Success',
-            self::FAILED => 'Failed',
+            self::PENDING => 'Menunggu',
+            self::ON_PROGRESS => 'Diproses',
+            self::SUCCESS => 'Berhasil',
+            self::FAILED => 'Gagal',
         };
     }
 

@@ -13,15 +13,15 @@ interface Props {
     platforms?: Category[];
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     categories: () => [
-        { id: 'adventure', label: 'Adventure' },
-        { id: 'moba', label: 'Moba Game' },
+        { id: 'adventure', label: 'Petualangan' },
+        { id: 'moba', label: 'Game MOBA' },
         { id: 'rpg', label: 'RPG' },
-        { id: 'casual', label: 'Casual Game' },
-        { id: 'strategy', label: 'Strategy' },
+        { id: 'casual', label: 'Game Kasual' },
+        { id: 'strategy', label: 'Strategi' },
         { id: 'simulator', label: 'Simulator' },
-        { id: 'sports', label: 'Sports Game' },
+        { id: 'sports', label: 'Game Olahraga' },
     ],
     platforms: () => [
         { id: 'smartphone', label: 'Smartphone' },
@@ -43,7 +43,7 @@ const selectedPlatforms = ref<string[]>([]);
     >
         <!-- Categories Section -->
         <div class="mb-6">
-            <h3 class="mb-3 text-sm font-bold text-foreground">Categories</h3>
+            <h3 class="mb-3 text-sm font-bold text-foreground">Kategori</h3>
             <div class="space-y-2">
                 <div
                     v-for="category in categories"
@@ -67,7 +67,7 @@ const selectedPlatforms = ref<string[]>([]);
 
         <!-- Platforms Section -->
         <div>
-            <h3 class="mb-3 text-sm font-bold text-foreground">Platforms</h3>
+            <h3 class="mb-3 text-sm font-bold text-foreground">Platform</h3>
             <div class="space-y-2">
                 <div
                     v-for="platform in platforms"

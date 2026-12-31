@@ -17,6 +17,7 @@ defineProps<{
             class="h-full w-full object-cover"
             loading="eager"
             fetchpriority="high"
+            decoding="sync"
         />
         <div
             class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"
@@ -34,8 +35,12 @@ defineProps<{
                             v-if="brand.image"
                             :src="brand.image"
                             :alt="brand.name"
+                            width="80"
+                            height="80"
                             class="h-full w-full object-cover"
                             loading="eager"
+                            :fetchpriority="!brand.banner ? 'high' : undefined"
+                            :decoding="!brand.banner ? 'sync' : 'async'"
                         />
                     </div>
 
@@ -49,6 +54,7 @@ defineProps<{
                                 class="flex items-center gap-1 rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-foreground"
                             >
                                 <svg
+                                    aria-hidden="true"
                                     xmlns="http://www.w3.org/2000/svg"
                                     class="h-3 w-3"
                                     viewBox="0 0 24 24"
@@ -65,6 +71,7 @@ defineProps<{
                                 class="flex items-center gap-1 rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-foreground"
                             >
                                 <svg
+                                    aria-hidden="true"
                                     xmlns="http://www.w3.org/2000/svg"
                                     class="h-3 w-3"
                                     viewBox="0 0 24 24"
@@ -82,6 +89,7 @@ defineProps<{
                                 class="flex items-center gap-1 rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-foreground"
                             >
                                 <svg
+                                    aria-hidden="true"
                                     xmlns="http://www.w3.org/2000/svg"
                                     class="h-3 w-3"
                                     viewBox="0 0 24 24"

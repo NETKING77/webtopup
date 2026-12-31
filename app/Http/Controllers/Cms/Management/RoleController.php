@@ -103,6 +103,7 @@ class RoleController extends Controller
     public function update(UpdateRoleRequest $request, Role $role, UpdateRoleAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        abort_if($role->name === 'superadmin', 403, 'Role superadmin tidak dapat diubah.');
 
         $action->handle($role, $request->validated());
 
@@ -115,6 +116,7 @@ class RoleController extends Controller
     public function destroy(Role $role, DeleteRoleAction $action)
     {
         Gate::authorize('delete'.$this->resource);
+        abort_if(in_array($role->name, ['superadmin', 'admin', 'user'], true), 403, 'Role sistem tidak dapat dihapus.');
 
         $action->handle($role);
 

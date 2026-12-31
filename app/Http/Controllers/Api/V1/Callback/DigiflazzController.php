@@ -15,10 +15,11 @@ class DigiflazzController extends Controller
     public function callback(Request $request, HandleDigiflazzCallbackAction $action)
     {
         try {
-            // Get signature and payload
+            // Get signature and decode strictly from the signed raw body
             $signature = $request->header('X-Hub-Signature');
             $payload = $request->getContent();
-            $data = $request->input('data', []);
+            $decoded = json_decode($payload, true);
+            $data = is_array($decoded) && array_key_exists('data', $decoded) ? $decoded['data'] : [];
 
             $action->handle($signature, $payload, $data);
         } catch (\Throwable $e) {
@@ -26,7 +27,7 @@ class DigiflazzController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return $this->responseWithError($e->getMessage(), 400);
+            return $this->responseWithError('Invalid callback request.', 400);
         }
 
         return $this->responseWithSuccess('Callback received');

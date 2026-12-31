@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
     <Card class="sticky top-6 p-6">
-        <h2 class="mb-4 text-lg font-semibold">Order Notifications</h2>
+        <h2 class="mb-4 text-lg font-semibold">Notifikasi Pesanan</h2>
 
         <div
             v-if="order.notifications && order.notifications.length > 0"
@@ -54,13 +54,13 @@ defineProps<{
                     {{ notification.content }}
                 </p>
                 <p v-if="notification.error" class="mt-2 text-sm text-red-600">
-                    Error: {{ notification.error }}
+                    Kesalahan: {{ notification.error }}
                 </p>
             </div>
         </div>
 
         <div v-else class="rounded-lg border border-dashed p-8 text-center">
-            <p class="text-sm text-muted-foreground">No notifications yet</p>
+            <p class="text-sm text-muted-foreground">Belum ada notifikasi</p>
         </div>
     </Card>
 </template>

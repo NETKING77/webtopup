@@ -4,12 +4,15 @@ use App\Http\Controllers\Cms\Order\ArchiveOrderController;
 use App\Http\Controllers\Cms\Order\GiftOrderController;
 use App\Http\Controllers\Cms\Order\ManualTopupOrderController;
 use App\Http\Controllers\Cms\Order\OrderController;
+use App\Http\Controllers\Cms\Order\PaymentProofController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'order',
     'as' => 'order.',
 ], function () {
+    Route::get('payments/{payment}/proof', PaymentProofController::class)->name('payment-proof');
+
     // Topup Orders
     Route::get('topup-orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('topup-orders/create', [OrderController::class, 'create'])->name('orders.create');

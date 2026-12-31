@@ -17,7 +17,7 @@ import {
     Send,
     Upload,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { onUnmounted, ref } from 'vue';
 
 const props = defineProps<{
     order: OrderDataItem;
@@ -32,11 +32,18 @@ const giftSendForm = useForm({
 
 const giftProofPreview = ref<string | null>(null);
 
+const revokePreviewUrl = (url: string | null) => {
+    if (url) {
+        URL.revokeObjectURL(url);
+    }
+};
+
 const handleGiftProofUpload = (event: Event) => {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0];
     if (file) {
         giftSendForm.gift_send_proof = file;
+        revokePreviewUrl(giftProofPreview.value);
         giftProofPreview.value = URL.createObjectURL(file);
     }
 
@@ -50,13 +57,18 @@ const handleGiftProofUpload = (event: Event) => {
     );
 };
 
+onUnmounted(() => {
+    revokePreviewUrl(giftProofPreview.value);
+    giftProofPreview.value = null;
+});
+
 const toggleGiftSend = () => {
     giftSendForm.gift_send = !giftSendForm.gift_send;
     toast.fire({
         icon: 'success',
         title: giftSendForm.gift_send
-            ? 'Gift delivery confirmed!'
-            : 'Gift delivery unchecked',
+            ? 'Pengiriman berhasil dikonfirmasi!'
+            : 'Konfirmasi pengiriman dibatalkan',
     });
 
     giftSendForm.put(
@@ -82,7 +94,7 @@ const sendGiftCompletionNotification = () => {
             onSuccess: () => {
                 toast.fire({
                     icon: 'success',
-                    title: 'Gift completion notification sent!',
+                    title: 'Notifikasi penyelesaian pesanan berhasil dikirim!',
                 });
             },
         },
@@ -94,14 +106,14 @@ const sendGiftCompletionNotification = () => {
     <Card class="p-6">
         <h2 class="mb-6 flex items-center text-lg font-bold">
             <Gift class="mr-2 h-5 w-5" />
-            Delivery Progress
+            Progres Pengiriman
         </h2>
 
         <div class="space-y-6">
             <!-- Delivery Proof -->
             <div class="rounded-lg border p-4">
                 <Label class="mb-2 block text-sm font-semibold"
-                    >Delivery Proof</Label
+                    >Bukti Pengiriman</Label
                 >
                 <input
                     type="file"
@@ -118,19 +130,21 @@ const sendGiftCompletionNotification = () => {
                     <span class="text-sm">
                         {{
                             giftProofPreview
-                                ? 'Change File'
-                                : 'Upload Image/Video'
+                                ? 'Ganti Berkas'
+                                : 'Unggah Gambar/Video'
                         }}
                     </span>
                 </label>
                 <img
                     v-if="giftProofPreview"
                     :src="giftProofPreview"
+                    alt="Pratinjau bukti pengiriman"
                     class="mt-2 w-full rounded-lg"
                 />
                 <img
                     v-else-if="order.submited?.gift_send_proof"
                     :src="order.submited?.gift_send_proof"
+                    alt="Bukti pengiriman pesanan"
                     class="mt-2 w-full rounded-lg"
                 />
             </div>
@@ -148,7 +162,7 @@ const sendGiftCompletionNotification = () => {
             >
                 <div class="mb-3 flex items-center gap-2">
                     <Gift class="h-5 w-5 text-muted-foreground" />
-                    <span class="font-semibold">Send Gift</span>
+                    <span class="font-semibold">Status Pengiriman</span>
                 </div>
                 <Button
                     @click="toggleGiftSend"
@@ -157,8 +171,8 @@ const sendGiftCompletionNotification = () => {
                 >
                     {{
                         giftSendForm.gift_send
-                            ? 'Gift Sent'
-                            : 'Confirm Gift Sent'
+                            ? 'Pesanan Terkirim'
+                            : 'Konfirmasi Pesanan Terkirim'
                     }}
                 </Button>
 
@@ -171,7 +185,7 @@ const sendGiftCompletionNotification = () => {
                     class="mt-2 w-full"
                 >
                     <Send class="mr-2 h-4 w-4" />
-                    Notify: Gift Completion
+                    Kirim Notifikasi: Pesanan Selesai
                 </Button>
             </div>
 
@@ -184,7 +198,7 @@ const sendGiftCompletionNotification = () => {
                     <div class="flex items-center gap-2">
                         <AlertTriangle class="h-5 w-5 text-yellow-500" />
                         <span class="font-semibold text-yellow-500"
-                            >Dispute Active</span
+                            >Sengketa Aktif</span
                         >
                     </div>
                 </div>
@@ -196,7 +210,7 @@ const sendGiftCompletionNotification = () => {
                     <div class="flex items-center gap-2">
                         <CheckCircle2 class="h-5 w-5 text-green-500" />
                         <span class="font-semibold text-green-500"
-                            >Order Completed</span
+                            >Pesanan Selesai</span
                         >
                     </div>
                 </div>

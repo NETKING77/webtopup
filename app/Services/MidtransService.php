@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MidtransService
 {
@@ -50,34 +51,84 @@ class MidtransService
             'bni',
             'bri',
             'cimb',
+            'mandiri',
+            'permata',
         ];
-        if (! in_array($bank, $validBanks)) {
+        if (! in_array($bank, $validBanks, true)) {
             throw new \Exception('Invalid bank. Valid banks are: '.implode(', ', $validBanks));
         }
 
-        // Param
-        $params = [
-            'payment_type' => 'bank_transfer',
-            'transaction_details' => [
-                'order_id' => $orderId,
-                'gross_amount' => $amount,
-            ],
-            'bank_transfer' => [
-                'bank' => $bank,
-            ],
-        ];
+        // Param based on Midtrans Core API payment type
+        if ($bank === 'mandiri') {
+            $params = [
+                'payment_type' => 'echannel',
+                'transaction_details' => [
+                    'order_id' => $orderId,
+                    'gross_amount' => $amount,
+                ],
+                'echannel' => [
+                    'bill_info1' => 'Payment:',
+                    'bill_info2' => 'Top Up Game',
+                ],
+            ];
+        } elseif ($bank === 'permata') {
+            $params = [
+                'payment_type' => 'permata',
+                'transaction_details' => [
+                    'order_id' => $orderId,
+                    'gross_amount' => $amount,
+                ],
+            ];
+        } else {
+            $params = [
+                'payment_type' => 'bank_transfer',
+                'transaction_details' => [
+                    'order_id' => $orderId,
+                    'gross_amount' => $amount,
+                ],
+                'bank_transfer' => [
+                    'bank' => $bank,
+                ],
+            ];
+        }
 
         // Response
-        $response = Http::withBasicAuth($this->serverKey.':', '')->post($this->baseUrl.'/v2/charge', $params);
-        $responseJson = $response->json();
+        try {
+            $response = Http::timeout(15)
+                ->withBasicAuth((string) $this->serverKey, '')
+                ->post($this->baseUrl.'/v2/charge', $params);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans bank transfer request failed', [
+                'order_id' => $orderId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [
+                'successful' => false,
+                'transaction_id' => null,
+                'account' => null,
+                'code' => null,
+                'redirect_url' => null,
+                'message' => 'Payment gateway is temporarily unavailable.',
+            ];
+        }
+        $responseJson = $response->json() ?? [];
+        $statusCode = (string) ($responseJson['status_code'] ?? '');
+        $isSuccessful = $response->successful() && in_array($statusCode, ['200', '201'], true);
+
+        $account = match ($bank) {
+            'mandiri' => $responseJson['bill_key'] ?? null,
+            'permata' => $responseJson['permata_va_number'] ?? ($responseJson['va_numbers'][0]['va_number'] ?? null),
+            default => $responseJson['va_numbers'][0]['va_number'] ?? null,
+        };
 
         return [
-            'successful' => $response->successful(),
+            'successful' => $isSuccessful && ! empty($account),
             'transaction_id' => $responseJson['transaction_id'] ?? null,
-            'account' => $responseJson['va_numbers'][0]['va_number'] ?? null,
+            'account' => $account,
             'code' => $responseJson['biller_code'] ?? null,
             'redirect_url' => $responseJson['redirect_url'] ?? null,
-            'message' => $responseJson['message'] ?? 'Failed to create bank transfer',
+            'message' => $responseJson['status_message'] ?? $responseJson['message'] ?? 'Failed to create bank transfer',
         ];
     }
 
@@ -110,16 +161,38 @@ class MidtransService
         ];
 
         // Response
-        $response = Http::withBasicAuth($this->serverKey.':', '')->post($this->baseUrl.'/v2/charge', $params);
-        $responseJson = $response->json();
+        try {
+            $response = Http::timeout(15)
+                ->withBasicAuth((string) $this->serverKey, '')
+                ->post($this->baseUrl.'/v2/charge', $params);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans QRIS request failed', [
+                'order_id' => $orderId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [
+                'successful' => false,
+                'transaction_id' => null,
+                'account' => null,
+                'code' => null,
+                'redirect_url' => null,
+                'message' => 'Payment gateway is temporarily unavailable.',
+            ];
+        }
+        $responseJson = $response->json() ?? [];
+        $statusCode = (string) ($responseJson['status_code'] ?? '');
+        $isSuccessful = $response->successful() && in_array($statusCode, ['200', '201'], true);
+        $qrUrl = collect($responseJson['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url']
+            ?? ($responseJson['actions'][0]['url'] ?? null);
 
         return [
-            'successful' => $response->successful(),
+            'successful' => $isSuccessful && ! empty($qrUrl),
             'transaction_id' => $responseJson['transaction_id'] ?? null,
-            'account' => $responseJson['actions'][0]['url'] ?? null,
+            'account' => $qrUrl,
             'code' => null,
             'redirect_url' => $responseJson['redirect_url'] ?? null,
-            'message' => $responseJson['message'] ?? 'Failed to create qris',
+            'message' => $responseJson['status_message'] ?? $responseJson['message'] ?? 'Failed to create qris',
         ];
     }
 
@@ -158,23 +231,47 @@ class MidtransService
         ];
 
         // Response
-        $response = Http::withBasicAuth($this->serverKey.':', '')->post($this->baseUrl.'/v2/charge', $params);
-        $responseJson = $response->json();
+        try {
+            $response = Http::timeout(15)
+                ->withBasicAuth((string) $this->serverKey, '')
+                ->post($this->baseUrl.'/v2/charge', $params);
+        } catch (\Throwable $e) {
+            Log::warning('Midtrans card request failed', [
+                'order_id' => $orderId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [
+                'successful' => false,
+                'transaction_id' => null,
+                'account' => null,
+                'code' => null,
+                'redirect_url' => null,
+                'message' => 'Payment gateway is temporarily unavailable.',
+            ];
+        }
+        $responseJson = $response->json() ?? [];
+        $statusCode = (string) ($responseJson['status_code'] ?? '');
+        $isSuccessful = $response->successful() && in_array($statusCode, ['200', '201'], true);
 
         return [
-            'successful' => $response->successful(),
+            'successful' => $isSuccessful,
             'transaction_id' => $responseJson['transaction_id'] ?? null,
             'account' => $cardToken,
             'code' => null,
             'redirect_url' => $responseJson['redirect_url'] ?? null,
-            'message' => $responseJson['message'] ?? 'Failed to create card transaction',
+            'message' => $responseJson['status_message'] ?? $responseJson['message'] ?? 'Failed to create card transaction',
         ];
     }
 
     public function validateSignature(string $orderId, string $statusCode, string $grossAmount, string $signatureKey): bool
     {
+        if (! is_string($this->serverKey) || $this->serverKey === '' || $signatureKey === '') {
+            return false;
+        }
+
         $hashedKey = hash('sha512', $orderId.$statusCode.$grossAmount.$this->serverKey);
 
-        return $hashedKey === $signatureKey;
+        return hash_equals($hashedKey, $signatureKey);
     }
 }

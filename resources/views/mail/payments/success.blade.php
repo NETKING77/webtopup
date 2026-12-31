@@ -3,7 +3,7 @@
 <br />
 Halo **{{ $order->name }}**, kami telah menerima konfirmasi pembayaran Anda untuk pesanan **{{ $order->reference }}**. Terima kasih atas pembelian Anda di {{ config('app.name') }}!
 <br />
-Detail pesanan anda bisa dilihat di link berikut:
+Detail pesanan Anda dapat dilihat pada tautan berikut:
 <br />
 <x-mail::button :url="transactionUrl($order->reference)">
 Detail Pesanan

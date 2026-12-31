@@ -28,10 +28,10 @@ const { toast } = useSwal();
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create User</h2>
+            <h2 class="text-lg font-medium">Tambah Pengguna</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new user for the application.
+                Buat pengguna baru untuk aplikasi.
             </p>
 
             <Form
@@ -41,7 +41,7 @@ const { toast } = useSwal();
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'User created.',
+                            title: 'Pengguna berhasil dibuat.',
                         });
                         close();
                     }
@@ -51,11 +51,11 @@ const { toast } = useSwal();
                 <div class="grid gap-2">
                     <Label for="role">Role</Label>
                     <InputDescription>
-                        The name of the role (e.g., 'admin', 'editor').
+                        Pilih role untuk pengguna (misal: 'admin', 'editor').
                     </InputDescription>
                     <Select name="role">
                         <SelectTrigger id="role" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a role" />
+                            <SelectValue placeholder="Pilih role" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem
@@ -71,8 +71,10 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
-                    <InputDescription> Username of the user. </InputDescription>
+                    <Label for="name">Nama</Label>
+                    <InputDescription>
+                        Nama lengkap atau username pengguna.
+                    </InputDescription>
                     <Input
                         id="name"
                         name="name"
@@ -87,7 +89,7 @@ const { toast } = useSwal();
                 <div class="grid gap-2">
                     <Label for="guard_name">Email</Label>
                     <InputDescription>
-                        Email address of the user.
+                        Alamat email pengguna.
                     </InputDescription>
                     <Input
                         id="email"
@@ -100,9 +102,9 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password">Phone</Label>
+                    <Label for="password">No. Telepon</Label>
                     <InputDescription>
-                        Phone number of the user.
+                        Nomor telepon pengguna.
                     </InputDescription>
                     <Input
                         id="phone"
@@ -114,9 +116,9 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password">Password</Label>
+                    <Label for="password">Kata Sandi</Label>
                     <InputDescription>
-                        Password for the user account.
+                        Kata sandi untuk akun pengguna.
                     </InputDescription>
                     <Input
                         id="password"
@@ -130,9 +132,11 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password_confirmation">Confirm Password</Label>
+                    <Label for="password_confirmation">
+                        Konfirmasi Kata Sandi
+                    </Label>
                     <InputDescription>
-                        Confirm the password for the user account.
+                        Konfirmasi kata sandi untuk akun pengguna.
                     </InputDescription>
                     <Input
                         id="password_confirmation"
@@ -148,7 +152,7 @@ const { toast } = useSwal();
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

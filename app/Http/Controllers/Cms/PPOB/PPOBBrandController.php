@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cms\PPOB;
 use App\Actions\Cms\PPOB\PPOBBrand\DeletePPOBBrandAction;
 use App\Actions\Cms\PPOB\PPOBBrand\StorePPOBBrandAction;
 use App\Actions\Cms\PPOB\PPOBBrand\UpdatePPOBBrandAction;
+use App\Enums\CacheGroupEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\PPOB\PPOBBrand\StorePPOBBrandRequest;
 use App\Http\Requests\Cms\PPOB\PPOBBrand\UpdatePPOBBrandRequest;
@@ -12,12 +13,13 @@ use App\Models\PPOB\PPOBBrand;
 use App\Models\PPOB\PPOBCategory;
 use App\Traits\WithGetFilterData;
 use App\Traits\WithReturnResponse;
+use App\Traits\WithVersionedCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class PPOBBrandController extends Controller
 {
-    use WithGetFilterData, WithReturnResponse;
+    use WithGetFilterData, WithReturnResponse, WithVersionedCache;
 
     protected string $resource = PPOBBrand::class;
 
@@ -26,7 +28,17 @@ class PPOBBrandController extends Controller
      */
     public function jsonAll(Request $request)
     {
-        return $this->responseWithSuccess(PPOBBrand::where('status', true)->where('p_p_o_b_category_id', $request->category_id)->get());
+        Gate::authorize('view'.$this->resource);
+
+        $validated = $request->validate([
+            'category_id' => ['required', 'integer', 'exists:p_p_o_b_categories,id'],
+        ]);
+
+        return $this->responseWithSuccess(
+            PPOBBrand::where('status', true)
+                ->where('p_p_o_b_category_id', $validated['category_id'])
+                ->get(),
+        );
     }
 
     /**
@@ -44,10 +56,10 @@ class PPOBBrandController extends Controller
 
         $model = $this->getDataWithFilter(
             model: PPOBBrand::with('media', 'category')
-                ->when($request->has('filter_category_id'), function ($query) use ($request) {
+                ->when($request->filled('filter_category_id'), function ($query) use ($request) {
                     $query->where('p_p_o_b_category_id', $request->filter_category_id);
                 })
-                ->when($request->has('filter_provider'), function ($query) use ($request) {
+                ->when($request->filled('filter_provider'), function ($query) use ($request) {
                     $query->where('provider', $request->filter_provider);
                 }),
             searchBy: [
@@ -65,12 +77,20 @@ class PPOBBrandController extends Controller
         // Load media
         $model->map(function ($item) {
             $item->image = $item->getFirstMediaUrl('image');
+            $item->makeHidden('media');
 
             return $item;
         });
 
+        $categories = $this->rememberVersioned(
+            CacheGroupEnum::CATEGORIES,
+            'cms:active',
+            600,
+            fn () => PPOBCategory::where('status', true)->get(),
+        );
+
         return inertia('cms/ppob/ppob-brand/Index', [
-            'categories' => PPOBCategory::where('status', true)->get(),
+            'categories' => $categories,
             'data' => $model,
             'order' => $order,
             'orderBy' => $orderBy,

@@ -76,7 +76,7 @@ class VoucherController extends Controller
 
         $action->handle($request->validated());
 
-        return to_route('cms.web.vouchers.index')->with('success', 'Voucher created successfully.');
+        return to_route('cms.web.vouchers.index')->with('success', 'Voucher berhasil dibuat.');
     }
 
     /**
@@ -100,7 +100,7 @@ class VoucherController extends Controller
 
         $action->handle($voucher, $request->validated());
 
-        return to_route('cms.web.vouchers.index')->with('success', 'Voucher updated successfully.');
+        return to_route('cms.web.vouchers.index')->with('success', 'Voucher berhasil diperbarui.');
     }
 
     /**
@@ -112,6 +112,6 @@ class VoucherController extends Controller
 
         $action->handle($voucher);
 
-        return back()->with('success', 'Voucher deleted successfully.');
+        return back()->with('success', 'Voucher berhasil dihapus.');
     }
 }

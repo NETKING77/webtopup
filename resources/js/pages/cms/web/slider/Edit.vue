@@ -19,7 +19,7 @@ import { Form } from '@inertiajs/vue3';
 import { Modal } from '@inertiaui/modal-vue';
 import { Save } from 'lucide-vue-next';
 
-const props = defineProps<{
+defineProps<{
     slider: SliderDataItem;
 }>();
 
@@ -32,7 +32,7 @@ const { toast } = useSwal();
             <h2 class="text-lg font-medium">Edit Slider</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Edit the Slider details by modifying the form below.
+                Ubah detail slider melalui formulir di bawah ini.
             </p>
 
             <Form
@@ -42,7 +42,7 @@ const { toast } = useSwal();
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Slider updated successfully.',
+                            title: 'Slider berhasil diperbarui.',
                         });
                         close();
                     }
@@ -50,10 +50,8 @@ const { toast } = useSwal();
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="title">Title</Label>
-                    <InputDescription>
-                        The title of the Slider.
-                    </InputDescription>
+                    <Label for="title">Judul</Label>
+                    <InputDescription> Judul slider. </InputDescription>
                     <Input
                         id="title"
                         name="title"
@@ -67,9 +65,9 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="order">Order</Label>
+                    <Label for="order">Urutan</Label>
                     <InputDescription>
-                        The order of the Slider.
+                        Urutan tampilan slider.
                     </InputDescription>
                     <Input
                         id="order"
@@ -84,9 +82,9 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="link">Link</Label>
+                    <Label for="link">Tautan</Label>
                     <InputDescription>
-                        The link of the Slider.
+                        Tautan URL tujuan slider.
                     </InputDescription>
                     <Input
                         id="link"
@@ -100,15 +98,15 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="logo">Image</Label>
+                    <Label for="logo">Gambar</Label>
                     <InputDescription>
-                        Upload the Slider image (Max 5MB).
+                        Unggah gambar slider (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="image"
                         input-name="image"
                         label=""
-                        description="Upload your Slider image here."
+                        description="Unggah gambar slider di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
@@ -119,19 +117,17 @@ const { toast } = useSwal();
 
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
-                    <InputDescription>
-                        Select the status of the slider.
-                    </InputDescription>
+                    <InputDescription> Pilih status slider. </InputDescription>
                     <Select
                         name="status"
                         :default-value="String(slider.status)"
                     >
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -140,7 +136,7 @@ const { toast } = useSwal();
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

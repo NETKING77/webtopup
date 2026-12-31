@@ -44,11 +44,7 @@ const selectedBrand = ref<string | null>(
 );
 
 // Fetch brands
-const {
-    data: brandsData,
-    isError: isBrandsError,
-    isFetching: isBrandsFetching,
-} = fetchBrands(
+const { data: brandsData, isFetching: isBrandsFetching } = fetchBrands(
     computed(() =>
         selectedCategory.value ? Number(selectedCategory.value) : 0,
     ),
@@ -93,10 +89,10 @@ watch(selectedBrand, () => {
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Edit PPOB Product</h2>
+            <h2 class="text-lg font-medium">Edit Produk PPOB</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Edit the PPOB Product details by modifying the form below.
+                Ubah detail produk PPOB melalui formulir di bawah ini.
             </p>
 
             <Form
@@ -106,7 +102,7 @@ watch(selectedBrand, () => {
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'PPOB Product updated successfully.',
+                            title: 'Produk PPOB berhasil diperbarui.',
                         });
                         close();
                     }
@@ -114,9 +110,9 @@ watch(selectedBrand, () => {
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="p_p_o_b_category_id">Category</Label>
+                    <Label for="p_p_o_b_category_id">Kategori</Label>
                     <InputDescription>
-                        Select the category for this PPOB product.
+                        Pilih kategori untuk produk PPOB ini.
                     </InputDescription>
                     <Select
                         name="p_p_o_b_category_id"
@@ -127,7 +123,7 @@ watch(selectedBrand, () => {
                             id="p_p_o_b_category_id"
                             class="mt-1 w-full"
                         >
-                            <SelectValue placeholder="Select a category" />
+                            <SelectValue placeholder="Pilih kategori" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem
@@ -145,14 +141,14 @@ watch(selectedBrand, () => {
                 <div class="grid gap-2">
                     <Label for="brand_id">Brand</Label>
                     <InputDescription>
-                        Select the brand for this PPOB product.
+                        Pilih brand untuk produk PPOB ini.
                     </InputDescription>
                     <Select name="p_p_o_b_brand_id" v-model="selectedBrand">
                         <SelectTrigger
                             id="p_p_o_b_brand_id"
                             class="mt-1 w-full"
                         >
-                            <SelectValue placeholder="Select a brand" />
+                            <SelectValue placeholder="Pilih brand" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem
@@ -168,10 +164,8 @@ watch(selectedBrand, () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
-                    <InputDescription>
-                        The name of the PPOB product.
-                    </InputDescription>
+                    <Label for="name">Nama</Label>
+                    <InputDescription> Nama produk PPOB. </InputDescription>
                     <Input
                         id="name"
                         name="name"
@@ -187,11 +181,11 @@ watch(selectedBrand, () => {
                 <div class="grid gap-2">
                     <Label for="provider">Provider</Label>
                     <InputDescription>
-                        Select the provider for this PPOB brand.
+                        Pilih provider untuk produk PPOB ini.
                     </InputDescription>
                     <Select name="provider" v-model="provider">
                         <SelectTrigger id="provider" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a provider" />
+                            <SelectValue placeholder="Pilih provider" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="digiflazz">
@@ -209,7 +203,7 @@ watch(selectedBrand, () => {
                 <div class="grid gap-2">
                     <Label for="sku">SKU</Label>
                     <InputDescription>
-                        The Stock Keeping Unit identifier for the product.
+                        Kode SKU (Stock Keeping Unit) untuk produk ini.
                     </InputDescription>
                     <Input
                         id="sku"
@@ -223,9 +217,9 @@ watch(selectedBrand, () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="buy_price">Buy Price</Label>
+                    <Label for="buy_price">Harga Beli</Label>
                     <InputDescription>
-                        The buying price of the PPOB product.
+                        Harga beli produk PPOB.
                     </InputDescription>
                     <MoneyInput
                         id="buy_price"
@@ -236,9 +230,9 @@ watch(selectedBrand, () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="sell_price">Sell Price</Label>
+                    <Label for="sell_price">Harga Jual</Label>
                     <InputDescription>
-                        The selling price of the PPOB product.
+                        Harga jual produk PPOB.
                     </InputDescription>
                     <MoneyInput
                         id="sell_price"
@@ -249,9 +243,9 @@ watch(selectedBrand, () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="description">Description</Label>
+                    <Label for="description">Deskripsi</Label>
                     <InputDescription>
-                        A brief description of the PPOB product.
+                        Deskripsi singkat mengenai produk PPOB.
                     </InputDescription>
                     <Input
                         id="description"
@@ -272,15 +266,15 @@ watch(selectedBrand, () => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="logo">Image</Label>
+                    <Label for="logo">Gambar</Label>
                     <InputDescription>
-                        Upload the PPOB product image (Max 5MB).
+                        Unggah gambar produk PPOB (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="image"
                         input-name="image"
                         label=""
-                        description="Upload your PPOB product image here."
+                        description="Unggah gambar produk PPOB Anda di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
@@ -292,12 +286,12 @@ watch(selectedBrand, () => {
                 <div class="grid gap-2">
                     <Label for="delay">Delay</Label>
                     <InputDescription>
-                        Is it a delayed product? Delayed products may take
-                        longer to process.
+                        Apakah produk ini memiliki jeda proses? Produk delay
+                        memerlukan waktu pemrosesan lebih lama.
                     </InputDescription>
                     <Select name="delay" :default-value="String(product.delay)">
                         <SelectTrigger id="delay" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a delay" />
+                            <SelectValue placeholder="Pilih tipe pemrosesan" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="1">Delay</SelectItem>
@@ -309,19 +303,17 @@ watch(selectedBrand, () => {
 
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
-                    <InputDescription>
-                        Select the status of the product.
-                    </InputDescription>
+                    <InputDescription> Pilih status produk. </InputDescription>
                     <Select
                         name="status"
                         :default-value="String(product.status)"
                     >
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -330,7 +322,7 @@ watch(selectedBrand, () => {
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Main;
 use App\Actions\Main\CheckVoucherAction;
 use App\Actions\Main\StoreTransactionAction;
 use App\Actions\Main\UpdateTransactionAction;
+use App\Enums\PaymentStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Main\CheckVoucherRequest;
 use App\Http\Requests\Main\StoreTransactionRequest;
@@ -12,8 +13,12 @@ use App\Http\Requests\Main\UpdateTransactionRequest;
 use App\Models\Account\Account;
 use App\Models\Order\Order;
 use App\Traits\WithReturnResponse;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class TransactionController extends Controller
 {
@@ -26,42 +31,66 @@ class TransactionController extends Controller
     {
         // Search by reference if provided - redirect to show
         if ($request->has('reference')) {
-            $order = Order::where('reference', $request->input('reference'))->first();
+            $reference = $request->input('reference');
+            if (! is_string($reference) || trim($reference) === '') {
+                return back()->withErrors(['reference' => 'Nomor referensi tidak valid.'])->withInput();
+            }
+
+            $order = Order::where('reference', trim($reference))->first();
 
             // Check if order exists
             if (! $order) {
-                return back()->withErrors(['reference' => 'Order not found with the provided reference.'])->withInput();
+                return back()->withErrors(['reference' => 'Pesanan dengan nomor referensi tersebut tidak ditemukan.'])->withInput();
             }
 
             return redirect(transactionUrl($order));
         }
 
-        $settingTitle = getSetting('title');
-        $settingFavicon = getSetting('favicon') ?: '/favicon.svg';
+        $setting = getSetting();
+        $settingTitle = $setting['title'] ?? null;
+        $settingFavicon = ($setting['favicon'] ?? null) ?: '/favicon.svg';
 
-        return inertia()->render('main/TransactionCheck', [
-            'latestOrder' => Order::with('payment', 'product.media', 'brand.media')
+        $latestOrder = Cache::flexible('transactions:latest:public', [15, 30], function () {
+            return Order::query()
+                ->select([
+                    'id',
+                    'p_p_o_b_product_id',
+                    'reference',
+                    'total_amount',
+                    'payment_status',
+                    'topup_status',
+                    'submited',
+                    'created_at',
+                ])
+                ->with(['product:id,provider'])
                 ->latest()
                 ->limit(5)
                 ->get()
-                ->map(function ($order) {
-                    // Map product image
-                    if ($order->product) {
-                        $order->product->image = $order->product->getFirstMediaUrl('image') ?: $order->brand?->getFirstMediaUrl('default_product_image');
-                        $order->product->makeHidden('media');
-                    }
+                ->map(function (Order $order) {
+                    $accountId = isset($order->submited['account_id'])
+                        ? $this->maskString((string) $order->submited['account_id'], 2)
+                        : '';
 
-                    // Map brand image
-                    if ($order->brand) {
-                        $order->brand->image = $order->brand->getFirstMediaUrl('image');
-                        $order->brand->makeHidden('media');
-                    }
+                    return [
+                        'id' => $order->id,
+                        'created_at' => $order->created_at,
+                        'reference' => $this->maskString((string) $order->reference, 4),
+                        'total_amount' => $this->maskString((string) $order->total_amount, 3),
+                        'payment_status' => $order->payment_status,
+                        'topup_status' => $order->topup_status,
+                        'product' => $order->product ? ['provider' => $order->product->provider] : null,
+                        'submited' => [
+                            'account_id' => $accountId,
+                            'gift_send' => (bool) ($order->submited['gift_send'] ?? false),
+                        ],
+                    ];
+                })
+                ->values()
+                ->all();
+        });
 
-                    $order->reference = preg_replace('/.(?=.{4})/', '*', $order->reference);
-                    $order->total_amount = preg_replace('/.(?=.{3})/', '*', $order->total_amount);
-
-                    return $this->maskData($order);
-                }),
+        return inertia()->render('main/TransactionCheck', [
+            'latestOrder' => $latestOrder,
         ])->withViewData([
             'meta' => [
                 'title' => 'Cek Transaksi - '.$settingTitle,
@@ -72,6 +101,41 @@ class TransactionController extends Controller
                 'url' => route('transaction.check'),
                 'image' => config('app.url').$settingFavicon,
             ],
+        ]);
+    }
+
+    /**
+     * Stream a manual payment proof image from private storage (authorized via signed URL or session/owner).
+     */
+    public function proof(Request $request, Order $order)
+    {
+        $order->loadMissing('payment.media');
+        $payment = $order->payment;
+
+        abort_unless($payment && $payment->driver === 'manual', 404);
+
+        $media = $payment->getFirstMedia('image');
+        abort_unless($media !== null, 404);
+
+        $isOwnerOrAdmin = auth()->check() && (
+            auth()->id() === $order->user_id
+            || auth()->user()->hasAnyRole(['superadmin', 'admin'])
+        );
+        $hasCreatedSessionAccess = in_array(
+            $order->reference,
+            (array) $request->session()->get('owned_order_references', []),
+            true,
+        );
+
+        abort_unless($request->hasValidSignature() || $isOwnerOrAdmin || $hasCreatedSessionAccess, 403);
+
+        $path = $media->getPath();
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => $media->mime_type ?: 'application/octet-stream',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -94,30 +158,52 @@ class TransactionController extends Controller
             $order->brand->makeHidden('media');
         }
 
-        // Payment proof image for manual payment
-        if ($order->payment->driver === 'manual') {
-            $order->payment->image = $order->payment?->getFirstMediaUrl('image');
+        $isOwnerOrAdmin = auth()->check() && (
+            auth()->id() === $order->user_id
+            || auth()->user()->hasAnyRole(['superadmin', 'admin'])
+        );
+        $hasCreatedSessionAccess = in_array(
+            $order->reference,
+            (array) request()->session()->get('owned_order_references', []),
+            true,
+        );
+        $canManageOrder = $isOwnerOrAdmin || $hasCreatedSessionAccess;
+
+        // Payment proof image for manual payment (private authorized URL only for owner/admin/checkout session)
+        if ($order->payment) {
+            if ($order->payment->driver === 'manual') {
+                $order->payment->image = $canManageOrder
+                    ? $order->payment->proofUrl($order->reference)
+                    : '';
+            }
             $order->payment->makeHidden('media');
+
+            if (! $canManageOrder) {
+                $order->payment->makeHidden(['order_id', 'transaction_id']);
+            }
         }
 
         // Load media specific for gift/manual topup orders
         if ($order->product) {
-            $submittedData = $order->submited;
+            $submittedData = is_array($order->submited) ? $order->submited : [];
 
-            // Check if it's a gift order
+            // Only expose proof URLs and admin IGN to the owner/checkout session/admin
             if ($order->product->provider === 'gift') {
-                $submittedData['admin_add_friend_proof'] = $order->getFirstMediaUrl('admin_add_friend_proof');
-                $submittedData['user_confirm_friend_proof'] = $order->getFirstMediaUrl('user_confirm_friend_proof');
-                $submittedData['gift_send_proof'] = $order->getFirstMediaUrl('gift_send_proof');
+                $submittedData['admin_add_friend_proof'] = $canManageOrder ? $order->getFirstMediaUrl('admin_add_friend_proof') : '';
+                $submittedData['user_confirm_friend_proof'] = $canManageOrder ? $order->getFirstMediaUrl('user_confirm_friend_proof') : '';
+                $submittedData['gift_send_proof'] = $canManageOrder ? $order->getFirstMediaUrl('gift_send_proof') : '';
+            } elseif ($order->product->provider === 'manual_topup') {
+                $submittedData['gift_send_proof'] = $canManageOrder ? $order->getFirstMediaUrl('gift_send_proof') : '';
             }
 
-            // Check if it's a manual topup order
-            elseif ($order->product->provider === 'manual_topup') {
-                $submittedData['gift_send_proof'] = $order->getFirstMediaUrl('gift_send_proof');
+            if (! $canManageOrder && isset($submittedData['admin_account_ign']) && $submittedData['admin_account_ign'] !== '') {
+                $submittedData['admin_account_ign'] = $this->maskString((string) $submittedData['admin_account_ign'], 2);
             }
 
             $order->submited = $submittedData;
         }
+
+        $order->makeHidden('media');
 
         // Try to get Mobile Legends account nickname
         $mlAccount = null;
@@ -128,12 +214,24 @@ class TransactionController extends Controller
                 ->first();
         }
 
+        // Only expose unmasked SN, nickname, and manual payment proof upload URL to the checkout session or authenticated owner/admin.
+        if (! $canManageOrder && $order->sn) {
+            $order->sn = $this->maskString((string) $order->sn, 4);
+        }
+
+        $nickname = $mlAccount?->username;
+        if (! $canManageOrder && is_string($nickname) && $nickname !== '') {
+            $nickname = $this->maskString($nickname, 2);
+        }
+
         $order = $this->maskData($order);
 
         return inertia('main/TransactionShow', [
             'order' => $order,
-            'mlAccountNickname' => $mlAccount->username ?? null,
-            'signedUpdateUrl' => transactionUpdateUrl($order),
+            'mlAccountNickname' => $nickname,
+            'signedUpdateUrl' => ($canManageOrder && $order->payment?->driver === 'manual' && $order->payment?->paid_at === null)
+                ? transactionUpdateUrl($order)
+                : '',
         ]);
     }
 
@@ -161,7 +259,17 @@ class TransactionController extends Controller
                 ]));
             });
 
+            $owned = (array) $request->session()->get('owned_order_references', []);
+            $owned[] = $order->reference;
+            $request->session()->put('owned_order_references', array_slice(array_values(array_unique($owned)), -20));
+
             return redirect(transactionUrl($order));
+        } catch (QueryException|ConnectionException $e) {
+            Log::error('Checkout transaction error', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors(['error' => 'Terjadi gangguan saat memproses pesanan. Silakan coba lagi.'])->withInput();
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()])->withInput();
         }
@@ -177,9 +285,11 @@ class TransactionController extends Controller
         abort_unless(
             $order->payment
                 && $order->payment->driver === 'manual'
-                && $order->payment->paid_at === null,
+                && $order->payment->paid_at === null
+                && $order->payment_status === PaymentStatusEnum::PENDING
+                && (! $order->payment->expired_at || $order->payment->expired_at->isFuture()),
             403,
-            'Payment proof can no longer be updated.'
+            'Bukti pembayaran sudah tidak dapat diperbarui.'
         );
 
         $action->handle($order, $request->validated());
@@ -204,29 +314,69 @@ class TransactionController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    private function maskData(Order $order)
+    private function maskData(Order $order): Order
     {
-        // Mask sensitive data
-        $order->name = preg_replace('/.(?=.{2})/', '*', $order->name);
-        $order->email = preg_replace('/(?<=.).(?=[^@]*?.@)/', '*', $order->email);
-        $order->phone = preg_replace('/.(?=.{4})/', '*', $order->phone);
-
-        if (isset($order->submited['account_id'])) {
-            $account_id = preg_replace('/.(?=.{2})/', '*', $order->submited['account_id']);
-            $order->submited = [
-                ...$order->submited,
-                'account_id' => $account_id,
-            ];
+        if (filled($order->name)) {
+            $order->name = $this->maskString((string) $order->name, 2);
         }
 
-        if (isset($order->submited['server_id'])) {
-            $server_id = preg_replace('/.(?=.{2})/', '*', $order->submited['server_id']);
-            $order->submited = [
-                ...$order->submited,
-                'server_id' => $server_id,
-            ];
+        if (filled($order->email)) {
+            $order->email = $this->maskEmail((string) $order->email);
         }
+
+        if (filled($order->phone)) {
+            $order->phone = $this->maskString((string) $order->phone, 4);
+        }
+
+        $submited = is_array($order->submited) ? $order->submited : [];
+
+        if (isset($submited['account_id']) && filled($submited['account_id'])) {
+            $submited['account_id'] = $this->maskString((string) $submited['account_id'], 2);
+        }
+
+        if (isset($submited['server_id']) && filled($submited['server_id'])) {
+            $submited['server_id'] = $this->maskString((string) $submited['server_id'], 2);
+        }
+
+        $order->submited = $submited;
 
         return $order;
+    }
+
+    private function maskString(string $value, int $visibleSuffix): string
+    {
+        $len = mb_strlen($value);
+        if ($len === 0) {
+            return '';
+        }
+
+        if ($len <= $visibleSuffix) {
+            return str_repeat('*', max(3, $len));
+        }
+
+        return str_repeat('*', $len - $visibleSuffix).mb_substr($value, -$visibleSuffix);
+    }
+
+    private function maskEmail(string $email): string
+    {
+        if (! str_contains($email, '@')) {
+            return $this->maskString($email, 2);
+        }
+
+        [$local, $domain] = explode('@', $email, 2);
+        $maskedLocal = mb_strlen($local) <= 2
+            ? mb_substr($local, 0, 1).'***'
+            : mb_substr($local, 0, 1).str_repeat('*', mb_strlen($local) - 2).mb_substr($local, -1);
+
+        $domainParts = explode('.', $domain);
+        if (count($domainParts) >= 2) {
+            $tld = array_pop($domainParts);
+            $domainBody = implode('.', $domainParts);
+            $maskedDomain = mb_substr($domainBody, 0, 1).'***.'.$tld;
+        } else {
+            $maskedDomain = '***';
+        }
+
+        return $maskedLocal.'@'.$maskedDomain;
     }
 }

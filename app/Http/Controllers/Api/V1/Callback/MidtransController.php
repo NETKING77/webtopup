@@ -15,13 +15,16 @@ class MidtransController extends Controller
     public function callback(Request $request, HandleMidtransCallbackAction $action)
     {
         try {
-            $action->handle($request->all());
+            $decoded = json_decode($request->getContent(), true);
+            $payload = is_array($decoded) ? $decoded : $request->post();
+
+            $action->handle($payload);
         } catch (\Throwable $e) {
             Log::error('Midtrans Callback Error', [
                 'error' => $e->getMessage(),
             ]);
 
-            return $this->responseWithError($e->getMessage(), 400);
+            return $this->responseWithError('Invalid callback request.', 400);
         }
 
         return $this->responseWithSuccess('Callback received');

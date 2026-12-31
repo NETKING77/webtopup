@@ -18,11 +18,18 @@ class CheckVoucherAction
     {
         $voucher = Voucher::where('code', $data['voucher_code'])->first();
 
+        if (! $voucher) {
+            return [
+                'valid' => false,
+                'message' => 'Voucher tidak ditemukan.',
+            ];
+        }
+
         // Check active status
         if (! $voucher->status) {
             return [
                 'valid' => false,
-                'message' => 'Voucher is inactive.',
+                'message' => 'Voucher tidak aktif.',
             ];
         }
 
@@ -31,13 +38,13 @@ class CheckVoucherAction
         if ($voucher->start_date && $now->lt($voucher->start_date)) {
             return [
                 'valid' => false,
-                'message' => 'Voucher is not yet active.',
+                'message' => 'Voucher belum aktif.',
             ];
         }
         if ($voucher->end_date && $now->gt($voucher->end_date)) {
             return [
                 'valid' => false,
-                'message' => 'Voucher has expired.',
+                'message' => 'Voucher sudah kedaluwarsa.',
             ];
         }
 
@@ -45,7 +52,7 @@ class CheckVoucherAction
         if ($voucher->usage_limit > 0 && $voucher->used_count >= $voucher->usage_limit) {
             return [
                 'valid' => false,
-                'message' => 'Voucher usage limit reached.',
+                'message' => 'Batas penggunaan voucher telah tercapai.',
             ];
         }
 
@@ -53,20 +60,20 @@ class CheckVoucherAction
         if ($voucher->min_purchase_amount > 0 && $data['amount'] < $voucher->min_purchase_amount) {
             return [
                 'valid' => false,
-                'message' => 'Minimum purchase amount not met. Min: '.number_format($voucher->min_purchase_amount),
+                'message' => 'Minimal pembelian belum terpenuhi. Minimal: Rp'.numberToCurrency($voucher->min_purchase_amount),
             ];
         }
 
-        // Calculate discount
+        // Calculate discount (always integer IDR to match payment gateways & DB columns)
         $discount = 0;
         if ($voucher->type === 'FIXED_AMOUNT') {
-            $discount = $voucher->fixed_amount;
+            $discount = (int) ($voucher->fixed_amount ?? 0);
         } elseif ($voucher->type === 'PERCENTAGE') {
-            $discount = ($data['amount'] * $voucher->percentage) / 100;
+            $discount = (int) round(((int) $data['amount'] * (float) ($voucher->percentage ?? 0)) / 100);
         }
 
         // Ensure discount doesn't exceed transaction amount
-        $discount = min($discount, $data['amount']);
+        $discount = max(0, min($discount, (int) $data['amount']));
 
         return [
             'valid' => true,

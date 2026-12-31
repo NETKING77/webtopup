@@ -1,13 +1,26 @@
-import Swal, { type SweetAlertOptions } from 'sweetalert2';
+import type { SweetAlertOptions } from 'sweetalert2';
+
+let swalPromise: Promise<typeof import('sweetalert2').default> | null = null;
+
+const loadSwal = () => {
+    if (!swalPromise) {
+        swalPromise = import('sweetalert2').then((module) => module.default);
+    }
+
+    return swalPromise;
+};
 
 export function useSwal() {
-    const confirm = (options: SweetAlertOptions = {}) => {
+    const confirm = async (options: SweetAlertOptions = {}) => {
+        const Swal = await loadSwal();
+
         const defaultOptions: SweetAlertOptions = {
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
+            title: 'Apakah Anda yakin?',
+            text: 'Tindakan ini tidak dapat dibatalkan!',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Yes',
+            confirmButtonText: 'Ya',
+            cancelButtonText: 'Batal',
             reverseButtons: true,
             customClass: {
                 confirmButton:
@@ -24,17 +37,23 @@ export function useSwal() {
         } as SweetAlertOptions);
     };
 
-    const toast = Swal.mixin({
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-        didOpen: (toast) => {
-            toast.onmouseenter = Swal.stopTimer;
-            toast.onmouseleave = Swal.resumeTimer;
+    const toast = {
+        fire: async (options: SweetAlertOptions = {}) => {
+            const Swal = await loadSwal();
+
+            return Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toastElement) => {
+                    toastElement.onmouseenter = Swal.stopTimer;
+                    toastElement.onmouseleave = Swal.resumeTimer;
+                },
+            }).fire(options);
         },
-    });
+    };
 
     return {
         confirm,

@@ -32,27 +32,39 @@ class GameProService
         string $uid,
     ) {
         try {
-            $cachedData = Cache::remember('gameidpro:'.$game.':'.$server.':'.$uid, now()->addMonth(), function () use ($game, $server, $uid) {
+            $cacheKey = 'gameidpro:'.$game.':'.$server.':'.$uid;
+            $cachedData = Cache::get($cacheKey);
+
+            if (! is_array($cachedData)) {
                 // Check game account
-                $response = Http::get($this->apiUrl.'/merchant/'.$this->merchantId.'/cek-username/'.$game, [
+                $response = Http::timeout(10)->get($this->apiUrl.'/merchant/'.$this->merchantId.'/cek-username/'.$game, [
                     'user_id' => $uid.$server,
                     'signature' => md5($this->merchantId.$this->secretKey),
                 ]);
 
-                // To array
                 $data = $response->json();
 
-                return $data;
-            });
+                if (! $response->successful() || ! is_array($data)) {
+                    throw new \Exception('Failed to verify game ID');
+                }
+
+                // Only cache valid responses so transient API/network failures are not cached for 30 days.
+                if (($data['status'] ?? 0) === 0) {
+                    throw new \Exception($data['message'] ?? 'Invalid game ID');
+                }
+
+                $cachedData = $data;
+                Cache::put($cacheKey, $cachedData, now()->addMonth());
+            }
 
             // Raise exception if status is false
-            if ($cachedData['status'] === 0) {
+            if (($cachedData['status'] ?? 0) === 0) {
                 throw new \Exception('Invalid game ID');
             }
 
             return [
                 'status' => true,
-                'message' => $cachedData['message'],
+                'message' => $cachedData['message'] ?? 'Success',
                 'data' => $cachedData['data'] ?? null,
             ];
         } catch (\Exception $e) {
@@ -73,11 +85,14 @@ class GameProService
         $uid = preg_replace('/[^a-zA-Z0-9]/', '', $uid);
         $server = $server ? preg_replace('/[^a-zA-Z0-9]/', '', $server) : null;
 
-        // Check local database first
-        $account = Account::where('game', $game)
-            ->where('uid', $uid)
-            ->when($server, fn ($q) => $q->where('server', $server))
-            ->first();
+        // Check local database first (exact match on server to prevent cross-server enumeration)
+        $accountQuery = Account::where('game', $game)->where('uid', $uid);
+        if ($server !== null && $server !== '') {
+            $accountQuery->where('server', $server);
+        } else {
+            $accountQuery->whereNull('server');
+        }
+        $account = $accountQuery->first();
 
         if ($account) {
             return [
@@ -85,7 +100,6 @@ class GameProService
                 'source' => 'database',
                 'data' => [
                     'username' => $account->username,
-                    'meta' => $account->meta,
                 ],
             ];
         }
@@ -94,19 +108,27 @@ class GameProService
         $check = $this->isIdValid($game, $server, $uid);
 
         if ($check['status']) {
-            // Save to database
-            Account::create([
-                'game' => $game,
-                'uid' => $uid,
-                'server' => $server,
-                'username' => $check['data']['username'] ?? 'Unknown',
-                'meta' => $check['data'] ?? null,
-            ]);
+            $apiData = is_array($check['data'] ?? null) ? $check['data'] : [];
+            $username = (string) ($apiData['username'] ?? 'Unknown');
+
+            Account::updateOrCreate(
+                [
+                    'game' => $game,
+                    'uid' => $uid,
+                    'server' => $server,
+                ],
+                [
+                    'username' => $username,
+                    'meta' => $apiData !== [] ? $apiData : null,
+                ],
+            );
 
             return [
                 'status' => true,
                 'source' => 'api',
-                'data' => $check['data'],
+                'data' => [
+                    'username' => $username,
+                ],
             ];
         }
 

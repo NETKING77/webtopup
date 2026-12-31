@@ -21,7 +21,7 @@ const { toast } = useSwal();
 
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-bold text-foreground">Update Profile</h2>
+        <h2 class="mb-6 text-lg font-bold text-foreground">Perbarui Profil</h2>
 
         <Form
             v-bind="ProfileController.update.form()"
@@ -29,27 +29,27 @@ const { toast } = useSwal();
                 () =>
                     toast.fire({
                         icon: 'success',
-                        title: 'Profile updated.',
+                        title: 'Profil berhasil diperbarui.',
                     })
             "
             class="space-y-4"
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">Nama</Label>
                 <Input
                     id="name"
                     name="name"
                     :default-value="user.name"
                     required
                     autocomplete="name"
-                    placeholder="Full name"
+                    placeholder="Nama lengkap"
                 />
                 <InputError :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Alamat Email</Label>
                 <Input
                     id="email"
                     type="email"
@@ -57,20 +57,20 @@ const { toast } = useSwal();
                     :default-value="user.email"
                     required
                     autocomplete="username"
-                    placeholder="Email address"
+                    placeholder="Alamat email"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <div v-if="mustVerifyEmail && !user.email_verified_at">
                 <p class="-mt-2 text-sm text-muted-foreground">
-                    Your email address is unverified.
+                    Alamat email Anda belum diverifikasi.
                     <Link
                         :href="send()"
                         as="button"
                         class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                     >
-                        Click here to resend the verification email.
+                        Klik di sini untuk mengirim ulang email verifikasi.
                     </Link>
                 </p>
 
@@ -78,26 +78,27 @@ const { toast } = useSwal();
                     v-if="status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-green-600"
                 >
-                    A new verification link has been sent to your email address.
+                    Tautan verifikasi baru telah dikirim ke alamat email Anda.
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label for="phone">Phone number</Label>
+                <Label for="phone">Nomor Telepon</Label>
                 <Input
                     id="phone"
-                    type="number"
+                    type="tel"
+                    inputmode="tel"
                     name="phone"
                     :default-value="user.phone"
                     required
-                    autocomplete="phone"
-                    placeholder="Phone number"
+                    autocomplete="tel"
+                    placeholder="Nomor telepon"
                 />
                 <InputError :message="errors.phone" />
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">Save</Button>
+                <Button :disabled="processing">Simpan</Button>
             </div>
         </Form>
     </div>

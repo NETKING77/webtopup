@@ -80,7 +80,7 @@ class UserController extends Controller
         Gate::authorize('create'.$this->resource);
 
         return inertia('cms/management/user/Create', [
-            'roles' => Role::all(),
+            'roles' => $this->visibleRoles(),
         ]);
     }
 
@@ -110,13 +110,14 @@ class UserController extends Controller
     public function edit(User $user)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageTargetUser($user);
 
         // Get user role name
         $user->role_name = $user->getRoleNames()->first();
 
         return inertia('cms/management/user/Edit', [
             'user' => $user,
-            'roles' => Role::all(),
+            'roles' => $this->visibleRoles(),
         ]);
     }
 
@@ -126,6 +127,7 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user, UpdateUserAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageTargetUser($user);
 
         $action->handle($user, $request->validated());
 
@@ -138,6 +140,9 @@ class UserController extends Controller
     public function destroy(User $user, DeleteUserAction $action)
     {
         Gate::authorize('delete'.$this->resource);
+        $this->ensureCanManageTargetUser($user);
+
+        abort_if(auth()->id() === $user->id, 403, 'Anda tidak dapat menghapus akun Anda sendiri.');
 
         $action->handle($user);
 
@@ -150,6 +155,7 @@ class UserController extends Controller
     public function editPassword(User $user)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageTargetUser($user);
 
         return inertia('cms/management/user/EditPassword', [
             'user' => $user,
@@ -162,9 +168,27 @@ class UserController extends Controller
     public function updatePassword(UpdateUserPasswordRequest $request, User $user, UpdateUserPasswordAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageTargetUser($user);
 
         $action->handle($user, $request->validated());
 
         return back();
+    }
+
+    protected function ensureCanManageTargetUser(User $target): void
+    {
+        if ($target->hasRole('superadmin') && ! auth()->user()?->hasRole('superadmin')) {
+            abort(403, 'Anda tidak memiliki izin untuk mengelola akun superadmin.');
+        }
+    }
+
+    protected function visibleRoles()
+    {
+        return Role::query()
+            ->when(
+                ! auth()->user()?->hasRole('superadmin'),
+                fn ($query) => $query->where('name', '!=', 'superadmin'),
+            )
+            ->get();
     }
 }

@@ -21,7 +21,7 @@ import {
     Upload,
     UserPlus,
 } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps<{
     order: OrderDataItem;
@@ -72,19 +72,19 @@ const countdownRemaining = computed(() => {
     if (!countdownEndDate.value) return null;
     const now = dayjs();
     const diff = countdownEndDate.value.diff(now);
-    if (diff <= 0) return 'READY TO SEND';
+    if (diff <= 0) return 'SIAP DIKIRIM';
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `${days}d ${hours}h ${minutes}m`;
+    return `${days} hari ${hours} jam ${minutes} menit`;
 });
 
 const saveAdminIGN = () => {
     toast.fire({
         icon: 'success',
-        title: 'Admin IGN saved!',
+        title: 'IGN Admin berhasil disimpan!',
     });
 
     adminIGNForm.put(
@@ -110,7 +110,7 @@ const sendFriendRequestNotification = () => {
             onSuccess: () => {
                 toast.fire({
                     icon: 'success',
-                    title: 'Friend request notification sent!',
+                    title: 'Notifikasi permintaan pertemanan berhasil dikirim!',
                 });
             },
         },
@@ -130,11 +130,17 @@ const sendWaitNotification = () => {
             onSuccess: () => {
                 toast.fire({
                     icon: 'success',
-                    title: 'Wait 7 days notification sent!',
+                    title: 'Notifikasi tunggu 7 hari berhasil dikirim!',
                 });
             },
         },
     );
+};
+
+const revokePreviewUrl = (url: string | null) => {
+    if (url) {
+        URL.revokeObjectURL(url);
+    }
 };
 
 const handleAdminProofUpload = (event: Event) => {
@@ -142,6 +148,7 @@ const handleAdminProofUpload = (event: Event) => {
     const file = target.files?.[0];
     if (file) {
         adminAddFriendForm.admin_add_friend_proof = file;
+        revokePreviewUrl(adminProofPreview.value);
         adminProofPreview.value = URL.createObjectURL(file);
     }
 
@@ -160,6 +167,7 @@ const handleUserProofUpload = (event: Event) => {
     const file = target.files?.[0];
     if (file) {
         userAddFriendForm.user_confirm_friend_proof = file;
+        revokePreviewUrl(userProofPreview.value);
         userProofPreview.value = URL.createObjectURL(file);
     }
 
@@ -178,6 +186,7 @@ const handleGiftProofUpload = (event: Event) => {
     const file = target.files?.[0];
     if (file) {
         giftSendForm.gift_send_proof = file;
+        revokePreviewUrl(giftProofPreview.value);
         giftProofPreview.value = URL.createObjectURL(file);
     }
 
@@ -191,13 +200,22 @@ const handleGiftProofUpload = (event: Event) => {
     );
 };
 
+onUnmounted(() => {
+    revokePreviewUrl(adminProofPreview.value);
+    revokePreviewUrl(userProofPreview.value);
+    revokePreviewUrl(giftProofPreview.value);
+    adminProofPreview.value = null;
+    userProofPreview.value = null;
+    giftProofPreview.value = null;
+});
+
 const toggleAdminAddFriend = () => {
     adminAddFriendForm.admin_add_friend = !adminAddFriendForm.admin_add_friend;
     toast.fire({
         icon: 'success',
         title: adminAddFriendForm.admin_add_friend
-            ? 'Admin friend request confirmed!'
-            : 'Admin friend request unchecked',
+            ? 'Permintaan pertemanan admin dikonfirmasi!'
+            : 'Konfirmasi permintaan pertemanan admin dibatalkan',
     });
 
     adminAddFriendForm.put(
@@ -216,8 +234,8 @@ const toggleUserAddFriend = () => {
     toast.fire({
         icon: 'success',
         title: userAddFriendForm.user_confirm_friend
-            ? 'User acceptance confirmed!'
-            : 'User acceptance unchecked',
+            ? 'Penerimaan pertemanan pengguna dikonfirmasi!'
+            : 'Konfirmasi penerimaan pertemanan pengguna dibatalkan',
     });
 
     userAddFriendForm.put(
@@ -235,8 +253,8 @@ const toggleGiftSend = () => {
     toast.fire({
         icon: 'success',
         title: giftSendForm.gift_send
-            ? 'Gift delivery confirmed!'
-            : 'Gift delivery unchecked',
+            ? 'Pengiriman gift dikonfirmasi!'
+            : 'Konfirmasi pengiriman gift dibatalkan',
     });
 
     giftSendForm.put(
@@ -262,7 +280,7 @@ const sendGiftCompletionNotification = () => {
             onSuccess: () => {
                 toast.fire({
                     icon: 'success',
-                    title: 'Gift completion notification sent!',
+                    title: 'Notifikasi penyelesaian gift berhasil dikirim!',
                 });
             },
         },
@@ -306,17 +324,17 @@ watch(
     <Card class="p-6">
         <h2 class="mb-6 flex items-center text-lg font-bold">
             <Gift class="mr-2 h-5 w-5" />
-            Delivery Progress
+            Progres Pengiriman
         </h2>
 
         <div class="space-y-6">
             <!-- Admin IGN -->
             <div>
-                <Label class="mb-2 block">Admin Account IGN</Label>
+                <Label class="mb-2 block">IGN Akun Admin</Label>
                 <div class="flex gap-2">
                     <Input
                         v-model="adminIGNForm.admin_account_ign"
-                        placeholder="Enter admin IGN"
+                        placeholder="Masukkan IGN admin"
                         class="flex-1"
                         @change="saveAdminIGN"
                     />
@@ -325,7 +343,7 @@ watch(
                         size="sm"
                         :disabled="!adminIGNForm.admin_account_ign"
                     >
-                        Save
+                        Simpan
                     </Button>
                 </div>
             </div>
@@ -335,7 +353,7 @@ watch(
             <!-- Friendship Verification -->
             <div>
                 <div class="mb-4 flex items-center justify-between">
-                    <h3 class="font-semibold">Friendship Verification</h3>
+                    <h3 class="font-semibold">Verifikasi Pertemanan</h3>
                     <CheckCircle2
                         v-if="
                             adminAddFriendForm.admin_add_friend &&
@@ -358,14 +376,14 @@ watch(
                         <div class="mb-3 flex items-center gap-2">
                             <UserPlus class="h-4 w-4 text-muted-foreground" />
                             <span class="text-sm font-semibold"
-                                >Admin Sent Request</span
+                                >Admin Mengirim Permintaan</span
                             >
                         </div>
 
                         <div class="mb-3">
                             <Label
                                 class="mb-1 block text-xs text-muted-foreground"
-                                >Request Sent At</Label
+                                >Permintaan Dikirim Pada</Label
                             >
                             <Input
                                 type="datetime-local"
@@ -379,7 +397,7 @@ watch(
                         <div class="mb-3">
                             <Label
                                 class="mb-1 block text-xs text-muted-foreground"
-                                >Upload Proof</Label
+                                >Unggah Bukti</Label
                             >
                             <input
                                 type="file"
@@ -398,14 +416,15 @@ watch(
                                 <span class="text-xs">
                                     {{
                                         adminProofPreview
-                                            ? 'Change Screenshot'
-                                            : 'Upload Screenshot'
+                                            ? 'Ganti Tangkapan Layar'
+                                            : 'Unggah Tangkapan Layar'
                                     }}
                                 </span>
                             </label>
                             <img
                                 v-if="adminProofPreview"
                                 :src="adminProofPreview"
+                                alt="Pratinjau bukti permintaan pertemanan admin"
                                 class="mt-2 w-full rounded-lg"
                             />
                             <img
@@ -413,6 +432,7 @@ watch(
                                     order.submited?.admin_add_friend_proof
                                 "
                                 :src="order.submited?.admin_add_friend_proof"
+                                alt="Bukti permintaan pertemanan admin"
                                 class="mt-2 w-full rounded-lg"
                             />
                         </div>
@@ -429,8 +449,8 @@ watch(
                         >
                             {{
                                 adminAddFriendForm.admin_add_friend
-                                    ? 'Request Sent'
-                                    : 'Mark as Sent'
+                                    ? 'Permintaan Terkirim'
+                                    : 'Tandai Sudah Dikirim'
                             }}
                         </Button>
                     </div>
@@ -449,14 +469,14 @@ watch(
                                 class="h-4 w-4 text-muted-foreground"
                             />
                             <span class="text-sm font-semibold"
-                                >User Accepted Request</span
+                                >Pengguna Menerima Permintaan</span
                             >
                         </div>
 
                         <div class="mb-3">
                             <Label
                                 class="mb-1 block text-xs text-muted-foreground"
-                                >Accepted At</Label
+                                >Diterima Pada</Label
                             >
                             <Input
                                 type="datetime-local"
@@ -470,7 +490,7 @@ watch(
                         <div class="mb-3">
                             <Label
                                 class="mb-1 block text-xs text-muted-foreground"
-                                >Upload Proof</Label
+                                >Unggah Bukti</Label
                             >
                             <input
                                 type="file"
@@ -489,14 +509,15 @@ watch(
                                 <span class="text-xs">
                                     {{
                                         userProofPreview
-                                            ? 'Change Screenshot'
-                                            : 'Upload Screenshot'
+                                            ? 'Ganti Tangkapan Layar'
+                                            : 'Unggah Tangkapan Layar'
                                     }}
                                 </span>
                             </label>
                             <img
                                 v-if="userProofPreview"
                                 :src="userProofPreview"
+                                alt="Pratinjau bukti konfirmasi pertemanan pengguna"
                                 class="mt-2 w-full rounded-lg"
                             />
                             <img
@@ -504,6 +525,7 @@ watch(
                                     order.submited?.user_confirm_friend_proof
                                 "
                                 :src="order.submited?.user_confirm_friend_proof"
+                                alt="Bukti konfirmasi pertemanan pengguna"
                                 class="mt-2 w-full rounded-lg"
                             />
                         </div>
@@ -520,8 +542,8 @@ watch(
                         >
                             {{
                                 userAddFriendForm.user_confirm_friend
-                                    ? 'Accepted'
-                                    : 'Mark as Accepted'
+                                    ? 'Diterima'
+                                    : 'Tandai Sudah Diterima'
                             }}
                         </Button>
                     </div>
@@ -534,7 +556,7 @@ watch(
                         size="sm"
                     >
                         <Send class="mr-2 h-4 w-4" />
-                        Notify: Friend Request
+                        Kirim Notifikasi: Permintaan Pertemanan
                     </Button>
                     <Button
                         @click="sendWaitNotification"
@@ -542,7 +564,7 @@ watch(
                         size="sm"
                     >
                         <Clock class="mr-2 h-4 w-4" />
-                        Notify: Wait 7 Days
+                        Kirim Notifikasi: Tunggu 7 Hari
                     </Button>
                 </div>
             </div>
@@ -554,7 +576,7 @@ watch(
                 v-if="countdownEndDate"
                 class="rounded-lg border p-4"
                 :class="
-                    countdownRemaining === 'READY TO SEND'
+                    countdownRemaining === 'SIAP DIKIRIM'
                         ? 'border-red-500/50 bg-red-500/10'
                         : 'border-orange-500/50 bg-orange-500/10'
                 "
@@ -562,12 +584,12 @@ watch(
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <Clock class="h-5 w-5" />
-                        <span class="font-semibold">Restriction Countdown</span>
+                        <span class="font-semibold">Hitung Mundur Masa Tunggu</span>
                     </div>
                     <span
                         class="font-mono text-lg font-bold"
                         :class="
-                            countdownRemaining === 'READY TO SEND'
+                            countdownRemaining === 'SIAP DIKIRIM'
                                 ? 'animate-pulse text-xl text-red-500'
                                 : 'text-orange-500'
                         "
@@ -578,13 +600,13 @@ watch(
                 <div class="mt-2 text-xs text-muted-foreground">
                     <div class="flex justify-between">
                         <span
-                            >Started:
+                            >Mulai:
                             {{
                                 userConfirmFriendAt?.format('DD MMMM, HH:mm')
                             }}</span
                         >
                         <span
-                            >Ends:
+                            >Berakhir:
                             {{
                                 countdownEndDate.format('DD MMMM, HH:mm')
                             }}</span
@@ -592,11 +614,11 @@ watch(
                     </div>
                 </div>
                 <div
-                    v-if="countdownRemaining === 'READY TO SEND'"
+                    v-if="countdownRemaining === 'SIAP DIKIRIM'"
                     class="mt-3 text-center"
                 >
                     <p class="text-lg font-bold text-red-500">
-                        GIFT IS READY TO BE SENT!
+                        GIFT SIAP DIKIRIM!
                     </p>
                 </div>
             </div>
@@ -606,7 +628,7 @@ watch(
             <!-- Final Gift Delivery Proof -->
             <div class="rounded-lg border p-4">
                 <Label class="mb-2 block text-sm font-semibold"
-                    >Final Gift Delivery Proof</Label
+                    >Bukti Pengiriman Gift Akhir</Label
                 >
                 <input
                     type="file"
@@ -623,19 +645,21 @@ watch(
                     <span class="text-sm">
                         {{
                             giftProofPreview
-                                ? 'Change File'
-                                : 'Upload Image/Video'
+                                ? 'Ganti Berkas'
+                                : 'Unggah Gambar/Video'
                         }}
                     </span>
                 </label>
                 <img
                     v-if="giftProofPreview"
                     :src="giftProofPreview"
+                    alt="Pratinjau bukti pengiriman gift"
                     class="mt-2 w-full rounded-lg"
                 />
                 <img
                     v-else-if="order.submited?.gift_send_proof"
                     :src="order.submited?.gift_send_proof"
+                    alt="Bukti pengiriman gift"
                     class="mt-2 w-full rounded-lg"
                 />
             </div>
@@ -653,7 +677,7 @@ watch(
             >
                 <div class="mb-3 flex items-center gap-2">
                     <Gift class="h-5 w-5 text-muted-foreground" />
-                    <span class="font-semibold">Send Gift</span>
+                    <span class="font-semibold">Kirim Gift</span>
                 </div>
                 <Button
                     @click="toggleGiftSend"
@@ -662,8 +686,8 @@ watch(
                 >
                     {{
                         giftSendForm.gift_send
-                            ? 'Gift Sent'
-                            : 'Confirm Gift Sent'
+                            ? 'Gift Terkirim'
+                            : 'Konfirmasi Gift Terkirim'
                     }}
                 </Button>
 
@@ -676,7 +700,7 @@ watch(
                     class="mt-2 w-full"
                 >
                     <Send class="mr-2 h-4 w-4" />
-                    Notify: Gift Completion
+                    Kirim Notifikasi: Gift Selesai
                 </Button>
             </div>
 
@@ -689,7 +713,7 @@ watch(
                     <div class="flex items-center gap-2">
                         <AlertTriangle class="h-5 w-5 text-yellow-500" />
                         <span class="font-semibold text-yellow-500"
-                            >Dispute Active</span
+                            >Sengketa Aktif</span
                         >
                     </div>
                 </div>
@@ -701,7 +725,7 @@ watch(
                     <div class="flex items-center gap-2">
                         <CheckCircle2 class="h-5 w-5 text-green-500" />
                         <span class="font-semibold text-green-500"
-                            >Order Completed</span
+                            >Pesanan Selesai</span
                         >
                     </div>
                 </div>

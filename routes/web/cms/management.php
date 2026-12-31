@@ -16,9 +16,9 @@ Route::group([
         'permissions' => PermissionController::class,
         'roles' => RoleController::class,
         'menus' => MenuController::class,
-        'menus.sub-menus' => MenuSubController::class,
         'users' => UserController::class,
-    ]);
+    ], ['except' => ['show']]);
+    Route::resource('menus.sub-menus', MenuSubController::class)->except(['show'])->scoped();
 
     // Role Permissions Route
     Route::get('roles/{role}/permissions', [RolePermissionController::class, 'index'])->name('roles.permissions');

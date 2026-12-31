@@ -98,6 +98,7 @@
 }
 
 :root {
+    color-scheme: dark;
     --background: hsl(220 15% 12%);
     --foreground: hsl(0 0% 95%);
     --card: hsl(220 15% 16%);
@@ -174,7 +175,18 @@
     * {
         @apply border-border outline-ring/50;
     }
+    html,
     body {
         @apply bg-background text-foreground;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }

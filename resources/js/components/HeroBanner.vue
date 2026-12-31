@@ -8,7 +8,10 @@ interface Props {
     interval?: number;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    autoplay: true,
+    interval: 5000,
+});
 
 const currentSlide = ref(0);
 let autoplayTimer: ReturnType<typeof setInterval> | null = null;
@@ -29,6 +32,7 @@ const goToSlide = (index: number) => {
 };
 
 const startAutoplay = () => {
+    stopAutoplay();
     if (props.autoplay && props.slides.length > 1) {
         autoplayTimer = setInterval(nextSlide, props.interval);
     }
@@ -61,6 +65,7 @@ onUnmounted(() => {
             <div
                 v-for="(slide, index) in slides"
                 :key="slide.id"
+                :aria-hidden="index !== currentSlide"
                 class="absolute inset-0 transition-opacity duration-500"
                 :class="index === currentSlide ? 'opacity-100' : 'opacity-0'"
             >
@@ -70,6 +75,7 @@ onUnmounted(() => {
                     class="h-full w-full object-cover"
                     :loading="index === 0 ? 'eager' : 'lazy'"
                     :fetchpriority="index === 0 ? 'high' : 'auto'"
+                    :decoding="index === 0 ? 'sync' : 'async'"
                 />
             </div>
         </div>
@@ -77,10 +83,13 @@ onUnmounted(() => {
         <!-- Navigation Arrows -->
         <button
             v-if="slides.length > 1"
-            class="absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-all hover:bg-white"
+            type="button"
+            aria-label="Slide sebelumnya"
+            class="absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-colors duration-200 hover:bg-white"
             @click="prevSlide"
         >
             <svg
+                aria-hidden="true"
                 class="h-6 w-6 text-gray-800"
                 fill="none"
                 stroke="currentColor"
@@ -97,10 +106,13 @@ onUnmounted(() => {
 
         <button
             v-if="slides.length > 1"
-            class="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-all hover:bg-white"
+            type="button"
+            aria-label="Slide berikutnya"
+            class="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-colors duration-200 hover:bg-white"
             @click="nextSlide"
         >
             <svg
+                aria-hidden="true"
                 class="h-6 w-6 text-gray-800"
                 fill="none"
                 stroke="currentColor"
@@ -118,19 +130,26 @@ onUnmounted(() => {
         <!-- Indicators -->
         <div
             v-if="slides.length > 1"
-            class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2"
+            class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1"
         >
             <button
                 v-for="(slide, index) in slides"
                 :key="`indicator-${slide.id}`"
-                class="h-2 rounded-full transition-all"
-                :class="
-                    index === currentSlide
-                        ? 'w-8 bg-white'
-                        : 'w-2 bg-white/50 hover:bg-white/75'
-                "
+                type="button"
+                :aria-label="`Tampilkan slide ${index + 1}`"
+                :aria-current="index === currentSlide ? 'true' : undefined"
+                class="flex min-h-6 min-w-6 items-center justify-center rounded-full p-1"
                 @click="goToSlide(index)"
-            />
+            >
+                <span
+                    class="block h-2 rounded-full transition-[width,background-color] duration-200"
+                    :class="
+                        index === currentSlide
+                            ? 'w-8 bg-white'
+                            : 'w-2 bg-white/50 hover:bg-white/75'
+                    "
+                />
+            </button>
         </div>
     </div>
 </template>

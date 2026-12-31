@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertCircle, CheckCircle, Gift, Timer } from 'lucide-vue-next';
 import { formatCurrency } from '@/lib/utils';
 
@@ -17,29 +12,28 @@ interface DashboardStats {
     paymentReview: number;
 }
 
-const props = defineProps<{
+defineProps<{
     stats: DashboardStats;
 }>();
-
 </script>
 
 <template>
-    <div class="grid gap-4 grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Card>
             <CardHeader
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
                 <CardTitle class="text-sm font-medium">
-                    Total Revenue
+                    Total Pendapatan
                 </CardTitle>
-                <span class="text-muted-foreground font-bold">Rp</span>
+                <span class="font-bold text-muted-foreground">Rp</span>
             </CardHeader>
             <CardContent>
                 <div class="text-2xl font-bold">
                     {{ formatCurrency(stats.revenue) }}
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Total from paid orders
+                    Total dari pesanan yang sudah dibayar
                 </p>
             </CardContent>
         </Card>
@@ -48,7 +42,7 @@ const props = defineProps<{
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
                 <CardTitle class="text-sm font-medium">
-                    Payment Review
+                    Tinjauan Pembayaran
                 </CardTitle>
                 <AlertCircle class="h-4 w-4 text-orange-500" />
             </CardHeader>
@@ -57,7 +51,7 @@ const props = defineProps<{
                     {{ stats.paymentReview }}
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Manual payments waiting validation
+                    Pembayaran manual menunggu validasi
                 </p>
             </CardContent>
         </Card>
@@ -66,7 +60,7 @@ const props = defineProps<{
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
                 <CardTitle class="text-sm font-medium">
-                    Not Processed
+                    Belum Diproses
                 </CardTitle>
                 <AlertCircle class="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -75,7 +69,7 @@ const props = defineProps<{
                     {{ stats.notProcessed }}
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Orders waiting for friend request
+                    Pesanan menunggu permintaan pertemanan
                 </p>
             </CardContent>
         </Card>
@@ -83,9 +77,7 @@ const props = defineProps<{
             <CardHeader
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
-                <CardTitle class="text-sm font-medium">
-                    Waiting Limit
-                </CardTitle>
+                <CardTitle class="text-sm font-medium"> Masa Tunggu </CardTitle>
                 <Timer class="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -93,7 +85,7 @@ const props = defineProps<{
                     {{ stats.waiting }}
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    In 7-day countdown period
+                    Dalam masa hitung mundur 7 hari
                 </p>
             </CardContent>
         </Card>
@@ -102,7 +94,7 @@ const props = defineProps<{
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
                 <CardTitle class="text-sm font-medium">
-                    Ready to Gift
+                    Siap Kirim Gift
                 </CardTitle>
                 <Gift class="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -111,7 +103,7 @@ const props = defineProps<{
                     {{ stats.ready }}
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Passed 7 days, ready to send
+                    Melewati 7 hari, siap dikirim
                 </p>
             </CardContent>
         </Card>
@@ -119,15 +111,13 @@ const props = defineProps<{
             <CardHeader
                 class="flex flex-row items-center justify-between space-y-0 pb-2"
             >
-                <CardTitle class="text-sm font-medium">
-                    Gifted
-                </CardTitle>
+                <CardTitle class="text-sm font-medium"> Terkirim </CardTitle>
                 <CheckCircle class="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
                 <div class="text-2xl font-bold">{{ stats.gifted }}</div>
                 <p class="text-xs text-muted-foreground">
-                    Successfully completed orders
+                    Pesanan berhasil diselesaikan
                 </p>
             </CardContent>
         </Card>

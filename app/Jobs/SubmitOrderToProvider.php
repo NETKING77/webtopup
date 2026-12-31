@@ -3,7 +3,9 @@
 namespace App\Jobs;
 
 use App\Enums\DigiflazzStatusEnum;
+use App\Enums\PaymentStatusEnum;
 use App\Mail\TopupFailed;
+use App\Mail\TopupSuccess;
 use App\Models\Order\Order;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -33,19 +35,63 @@ class SubmitOrderToProvider implements ShouldQueue
             return;
         }
 
-        // Already fulfilled - never call the supplier twice.
-        if ($order->topup_status === DigiflazzStatusEnum::SUCCESS) {
+        // Only submit settled orders and never call the supplier twice for completed orders.
+        if (
+            $order->payment_status !== PaymentStatusEnum::SETTLEMENT
+            || $order->topup_status === DigiflazzStatusEnum::SUCCESS
+        ) {
             return;
         }
 
-        $accountId = $order->submited['account_id'] ?? '';
-        $serverId = $order->submited['server_id'] ?? '';
+        $accountId = (string) ($order->submited['account_id'] ?? '');
+        $serverId = (string) ($order->submited['server_id'] ?? '');
 
-        Digiflazz::createPrepaidTransaction(
+        $response = Digiflazz::createPrepaidTransaction(
             productCode: $order->product->sku,
             customerNo: $accountId.$serverId,
             refId: $order->reference,
         );
+
+        if (! $response) {
+            throw new \RuntimeException('Empty response from Digiflazz');
+        }
+
+        $rc = (string) ($response->get('rc') ?? '');
+        $status = strtolower((string) ($response->get('status') ?? ''));
+
+        if ($rc === '00' && $status === 'sukses') {
+            $order->update([
+                'sn' => $response->get('sn'),
+                'topup_status' => DigiflazzStatusEnum::SUCCESS,
+            ]);
+
+            if ($order->email) {
+                try {
+                    Mail::to($order->email)->send(new TopupSuccess($order));
+                } catch (\Throwable $e) {
+                    Log::error('Failed to send TopupSuccess email', [
+                        'reference' => $order->reference,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            return;
+        }
+
+        if ($rc === '03' || $status === 'pending') {
+            $order->update([
+                'topup_status' => DigiflazzStatusEnum::ON_PROGRESS,
+            ]);
+
+            return;
+        }
+
+        if ($response->isFailed() || $status === 'gagal') {
+            throw new \RuntimeException(
+                'Digiflazz rejected transaction (rc='.($rc !== '' ? $rc : 'unknown').'): '.(string) ($response->getMessage() ?? 'Unknown error')
+            );
+        }
     }
 
     /**
@@ -69,7 +115,14 @@ class SubmitOrderToProvider implements ShouldQueue
         ]);
 
         if ($order->email) {
-            Mail::to($order->email)->send(new TopupFailed($order));
+            try {
+                Mail::to($order->email)->send(new TopupFailed($order));
+            } catch (\Throwable $mailError) {
+                Log::error('Failed to send TopupFailed email', [
+                    'reference' => $order->reference,
+                    'error' => $mailError->getMessage(),
+                ]);
+            }
         }
     }
 }

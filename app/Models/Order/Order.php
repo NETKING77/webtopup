@@ -8,6 +8,7 @@ use App\Models\Payment\Payment;
 use App\Models\PPOB\PPOBBrand;
 use App\Models\PPOB\PPOBProduct;
 use App\Models\User;
+use App\Models\Voucher\Voucher;
 use App\Models\Voucher\VoucherUse;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -80,6 +81,20 @@ class Order extends Model implements HasMedia
     public function voucherUse()
     {
         return $this->morphOne(VoucherUse::class, 'usable');
+    }
+
+    /**
+     * Restore voucher usage quota when a pending order expires or is rejected/cancelled.
+     */
+    public function releaseVoucherUsage(): void
+    {
+        $voucherUse = $this->voucherUse()->first();
+
+        if ($voucherUse) {
+            Voucher::whereKey($voucherUse->voucher_id)
+                ->where('used_count', '>', 0)
+                ->decrement('used_count');
+        }
     }
 
     #[Scope]

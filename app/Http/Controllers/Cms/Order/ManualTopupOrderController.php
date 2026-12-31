@@ -6,6 +6,7 @@ use App\Actions\Cms\Order\ManualTopup\SendNotificationAction;
 use App\Actions\Cms\Order\ManualTopup\UpdateProgressAction;
 use App\Actions\Cms\Order\Order\ArchiveAllOrderAction;
 use App\Actions\Main\StoreTransactionAction;
+use App\Enums\CacheGroupEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cms\Order\ManualTopup\SendNotificationRequest;
 use App\Http\Requests\Cms\Order\ManualTopup\UpdateProgressRequest;
@@ -14,13 +15,15 @@ use App\Models\Account\Account;
 use App\Models\Order\Order;
 use App\Models\PPOB\PPOBProduct;
 use App\Traits\WithGetFilterData;
+use App\Traits\WithVersionedCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ManualTopupOrderController extends Controller
 {
-    use WithGetFilterData;
+    use WithGetFilterData, WithVersionedCache;
 
     protected string $resource = Order::class;
 
@@ -36,11 +39,22 @@ class ManualTopupOrderController extends Controller
         $paginate = $request?->paginate ?? 10;
         $searchBySpecific = $request?->searchBySpecific ?? '';
         $search = $request?->search ?? '';
-        $paymentStatusFilter = $request?->payment_status ?? [];
-        $giftSendFilter = $request?->gift_send ?? [];
+        $paymentStatusFilter = Arr::wrap($request->input('payment_status', []));
+        $giftSendFilter = Arr::wrap($request->input('gift_send', []));
+
+        $productIds = $this->rememberVersioned(
+            CacheGroupEnum::BRANDS,
+            'provider-ids:manual_topup',
+            600,
+            fn () => PPOBProduct::query()->where('provider', 'manual_topup')->pluck('id')->all(),
+        );
 
         $query = Order::with('brand', 'product', 'payment.media')
-            ->whereHas('product', fn ($q) => $q->where('provider', 'manual_topup'))
+            ->when(
+                $productIds !== [],
+                fn ($q) => $q->whereIn('p_p_o_b_product_id', $productIds),
+                fn ($q) => $q->whereRaw('1 = 0'),
+            )
             ->withoutArchive();
 
         // Apply payment status filter
@@ -52,7 +66,7 @@ class ManualTopupOrderController extends Controller
                     } elseif ($status === 'settlement') {
                         $q->orWhere('payment_status', 2);
                     } elseif ($status === 'failed') {
-                        $q->orWhereIn('payment_status', [-1, -2]);
+                        $q->orWhereIn('payment_status', [-1, -2, -3]);
                     }
                 }
             });
@@ -84,10 +98,10 @@ class ManualTopupOrderController extends Controller
 
         // Load media
         $model->map(function ($item) {
-            if ($item->payment->driver === 'manual') {
-                $item->payment->image = $item->payment?->getFirstMediaUrl('image');
+            if ($item->payment?->driver === 'manual') {
+                $item->payment->image = $item->payment->proofUrl(forCms: true);
             }
-            $item->payment->makeHidden('media');
+            $item->payment?->makeHidden('media');
 
             return $item;
         });
@@ -114,7 +128,7 @@ class ManualTopupOrderController extends Controller
 
         $action->handle('manual_topup');
 
-        return back()->with('success', 'All orders archived successfully');
+        return back()->with('success', 'Semua pesanan berhasil diarsipkan.');
     }
 
     /**
@@ -159,7 +173,7 @@ class ManualTopupOrderController extends Controller
                 ]));
             });
 
-            return back()->with('success', 'Order berhasil dibuat');
+            return back()->with('success', 'Pesanan berhasil dibuat.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()])->withInput();
         }
@@ -184,9 +198,10 @@ class ManualTopupOrderController extends Controller
         }
 
         // Load media gift_send_proof
-        $submittedData = $order->submited;
+        $submittedData = (array) ($order->submited ?? []);
         $submittedData['gift_send_proof'] = $order->getFirstMediaUrl('gift_send_proof');
         $order->submited = $submittedData;
+        $order->makeHidden('media');
 
         return inertia('cms/order/manual-topup/Show', [
             'order' => $order,
@@ -203,7 +218,7 @@ class ManualTopupOrderController extends Controller
 
         $action->handle($order, $request->validated());
 
-        return back()->with('success', 'Progress pengiriman berhasil disimpan');
+        return back()->with('success', 'Progres pengiriman berhasil disimpan.');
     }
 
     /**
@@ -215,6 +230,6 @@ class ManualTopupOrderController extends Controller
 
         $action->handle($order, $request->validated());
 
-        return back()->with('success', 'Notifikasi berhasil dikirim');
+        return back()->with('success', 'Notifikasi berhasil dikirim.');
     }
 }

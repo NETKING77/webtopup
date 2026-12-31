@@ -168,11 +168,13 @@ const toggleRow = (
         <div class="flex items-center justify-between gap-4">
             <div class="relative max-w-sm flex-1">
                 <Search
+                    aria-hidden="true"
                     class="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground"
                 />
                 <Input
                     v-model="localSearch"
-                    placeholder="Search..."
+                    aria-label="Cari data"
+                    placeholder="Cari..."
                     class="pl-9"
                     @input="
                         handleSearch(($event.target as HTMLInputElement).value)
@@ -180,12 +182,17 @@ const toggleRow = (
                 />
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-sm text-muted-foreground">Rows per page</span>
+                <span class="text-sm text-muted-foreground"
+                    >Baris per halaman</span
+                >
                 <Select
                     :model-value="String(paginate)"
                     @update:model-value="(v) => handlePaginate(Number(v))"
                 >
-                    <SelectTrigger class="h-9 w-16">
+                    <SelectTrigger
+                        aria-label="Baris per halaman"
+                        class="h-9 w-16"
+                    >
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -213,24 +220,31 @@ const toggleRow = (
                                           : false
                                 "
                                 @update:model-value="toggleAll"
-                                aria-label="Select all"
+                                aria-label="Pilih semua"
                             />
                         </TableHead>
                         <TableHead
                             v-for="col in columns"
                             :key="col.key"
-                            :class="[
-                                col.class,
-                                {
-                                    'cursor-pointer hover:text-foreground':
-                                        col.sortable,
-                                },
-                            ]"
-                            @click="col.sortable && handleSort(col.key)"
+                            :class="col.class"
+                            :aria-sort="
+                                col.sortable
+                                    ? orderBy === col.key
+                                        ? order === 'asc'
+                                            ? 'ascending'
+                                            : 'descending'
+                                        : 'none'
+                                    : undefined
+                            "
                         >
-                            <div class="flex items-center gap-1">
-                                {{ col.label }}
-                                <span v-if="col.sortable" class="ml-1">
+                            <button
+                                v-if="col.sortable"
+                                type="button"
+                                class="flex items-center gap-1 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                @click="handleSort(col.key)"
+                            >
+                                <span>{{ col.label }}</span>
+                                <span aria-hidden="true" class="ml-1">
                                     <ChevronsUpDown
                                         v-if="orderBy !== col.key"
                                         class="h-3 w-3"
@@ -241,7 +255,8 @@ const toggleRow = (
                                     />
                                     <ChevronDown v-else class="h-3 w-3" />
                                 </span>
-                            </div>
+                            </button>
+                            <span v-else>{{ col.label }}</span>
                         </TableHead>
                     </TableRow>
                 </TableHeader>
@@ -265,7 +280,7 @@ const toggleRow = (
                                                 (row as any)[keyField],
                                             )
                                     "
-                                    aria-label="Select row"
+                                    aria-label="Pilih baris"
                                 />
                             </TableCell>
                             <TableCell
@@ -286,7 +301,7 @@ const toggleRow = (
                             "
                             class="h-24 text-center"
                         >
-                            No results found.
+                            Data tidak ditemukan.
                         </TableCell>
                     </TableRow>
                 </TableBody>
@@ -296,8 +311,8 @@ const toggleRow = (
         <!-- Pagination -->
         <div class="flex items-center justify-between space-x-2 py-4">
             <div class="text-sm text-muted-foreground">
-                Showing {{ data.from ?? 0 }} to {{ data.to ?? 0 }} of
-                {{ data.total }} results
+                Menampilkan {{ data.from ?? 0 }} sampai {{ data.to ?? 0 }} dari
+                {{ data.total }} data
             </div>
             <div class="flex items-center space-x-2">
                 <Button
@@ -306,7 +321,7 @@ const toggleRow = (
                     :disabled="!data.prev_page_url"
                     @click="onPageClick(data.prev_page_url)"
                 >
-                    Previous
+                    Sebelumnya
                 </Button>
                 <div class="hidden gap-1 md:flex">
                     <template
@@ -330,7 +345,7 @@ const toggleRow = (
                     :disabled="!data.next_page_url"
                     @click="onPageClick(data.next_page_url)"
                 >
-                    Next
+                    Selanjutnya
                 </Button>
             </div>
         </div>

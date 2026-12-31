@@ -4,11 +4,15 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use App\Services\TurnstileService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -40,6 +44,29 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $turnstile = app(TurnstileService::class);
+
+            if ($turnstile->isEnabled() && ! $request->attributes->get('_turnstile_login_verified', false)) {
+                $token = $request->input('cf_turnstile_response') ?? $request->input('cf-turnstile-response');
+                if (! $turnstile->verify(is_string($token) ? $token : null, $request->ip(), 'login')) {
+                    throw ValidationException::withMessages([
+                        'cf_turnstile_response' => 'Verifikasi keamanan Cloudflare Turnstile gagal. Silakan coba lagi.',
+                    ]);
+                }
+
+                $request->attributes->set('_turnstile_login_verified', true);
+            }
+
+            $user = User::where('email', Str::lower((string) $request->input(Fortify::username())))->first();
+
+            if ($user && Hash::check((string) $request->input('password'), $user->password)) {
+                return $user;
+            }
+
+            return null;
+        });
     }
 
     /**

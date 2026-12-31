@@ -37,9 +37,9 @@ const serverList = ref<string[]>([]);
 
 // Add server function
 const addServer = async () => {
-    const result = prompt('Enter server name:');
+    const result = prompt('Masukkan nama server:');
 
-    serverList.value.push(result ? result : 'New Server');
+    serverList.value.push(result ? result : 'Server Baru');
 };
 
 // Delete server function
@@ -51,10 +51,10 @@ const deleteServer = (index: number) => {
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Create PPOB Brand</h2>
+            <h2 class="text-lg font-medium">Tambah Brand PPOB</h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Create a new PPOB brand by filling out the form below.
+                Buat Brand PPOB baru dengan mengisi formulir di bawah ini.
             </p>
 
             <Form
@@ -64,7 +64,7 @@ const deleteServer = (index: number) => {
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'PPOB Brand created successfully.',
+                            title: 'Brand PPOB berhasil dibuat.',
                         });
                         close();
                     }
@@ -73,16 +73,16 @@ const deleteServer = (index: number) => {
             >
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-6">
                     <div class="grid gap-2">
-                        <Label for="p_p_o_b_category_id">Category</Label>
+                        <Label for="p_p_o_b_category_id">Kategori</Label>
                         <InputDescription>
-                            Select the category for this PPOB brand.
+                            Pilih kategori untuk Brand PPOB ini.
                         </InputDescription>
                         <Select name="p_p_o_b_category_id">
                             <SelectTrigger
                                 id="p_p_o_b_category_id"
                                 class="mt-1 w-full"
                             >
-                                <SelectValue placeholder="Select a category" />
+                                <SelectValue placeholder="Pilih kategori" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -98,9 +98,9 @@ const deleteServer = (index: number) => {
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="name">Name</Label>
+                        <Label for="name">Nama</Label>
                         <InputDescription>
-                            The name of the PPOB brand.
+                            Nama Brand PPOB.
                         </InputDescription>
                         <Input
                             id="name"
@@ -117,11 +117,11 @@ const deleteServer = (index: number) => {
                 <div class="grid gap-2">
                     <Label for="provider">Provider</Label>
                     <InputDescription>
-                        Select the provider for this PPOB brand.
+                        Pilih provider untuk Brand PPOB ini.
                     </InputDescription>
                     <Select name="provider" default-value="digiflazz">
                         <SelectTrigger id="provider" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a provider" />
+                            <SelectValue placeholder="Pilih provider" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="digiflazz">
@@ -137,9 +137,9 @@ const deleteServer = (index: number) => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="description">Description</Label>
+                    <Label for="description">Deskripsi</Label>
                     <InputDescription>
-                        A brief description of the PPOB brand.
+                        Deskripsi singkat mengenai Brand PPOB.
                     </InputDescription>
                     <Input
                         id="description"
@@ -158,15 +158,15 @@ const deleteServer = (index: number) => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="logo">Image</Label>
+                    <Label for="logo">Gambar</Label>
                     <InputDescription>
-                        Upload the PPOB brand image (Max 5MB).
+                        Unggah gambar Brand PPOB (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="image"
                         input-name="image"
                         label=""
-                        description="Upload your PPOB brand image here."
+                        description="Unggah gambar Brand PPOB Anda di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
@@ -177,13 +177,13 @@ const deleteServer = (index: number) => {
                 <div class="grid gap-2">
                     <Label for="banner">Banner</Label>
                     <InputDescription>
-                        Upload the PPOB brand banner (Max 5MB).
+                        Unggah banner Brand PPOB (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="banner"
                         input-name="banner"
                         label=""
-                        description="Upload your PPOB brand banner here."
+                        description="Unggah banner Brand PPOB Anda di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
@@ -193,17 +193,17 @@ const deleteServer = (index: number) => {
 
                 <div class="grid gap-2">
                     <Label for="default_product_image"
-                        >Default Product Image</Label
+                        >Gambar Produk Default</Label
                     >
                     <InputDescription>
-                        Upload the default product image for this PPOB brand
-                        (Max 2MB).
+                        Unggah gambar produk default untuk Brand PPOB ini
+                        (Maks. 2MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="default_product_image"
                         input-name="default_product_image"
                         label=""
-                        description="Upload your default product image here."
+                        description="Unggah gambar produk default Anda di sini."
                         accept="image/*"
                         :max-size="2"
                         preview-height="200px"
@@ -213,28 +213,28 @@ const deleteServer = (index: number) => {
 
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-6">
                     <div class="grid gap-2">
-                        <Label for="featured">Featured</Label>
+                        <Label for="featured">Unggulan</Label>
                         <InputDescription>
-                            Is this brand featured?
+                            Apakah brand ini termasuk unggulan?
                         </InputDescription>
                         <Select name="featured" default-value="0">
                             <SelectTrigger id="featured" class="mt-1 w-full">
                                 <SelectValue
-                                    placeholder="Is this brand featured?"
+                                    placeholder="Apakah brand ini unggulan?"
                                 />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="1">Yes</SelectItem>
-                                <SelectItem value="0">No</SelectItem>
+                                <SelectItem value="1">Ya</SelectItem>
+                                <SelectItem value="0">Tidak</SelectItem>
                             </SelectContent>
                         </Select>
                         <InputError :message="errors.featured" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="order">Order</Label>
+                        <Label for="order">Urutan</Label>
                         <InputDescription>
-                            The order of the brand in listings.
+                            Urutan tampilan brand pada daftar.
                         </InputDescription>
                         <Input
                             id="order"
@@ -249,9 +249,9 @@ const deleteServer = (index: number) => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="settings.type">Checkout Type</Label>
+                    <Label for="settings.type">Tipe Checkout</Label>
                     <InputDescription>
-                        Select the type of PPOB brand.
+                        Pilih tipe input akun untuk Brand PPOB ini.
                     </InputDescription>
                     <Select
                         name="settings[type]"
@@ -259,7 +259,7 @@ const deleteServer = (index: number) => {
                         :default-value="settingsType"
                     >
                         <SelectTrigger id="settings.type" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a type" />
+                            <SelectValue placeholder="Pilih tipe" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="id">ID</SelectItem>
@@ -272,7 +272,7 @@ const deleteServer = (index: number) => {
                 <div class="grid gap-2">
                     <Label for="settings.label_id">Label ID</Label>
                     <InputDescription>
-                        The label ID associated with this PPOB brand.
+                        Label untuk kolom ID pada Brand PPOB ini.
                     </InputDescription>
                     <Input
                         id="settings.label_id"
@@ -289,7 +289,7 @@ const deleteServer = (index: number) => {
                 <div class="grid gap-2" v-if="settingsType === 'id+server'">
                     <Label for="settings.label_server">Label Server</Label>
                     <InputDescription>
-                        The label server associated with this PPOB brand.
+                        Label untuk kolom Server pada Brand PPOB ini.
                     </InputDescription>
                     <Input
                         id="settings.label_server"
@@ -304,9 +304,9 @@ const deleteServer = (index: number) => {
                 </div>
 
                 <div class="grid gap-2" v-if="settingsType === 'id+server'">
-                    <Label for="settings.server_list">Server List</Label>
+                    <Label for="settings.server_list">Daftar Server</Label>
                     <InputDescription>
-                        Manage the list of servers for this PPOB brand.
+                        Kelola daftar server untuk Brand PPOB ini.
                     </InputDescription>
 
                     <!-- Hidden input to submit server list -->
@@ -327,7 +327,7 @@ const deleteServer = (index: number) => {
                             @click="addServer"
                         >
                             <Plus class="mr-2 h-4 w-4" />
-                            Add Server
+                            Tambah Server
                         </Button>
                     </div>
 
@@ -344,12 +344,12 @@ const deleteServer = (index: number) => {
                                     <th
                                         class="px-4 py-3 text-left text-sm font-medium"
                                     >
-                                        Server Name
+                                        Nama Server
                                     </th>
                                     <th
                                         class="px-4 py-3 text-right text-sm font-medium"
                                     >
-                                        Action
+                                        Aksi
                                     </th>
                                 </tr>
                             </thead>
@@ -362,8 +362,8 @@ const deleteServer = (index: number) => {
                                         colspan="3"
                                         class="px-4 py-8 text-center text-sm text-muted-foreground"
                                     >
-                                        No servers added yet. Click "Add Server"
-                                        to add one.
+                                        Belum ada server yang ditambahkan. Klik
+                                        "Tambah Server" untuk menambahkan.
                                     </td>
                                 </tr>
                                 <tr
@@ -399,15 +399,15 @@ const deleteServer = (index: number) => {
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
                     <InputDescription>
-                        Select the status of the brand.
+                        Pilih status brand.
                     </InputDescription>
                     <Select name="status" default-value="1">
                         <SelectTrigger id="status" class="mt-1 w-full">
-                            <SelectValue placeholder="Select a status" />
+                            <SelectValue placeholder="Pilih status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Active</SelectItem>
-                            <SelectItem value="0">Inactive</SelectItem>
+                            <SelectItem value="1">Aktif</SelectItem>
+                            <SelectItem value="0">Tidak Aktif</SelectItem>
                         </SelectContent>
                     </Select>
                     <InputError :message="errors.status" />
@@ -416,7 +416,7 @@ const deleteServer = (index: number) => {
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

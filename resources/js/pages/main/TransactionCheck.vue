@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { check } from '@/actions/App/Http/Controllers/Main/TransactionController';
-import MainFooter from '@/components/MainFooter.vue';
-import MainHeader from '@/components/MainHeader.vue';
 import StatusBadge from '@/components/transaction/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useMainLayout } from '@/composables/useMainLayout';
 import { useSwal } from '@/composables/useSwal';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { OrderDataItem } from '@/types/cms/main';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
+
+defineOptions({
+    layout: MainLayout,
+});
+
+useMainLayout();
 
 defineProps<{
     latestOrder: OrderDataItem[];
@@ -20,7 +26,6 @@ const form = useForm({
 
 const page = usePage();
 const setting = page.props.setting;
-const appUrl = page.props.app_url;
 const { toast } = useSwal();
 
 const handleSearch = () => {
@@ -29,7 +34,7 @@ const handleSearch = () => {
     }
 
     form.get(check().url, {
-        onError: (errors) => {
+        onError: () => {
             toast.fire({
                 icon: 'error',
                 title: 'Transaksi tidak ditemukan. Silakan periksa kembali nomor Invoice kamu.',
@@ -40,24 +45,21 @@ const handleSearch = () => {
 </script>
 
 <template>
-    <Head>
-        <title>Cek Transaksi</title>
-        <component :is="'script'" type="application/ld+json">
-            {{
-                JSON.stringify({
-                    '@context': 'https://schema.org',
-                    '@type': 'WebPage',
-                    name: 'Cek Transaksi',
-                    description: `Cek status transaksi top up game Anda di ${setting?.title}. Masukkan nomor transaksi untuk melihat detail pesanan Anda.`,
-                    url: check().url,
-                })
-            }}
-        </component>
-    </Head>
-
-    <div class="flex min-h-screen flex-col bg-background">
-        <!-- Header -->
-        <MainHeader />
+    <div class="flex flex-1 flex-col">
+        <Head>
+            <title>Cek Transaksi</title>
+            <component :is="'script'" type="application/ld+json">
+                {{
+                    JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'WebPage',
+                        name: 'Cek Transaksi',
+                        description: `Cek status transaksi top up game Anda di ${setting?.title}. Masukkan nomor transaksi untuk melihat detail pesanan Anda.`,
+                        url: check().url,
+                    })
+                }}
+            </component>
+        </Head>
 
         <!-- Main Content -->
         <main class="mx-auto w-full max-w-4xl px-4 py-16">
@@ -81,6 +83,7 @@ const handleSearch = () => {
                     <div class="flex gap-2">
                         <Input
                             v-model="form.reference"
+                            aria-label="Nomor Invoice atau Order ID"
                             placeholder="Masukkan Invoice / Order ID Kamu Disini (Contoh: TRX-20250907-00002)"
                             class="flex-1"
                             @keyup.enter="handleSearch"
@@ -212,8 +215,5 @@ const handleSearch = () => {
                 </div>
             </div>
         </main>
-
-        <!-- Footer -->
-        <MainFooter />
     </div>
 </template>

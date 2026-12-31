@@ -14,7 +14,7 @@ Route::group([
         'categories' => PPOBCategoryController::class,
         'brands' => PPOBBrandController::class,
         'products' => PPOBProductController::class,
-    ]);
+    ], ['except' => ['show']]);
 
     // Additional Routes
     Route::post('brands/json-all', [PPOBBrandController::class, 'jsonAll'])->name('brands.json-all');

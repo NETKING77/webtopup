@@ -47,6 +47,15 @@ class ArchiveOrderController extends Controller
             s: $search,
         );
 
+        $model->map(function ($item) {
+            if ($item->payment?->driver === 'manual') {
+                $item->payment->image = $item->payment->proofUrl(forCms: true);
+            }
+            $item->payment?->makeHidden('media');
+
+            return $item;
+        });
+
         return inertia('cms/order/archive/Index', [
             'data' => $model,
             'order' => $order,
@@ -67,7 +76,7 @@ class ArchiveOrderController extends Controller
 
         $action->handle($request->ids);
 
-        return back()->with('success', 'Orders unarchived successfully');
+        return back()->with('success', 'Pesanan berhasil dikeluarkan dari arsip.');
     }
 
     /**
@@ -79,6 +88,6 @@ class ArchiveOrderController extends Controller
 
         $action->handle();
 
-        return back()->with('success', 'All orders unarchived successfully');
+        return back()->with('success', 'Semua pesanan berhasil dikeluarkan dari arsip.');
     }
 }

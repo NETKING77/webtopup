@@ -19,7 +19,7 @@ class VodaService
 
     public function sendMessage(string $phone, string $message, ?bool $linkPreview = false): bool
     {
-        $sendMessage = Http::post($this->baseUrl.'wuz/message', [
+        $sendMessage = Http::timeout(15)->post($this->baseUrl.'wuz/message', [
             'token' => $this->token,
             'phone' => $phone,
             'type' => 'text',
@@ -28,8 +28,16 @@ class VodaService
         ]);
 
         if (! $sendMessage->successful()) {
-            Log::error('Failed to send message to '.$phone.': '.$sendMessage->body());
-            throw new \Exception('Failed to send message: '.$sendMessage->body());
+            $maskedPhone = strlen($phone) > 4
+                ? substr($phone, 0, 2).str_repeat('*', max(strlen($phone) - 4, 2)).substr($phone, -2)
+                : str_repeat('*', strlen($phone));
+
+            Log::error('Failed to send Voda message', [
+                'phone' => $maskedPhone,
+                'status' => $sendMessage->status(),
+            ]);
+
+            throw new \Exception('Failed to send message (HTTP '.$sendMessage->status().')');
         }
 
         return $sendMessage->successful();

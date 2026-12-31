@@ -21,10 +21,12 @@ const { toast } = useSwal();
 <template>
     <Modal v-slot="{ close }">
         <div class="p-6">
-            <h2 class="text-lg font-medium">Edit Password {{ user.name }}</h2>
+            <h2 class="text-lg font-medium">
+                Ubah Kata Sandi {{ user.name }}
+            </h2>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Edit the password for the user account.
+                Ubah kata sandi untuk akun pengguna ini.
             </p>
 
             <Form
@@ -34,7 +36,7 @@ const { toast } = useSwal();
                     () => {
                         toast.fire({
                             icon: 'success',
-                            title: 'Password updated.',
+                            title: 'Kata sandi berhasil diperbarui.',
                         });
                         close();
                     }
@@ -42,9 +44,9 @@ const { toast } = useSwal();
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-2">
-                    <Label for="password">Password</Label>
+                    <Label for="password">Kata Sandi</Label>
                     <InputDescription>
-                        Password for the user account.
+                        Kata sandi baru untuk akun pengguna.
                     </InputDescription>
                     <Input
                         id="password"
@@ -58,9 +60,11 @@ const { toast } = useSwal();
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password_confirmation">Confirm Password</Label>
+                    <Label for="password_confirmation">
+                        Konfirmasi Kata Sandi
+                    </Label>
                     <InputDescription>
-                        Confirm the password for the user account.
+                        Konfirmasi kata sandi baru untuk akun pengguna.
                     </InputDescription>
                     <Input
                         id="password_confirmation"
@@ -76,7 +80,7 @@ const { toast } = useSwal();
                 <div class="flex justify-end gap-4">
                     <Button :disabled="processing" type="submit">
                         <Save class="mr-2 h-4 w-4" />
-                        Save Changes
+                        Simpan Perubahan
                     </Button>
                 </div>
             </Form>

@@ -12,7 +12,7 @@ const { toast } = useSwal();
 
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-bold text-foreground">Change Password</h2>
+        <h2 class="mb-6 text-lg font-bold text-foreground">Ubah Kata Sandi</h2>
 
         <Form
             v-bind="PasswordController.update.form()"
@@ -23,7 +23,7 @@ const { toast } = useSwal();
                 () =>
                     toast.fire({
                         icon: 'success',
-                        title: 'Password updated.',
+                        title: 'Kata sandi berhasil diperbarui.',
                     })
             "
             reset-on-success
@@ -36,43 +36,43 @@ const { toast } = useSwal();
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="current_password">Current password</Label>
+                <Label for="current_password">Kata sandi saat ini</Label>
                 <Input
                     id="current_password"
                     name="current_password"
                     type="password"
                     autocomplete="current-password"
-                    placeholder="Current password"
+                    placeholder="Kata sandi saat ini"
                 />
                 <InputError :message="errors.current_password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">New password</Label>
+                <Label for="password">Kata sandi baru</Label>
                 <Input
                     id="password"
                     name="password"
                     type="password"
                     autocomplete="new-password"
-                    placeholder="New password"
+                    placeholder="Kata sandi baru"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
+                <Label for="password_confirmation">Konfirmasi kata sandi</Label>
                 <Input
                     id="password_confirmation"
                     name="password_confirmation"
                     type="password"
                     autocomplete="new-password"
-                    placeholder="Confirm password"
+                    placeholder="Konfirmasi kata sandi"
                 />
                 <InputError :message="errors.password_confirmation" />
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing">Save password</Button>
+                <Button :disabled="processing">Simpan kata sandi</Button>
             </div>
         </Form>
     </div>

@@ -17,8 +17,8 @@ class StoreSliderRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'order' => 'required|integer|min:1',
-            'link' => 'nullable|url|max:255',
-            'image' => 'nullable|image|max:2048', // max 2MB
+            'link' => 'nullable|url:http,https|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // max 2MB
             'status' => 'required|boolean',
         ];
     }

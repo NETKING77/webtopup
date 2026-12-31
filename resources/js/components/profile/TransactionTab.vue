@@ -19,10 +19,10 @@ const order = ref<'asc' | 'desc'>('desc');
 const paginate = ref(10);
 
 const columns = [
-    { label: 'Order ID', key: 'reference', sortable: true },
-    { label: 'Date', key: 'created_at', sortable: true },
-    { label: 'Product', key: 'product', sortable: false },
-    { label: 'Amount', key: 'total_amount', sortable: true },
+    { label: 'ID Pesanan', key: 'reference', sortable: true },
+    { label: 'Tanggal', key: 'created_at', sortable: true },
+    { label: 'Produk', key: 'product', sortable: false },
+    { label: 'Total', key: 'total_amount', sortable: true },
     { label: 'Status', key: 'payment_status', sortable: false },
 ];
 </script>
@@ -30,7 +30,7 @@ const columns = [
 <template>
     <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
         <h2 class="mb-6 text-lg font-bold text-foreground">
-            Transaction History
+            Riwayat Transaksi
         </h2>
 
         <ResourceTable
@@ -44,6 +44,7 @@ const columns = [
             <template #reference="{ row }">
                 <Link
                     :href="
+                        row.detail_url ||
                         show({
                             order: row.reference,
                         }).url

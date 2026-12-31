@@ -34,18 +34,26 @@ class RolePermissionController extends Controller
 
         // Get all permission sources
         foreach ($permissionSources as $perm) {
-            $perm = explode('App\\', $perm->name);
-            $model = 'App\\'.$perm[1];
-            $permission = $perm[0];
+            if (! str_contains($perm->name, 'App\\')) {
+                continue;
+            }
+
+            $parts = explode('App\\', $perm->name, 2);
+            $model = 'App\\'.$parts[1];
+            $permission = $parts[0];
 
             $permissions[$model][$permission] = false;
         }
 
         // Check if role has permissions
         foreach ($role->permissions->pluck('name') as $perm) {
-            $perm = explode('App\\', $perm);
-            $model = 'App\\'.$perm[1];
-            $permission = $perm[0];
+            if (! is_string($perm) || ! str_contains($perm, 'App\\')) {
+                continue;
+            }
+
+            $parts = explode('App\\', $perm, 2);
+            $model = 'App\\'.$parts[1];
+            $permission = $parts[0];
 
             $permissions[$model][$permission] = true;
         }

@@ -25,8 +25,9 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-        $settingTitle = getSetting('title');
-        $settingFavicon = getSetting('favicon') ?: '/favicon.svg';
+        $setting = getSetting();
+        $settingTitle = $setting['title'] ?? null;
+        $settingFavicon = ($setting['favicon'] ?? null) ?: '/favicon.svg';
 
         $sliders = $this->flexibleVersioned(CacheGroupEnum::SLIDERS, 'home', [3600, 7200], function () {
             return Slider::query()
@@ -44,7 +45,8 @@ class HomeController extends Controller
 
         $categories = $this->flexibleVersioned(CacheGroupEnum::CATEGORIES, 'home', [1800, 3600], function () {
             return PPOBCategory::query()
-                ->withCount('activeBrands', 'media')
+                ->with('media')
+                ->withCount('activeBrands')
                 ->where('status', true)
                 ->get()
                 ->map(function ($category) {
@@ -71,18 +73,27 @@ class HomeController extends Controller
                 });
         });
 
-        // Filter category
+        // Filter category (resolve from cached list before hitting the database)
         $category = null;
-        if ($request->has('category')) {
-            $category = PPOBCategory::where('slug', $request->query('category'))->first();
+        if ($request->filled('category')) {
+            $categorySlug = $request->string('category')->toString();
+            $category = $categories->firstWhere('slug', $categorySlug)
+                ?? PPOBCategory::where('slug', $categorySlug)->first();
         }
+
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) ? trim(mb_substr($rawSearch, 0, 100)) : '';
 
         return inertia()->render('main/Home', [
             'sliders' => $sliders,
-            'brands' => inertia()->scroll(fn () => $this->paginateBrands($request, $category)),
+            'brands' => inertia()->scroll(fn () => $this->paginateBrands($request, $category, $search)),
             'featured_brands' => $featuredBrands,
             'categories' => $categories,
+            'search' => $search,
         ])->withViewData([
+            'lcpImage' => $search === ''
+                ? ($sliders->first()?->image ?: $featuredBrands->first()?->image)
+                : null,
             'meta' => [
                 'title' => $settingTitle,
                 'description' => "Selamat datang di {$settingTitle}, tempat topup game termurah dan terpercaya! Nikmati berbagai penawaran menarik untuk topup game favoritmu dengan harga terbaik. Bergabunglah sekarang dan rasakan pengalaman topup yang mudah, cepat, dan aman hanya di {$settingTitle}!",
@@ -98,12 +109,12 @@ class HomeController extends Controller
     /**
      * Paginated brands for the infinite scroll section, cached per category and page.
      */
-    private function paginateBrands(Request $request, ?PPOBCategory $category)
+    private function paginateBrands(Request $request, ?PPOBCategory $category, string $search = '')
     {
         $page = max(1, (int) $request->query('page', 1));
 
-        if ($page > self::MAX_CACHED_PAGE) {
-            return $this->brandsQuery($category);
+        if ($search !== '' || $page > self::MAX_CACHED_PAGE) {
+            return $this->brandsQuery($category, $search);
         }
 
         $categoryKey = $category?->slug ?: 'all';
@@ -116,14 +127,21 @@ class HomeController extends Controller
         );
     }
 
-    private function brandsQuery(?PPOBCategory $category)
+    private function brandsQuery(?PPOBCategory $category, string $search = '')
     {
+        $appends = array_filter([
+            'category' => $category?->slug,
+            'search' => $search !== '' ? $search : null,
+        ], static fn ($value) => $value !== null);
+
         return PPOBBrand::query()
             ->with('category', 'media')
             ->when($category, fn ($query) => $query->where('p_p_o_b_category_id', $category->id))
+            ->when($search !== '', fn ($query) => $query->searchStorefront($search))
             ->where('status', true)
             ->orderBy('order')
             ->simplePaginate(12)
+            ->appends($appends)
             ->through(function ($brand) {
                 $brand->image = $brand->getFirstMediaUrl('image');
                 $brand->makeHidden('media');
