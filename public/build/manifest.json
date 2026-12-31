@@ -318,8 +318,8 @@
       "_cms-shared-C3_7OJHG.js"
     ]
   },
-  "_main-shared-CtUR5ik4.js": {
-    "file": "assets/main-shared-CtUR5ik4.js",
+  "_main-shared-CKe2pSFA.js": {
+    "file": "assets/main-shared-CKe2pSFA.js",
     "name": "main-shared",
     "imports": [
       "_ui-primitives-D-R8d1Pz.js",
@@ -403,7 +403,7 @@
     "isDynamicEntry": true
   },
   "resources/js/app.ts": {
-    "file": "assets/app-CeofYYhJ.js",
+    "file": "assets/app-CAZ1SR2m.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -492,7 +492,7 @@
       "resources/js/pages/settings/TwoFactor.vue"
     ],
     "css": [
-      "assets/app-D947fgxZ.css"
+      "assets/app-Cq2O7RtC.css"
     ]
   },
   "resources/js/assets/social/facebook.webp": {
@@ -1494,7 +1494,7 @@
     ]
   },
   "resources/js/pages/main/BrandDetail.vue": {
-    "file": "assets/BrandDetail-Bmk0qldB.js",
+    "file": "assets/BrandDetail-BlIcjZM-.js",
     "name": "BrandDetail",
     "src": "resources/js/pages/main/BrandDetail.vue",
     "isDynamicEntry": true,
@@ -1506,7 +1506,7 @@
       "_InputDescription.vue_vue_type_script_setup_true_lang-CajBAeNt.js",
       "_sanitize-DX2DtBWU.js",
       "_TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_vendor-ui-CwH5peC0.js",
       "_cms-shared-C3_7OJHG.js"
     ],
@@ -1515,13 +1515,13 @@
     ]
   },
   "resources/js/pages/main/Home.vue": {
-    "file": "assets/Home-pTkt6H36.js",
+    "file": "assets/Home-CCEyzDUh.js",
     "name": "Home",
     "src": "resources/js/pages/main/Home.vue",
     "isDynamicEntry": true,
     "imports": [
       "_ui-primitives-D-R8d1Pz.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_vendor-core-BPPmxZd_.js",
       "_vendor-ui-CwH5peC0.js",
       "_cms-shared-C3_7OJHG.js"
@@ -1541,13 +1541,13 @@
     ]
   },
   "resources/js/pages/main/PrivacyPolicy.vue": {
-    "file": "assets/PrivacyPolicy-B9NDGdNu.js",
+    "file": "assets/PrivacyPolicy-BTTZ3m9q.js",
     "name": "PrivacyPolicy",
     "src": "resources/js/pages/main/PrivacyPolicy.vue",
     "isDynamicEntry": true,
     "imports": [
       "_ContentController-BGplJgN9.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_sanitize-DX2DtBWU.js",
       "_vendor-core-BPPmxZd_.js",
       "_cms-shared-C3_7OJHG.js",
@@ -1556,7 +1556,7 @@
     ]
   },
   "resources/js/pages/main/Profile.vue": {
-    "file": "assets/Profile-DNA0mGls.js",
+    "file": "assets/Profile-DkSEkBjF.js",
     "name": "Profile",
     "src": "resources/js/pages/main/Profile.vue",
     "isDynamicEntry": true,
@@ -1568,18 +1568,18 @@
       "_index-AWTEGRlD.js",
       "_TransactionController-60-mlgVe.js",
       "_StatusBadge.vue_vue_type_script_setup_true_lang-DvCptGKJ.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_vendor-ui-CwH5peC0.js"
     ]
   },
   "resources/js/pages/main/Terms.vue": {
-    "file": "assets/Terms-CIIHrZpE.js",
+    "file": "assets/Terms-DmWWbi6q.js",
     "name": "Terms",
     "src": "resources/js/pages/main/Terms.vue",
     "isDynamicEntry": true,
     "imports": [
       "_ContentController-BGplJgN9.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_sanitize-DX2DtBWU.js",
       "_vendor-core-BPPmxZd_.js",
       "_cms-shared-C3_7OJHG.js",
@@ -1588,7 +1588,7 @@
     ]
   },
   "resources/js/pages/main/TransactionCheck.vue": {
-    "file": "assets/TransactionCheck-BzTDVj9q.js",
+    "file": "assets/TransactionCheck-C16H8lSQ.js",
     "name": "TransactionCheck",
     "src": "resources/js/pages/main/TransactionCheck.vue",
     "isDynamicEntry": true,
@@ -1597,13 +1597,13 @@
       "_TransactionController-60-mlgVe.js",
       "_StatusBadge.vue_vue_type_script_setup_true_lang-DvCptGKJ.js",
       "_ui-primitives-D-R8d1Pz.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_cms-shared-C3_7OJHG.js",
       "_vendor-ui-CwH5peC0.js"
     ]
   },
   "resources/js/pages/main/TransactionShow.vue": {
-    "file": "assets/TransactionShow-CeEs6wA2.js",
+    "file": "assets/TransactionShow-BNoXUMVa.js",
     "name": "TransactionShow",
     "src": "resources/js/pages/main/TransactionShow.vue",
     "isDynamicEntry": true,
@@ -1611,7 +1611,7 @@
       "_ui-primitives-D-R8d1Pz.js",
       "_vendor-core-BPPmxZd_.js",
       "_StatusBadge.vue_vue_type_script_setup_true_lang-DvCptGKJ.js",
-      "_main-shared-CtUR5ik4.js",
+      "_main-shared-CKe2pSFA.js",
       "_vendor-ui-CwH5peC0.js",
       "_cms-shared-C3_7OJHG.js"
     ]

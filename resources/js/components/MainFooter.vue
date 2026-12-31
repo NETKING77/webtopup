@@ -114,20 +114,20 @@ onUnmounted(() => {
                 <div class="grid gap-8 md:grid-cols-4">
                     <!-- Company Info -->
                     <div class="md:col-span-2">
-                        <div class="mb-4 flex items-center gap-2.5">
+                        <div class="mb-4 flex items-center">
                             <img
                                 v-if="footerLogo"
                                 :src="footerLogo"
                                 :alt="page.props.name || 'Logo Footer'"
-                                width="32"
-                                height="32"
+                                width="180"
+                                height="56"
                                 loading="lazy"
                                 decoding="async"
-                                class="h-8 w-auto max-w-[120px] shrink-0 rounded-md object-contain"
+                                class="h-12 w-auto max-w-[220px] shrink-0 object-contain sm:h-14 sm:max-w-[260px]"
                             />
                             <h2
+                                v-else
                                 class="text-lg font-bold text-foreground"
-                                :class="{ 'hidden md:block': footerLogo }"
                             >
                                 {{ page.props.name }}
                             </h2>
@@ -135,7 +135,7 @@ onUnmounted(() => {
                         <p class="mb-4 text-sm text-muted-foreground">
                             {{ page.props.setting.footer_description }}
                         </p>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2.5">
                             <template
                                 v-for="social in socialLinks"
                                 :key="social.key"
@@ -147,16 +147,16 @@ onUnmounted(() => {
                                     rel="noopener noreferrer"
                                     :aria-label="social.label"
                                     :title="social.label"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+                                    class="inline-flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
                                 >
                                     <img
                                         :src="social.icon"
                                         alt=""
-                                        width="32"
-                                        height="32"
+                                        width="24"
+                                        height="24"
                                         loading="lazy"
                                         decoding="async"
-                                        class="h-8 w-8 rounded-full object-contain"
+                                        class="h-6 w-6 rounded-full object-contain"
                                         :class="
                                             social.key === 'x'
                                                 ? 'ring-1 ring-white/15'
@@ -168,16 +168,16 @@ onUnmounted(() => {
                                     v-else
                                     :title="social.label"
                                     aria-hidden="true"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full"
+                                    class="inline-flex h-6 w-6 items-center justify-center rounded-full"
                                 >
                                     <img
                                         :src="social.icon"
                                         alt=""
-                                        width="32"
-                                        height="32"
+                                        width="24"
+                                        height="24"
                                         loading="lazy"
                                         decoding="async"
-                                        class="h-8 w-8 rounded-full object-contain"
+                                        class="h-6 w-6 rounded-full object-contain"
                                         :class="
                                             social.key === 'x'
                                                 ? 'ring-1 ring-white/15'
