@@ -4,7 +4,6 @@ import {
     show as showBrand,
 } from '@/actions/App/Http/Controllers/Main/BrandController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/Main/HomeController';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -80,7 +79,12 @@ const userAvatar = computed(() => {
 
     return avatar ? avatar : null;
 });
+const avatarLoadFailed = ref(false);
 const userInitials = computed(() => getInitials(authUser.value?.name) || 'U');
+
+watch(userAvatar, () => {
+    avatarLoadFailed.value = false;
+});
 const isAdmin = computed(() => {
     const roles = authUser.value?.roles ?? [];
 
@@ -656,23 +660,25 @@ const logout = () => {
                                 aria-label="Menu akun"
                                 class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-border/70 transition-all hover:ring-2 hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                             >
-                                <Avatar
-                                    class="size-9 overflow-hidden rounded-full"
+                                <span
+                                    class="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary"
                                 >
-                                    <AvatarImage
-                                        v-if="userAvatar"
+                                    <img
+                                        v-if="userAvatar && !avatarLoadFailed"
                                         :src="userAvatar"
                                         :alt="authUser.name"
-                                        referrer-policy="no-referrer"
                                         referrerpolicy="no-referrer"
-                                        class="object-cover"
+                                        decoding="async"
+                                        class="aspect-square size-full object-cover"
+                                        @error="avatarLoadFailed = true"
                                     />
-                                    <AvatarFallback
-                                        class="bg-secondary text-xs font-semibold text-secondary-foreground"
+                                    <span
+                                        v-else
+                                        class="text-xs font-semibold text-secondary-foreground"
                                     >
                                         {{ userInitials }}
-                                    </AvatarFallback>
-                                </Avatar>
+                                    </span>
+                                </span>
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
