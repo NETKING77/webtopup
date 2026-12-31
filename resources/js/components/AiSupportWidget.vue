@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
 import { cn } from '@/lib/utils';
 import {
     chat as aiSupportChat,
@@ -16,7 +17,15 @@ import {
     Sparkles,
     X,
 } from 'lucide-vue-next';
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+    computed,
+    nextTick,
+    onMounted,
+    onUnmounted,
+    ref,
+    watch,
+    type CSSProperties,
+} from 'vue';
 
 type ConversationStatus = 'ai' | 'waiting_cs' | 'cs_active' | 'closed';
 type SenderType = 'customer' | 'template' | 'ai' | 'admin' | 'system';
@@ -63,6 +72,25 @@ const triggerRef = ref<HTMLButtonElement | null>(null);
 const conversation = ref<SupportConversation | null>(null);
 const messages = ref<SupportMessageItem[]>([]);
 const unreadCount = ref(0);
+
+const {
+    isDragging: isBubbleDragging,
+    bubbleStyle,
+    anchoredWindowStyle,
+    handlePointerDown: handleTriggerPointerDown,
+    consumeSuppressedClick: consumeTriggerSuppressedClick,
+    syncPositionToViewport,
+} = useDraggableChatBubble(triggerRef);
+
+const handleTriggerClick = (event: MouseEvent) => {
+    if (consumeTriggerSuppressedClick()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+    }
+
+    isOpen.value = !isOpen.value;
+};
 
 let tempIdCounter = -1;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -496,6 +524,15 @@ const startNewChat = async () => {
 };
 
 const mobileViewportStyle = ref<Record<string, string>>({});
+const isCompactViewport = ref(false);
+
+const chatWindowStyle = computed<CSSProperties>(() => {
+    if (isCompactViewport.value) {
+        return mobileViewportStyle.value;
+    }
+
+    return anchoredWindowStyle.value;
+});
 
 let hasLockedBodyScroll = false;
 let previousBodyOverflow = '';
@@ -538,11 +575,12 @@ const syncViewportLayout = () => {
         return;
     }
 
-    const isCompactViewport = window.matchMedia(
+    const compact = window.matchMedia(
         '(max-width: 639px), (max-height: 500px)',
     ).matches;
+    isCompactViewport.value = compact;
 
-    if (!isOpen.value || !isCompactViewport) {
+    if (!isOpen.value || !compact) {
         setMobileViewportStyle({});
         lastVisualViewportHeight = 0;
         unlockBodyScroll();
@@ -599,7 +637,8 @@ watch(isOpen, async (open) => {
         }
     } else {
         await nextTick();
-        triggerRef.value?.focus();
+        syncPositionToViewport();
+        triggerRef.value?.focus({ preventScroll: true });
     }
     if (!isUnmounted) {
         syncPolling();
@@ -638,6 +677,7 @@ onMounted(async () => {
     window.addEventListener('keydown', handleKeydown);
     window.visualViewport?.addEventListener('resize', syncViewportLayout);
     window.visualViewport?.addEventListener('scroll', syncViewportLayout);
+    syncViewportLayout();
 
     if (isOpen.value && isEnabled.value) {
         syncViewportLayout();
@@ -679,7 +719,7 @@ onUnmounted(() => {
                 v-if="isOpen"
                 role="dialog"
                 :aria-label="`CS ${storeName}`"
-                :style="mobileViewportStyle"
+                :style="chatWindowStyle"
                 class="ai-support-window fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-zinc-900 to-zinc-950 sm:inset-auto sm:right-5 sm:bottom-[5.5rem] sm:h-[min(540px,calc(100dvh-6.75rem))] sm:w-[380px] sm:max-w-[calc(100vw-2.5rem)] sm:origin-bottom-right sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.5)]"
             >
                 <!-- Header -->
@@ -907,7 +947,9 @@ onUnmounted(() => {
                             aria-live="polite"
                             class="flex w-full justify-start"
                         >
-                            <span class="sr-only">Asisten sedang mengetik...</span>
+                            <span class="sr-only"
+                                >Asisten sedang mengetik...</span
+                            >
                             <div class="flex items-end gap-2">
                                 <div
                                     aria-hidden="true"
@@ -1003,28 +1045,35 @@ onUnmounted(() => {
         <button
             ref="triggerRef"
             type="button"
+            draggable="false"
+            :style="bubbleStyle"
             :class="
                 cn(
-                    'ai-support-trigger fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-transform hover:scale-105 active:scale-95 sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
+                    'ai-support-trigger fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
+                    isBubbleDragging
+                        ? 'scale-105 cursor-grabbing shadow-[0_14px_32px_-4px_rgba(99,102,241,0.65)]'
+                        : 'cursor-grab hover:scale-105 active:scale-95',
                     isOpen ? 'ai-support-trigger--open hidden sm:flex' : 'flex',
                 )
             "
             :aria-label="isOpen ? 'Tutup CS' : 'Buka CS'"
-            @click="isOpen = !isOpen"
+            @pointerdown="handleTriggerPointerDown"
+            @dragstart.prevent
+            @click="handleTriggerClick"
         >
             <X
                 v-if="isOpen"
                 aria-hidden="true"
-                class="h-5 w-5 sm:h-6 sm:w-6"
+                class="pointer-events-none h-5 w-5 sm:h-6 sm:w-6"
             />
             <MessageCircle
                 v-else
                 aria-hidden="true"
-                class="h-5 w-5 sm:h-6 sm:w-6"
+                class="pointer-events-none h-5 w-5 sm:h-6 sm:w-6"
             />
             <span
                 v-if="!isOpen && unreadCount > 0"
-                class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[11px] font-bold text-white shadow"
+                class="pointer-events-none absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[11px] font-bold text-white shadow"
             >
                 {{ unreadCount > 9 ? '9+' : unreadCount }}
             </span>

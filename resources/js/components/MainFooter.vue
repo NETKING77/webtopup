@@ -3,16 +3,19 @@ import facebookIcon from '@/assets/social/facebook.webp';
 import instagramIcon from '@/assets/social/instagram.webp';
 import whatsappIcon from '@/assets/social/whatsapp.webp';
 import xIcon from '@/assets/social/x.webp';
-import { home, privacyPolicy, terms } from '@/routes';
+import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
+import { cn } from '@/lib/utils';
+import { home, login, privacyPolicy, terms } from '@/routes';
 import { check } from '@/routes/transaction';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Mail, MessageCircle, Phone } from 'lucide-vue-next';
+import { MessageCircle } from 'lucide-vue-next';
 import {
     computed,
     defineAsyncComponent,
     onMounted,
     onUnmounted,
     ref,
+    watch,
 } from 'vue';
 
 const page = usePage();
@@ -32,6 +35,37 @@ const normalizeSocialUrl = (url?: string | null): string | null => {
 
     return trimmed;
 };
+
+const normalizeWhatsappHref = (value?: string | null): string | null => {
+    const url = normalizeSocialUrl(value);
+    if (url) {
+        return url;
+    }
+
+    const digits = (value ?? '').replace(/\D+/g, '');
+    if (!digits) {
+        return null;
+    }
+
+    const normalizedDigits = digits.startsWith('0')
+        ? `62${digits.slice(1)}`
+        : digits;
+
+    return `https://wa.me/${normalizedDigits}`;
+};
+
+const supportWhatsappHref = computed(
+    () =>
+        normalizeWhatsappHref(page.props.setting?.social_whatsapp) ??
+        normalizeWhatsappHref(page.props.setting?.cs) ??
+        normalizeWhatsappHref(page.props.setting?.phone),
+);
+
+const supportEmailHref = computed(() => {
+    const email = page.props.setting?.email?.trim();
+
+    return email ? `mailto:${email}` : null;
+});
 
 const socialLinks = computed(() => [
     {
@@ -65,10 +99,41 @@ const AiSupportWidget = defineAsyncComponent(
 
 const shouldLoadWidget = ref(false);
 const widgetInitialOpen = ref(false);
+const placeholderTriggerRef = ref<HTMLButtonElement | null>(null);
+const pendingIdleWidgetLoad = ref(false);
 let idleHandle: number | null = null;
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-const openSupportWidget = () => {
+const {
+    isDragging: isBubbleDragging,
+    bubbleStyle: placeholderBubbleStyle,
+    handlePointerDown: handlePlaceholderPointerDown,
+    consumeSuppressedClick: consumePlaceholderSuppressedClick,
+} = useDraggableChatBubble(placeholderTriggerRef);
+
+const triggerIdleWidgetLoad = () => {
+    if (isBubbleDragging.value) {
+        pendingIdleWidgetLoad.value = true;
+        return;
+    }
+
+    shouldLoadWidget.value = true;
+};
+
+watch(isBubbleDragging, (dragging) => {
+    if (!dragging && pendingIdleWidgetLoad.value) {
+        pendingIdleWidgetLoad.value = false;
+        shouldLoadWidget.value = true;
+    }
+});
+
+const openSupportWidget = (event: MouseEvent) => {
+    if (consumePlaceholderSuppressedClick()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+    }
+
     widgetInitialOpen.value = true;
     shouldLoadWidget.value = true;
 };
@@ -82,11 +147,11 @@ onMounted(() => {
         if (window.localStorage.getItem('ggstore_support_live_cs') === '1') {
             if ('requestIdleCallback' in window) {
                 idleHandle = window.requestIdleCallback(() => {
-                    shouldLoadWidget.value = true;
+                    triggerIdleWidgetLoad();
                 });
             } else {
                 idleTimer = setTimeout(() => {
-                    shouldLoadWidget.value = true;
+                    triggerIdleWidgetLoad();
                 }, 1500);
             }
         }
@@ -111,7 +176,7 @@ onUnmounted(() => {
     <div>
         <footer class="border-t border-border/50 bg-card">
             <div class="mx-auto max-w-7xl px-4 py-12">
-                <div class="grid gap-8 md:grid-cols-4">
+                <div class="grid gap-8 md:grid-cols-5">
                     <!-- Company Info -->
                     <div class="md:col-span-2">
                         <div class="mb-4 flex items-center">
@@ -189,10 +254,10 @@ onUnmounted(() => {
                         </div>
                     </div>
 
-                    <!-- Quick Links -->
+                    <!-- Peta Situs -->
                     <div>
                         <h3 class="mb-4 font-semibold text-foreground">
-                            Tautan Cepat
+                            Peta Situs
                         </h3>
                         <ul class="space-y-2 text-sm">
                             <li>
@@ -206,6 +271,14 @@ onUnmounted(() => {
                             </li>
                             <li>
                                 <Link
+                                    :href="login().url"
+                                    class="text-muted-foreground transition-colors hover:text-primary"
+                                >
+                                    Masuk
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
                                     :href="check().url"
                                     prefetch
                                     class="text-muted-foreground transition-colors hover:text-primary"
@@ -213,6 +286,50 @@ onUnmounted(() => {
                                     Cek Transaksi
                                 </Link>
                             </li>
+                        </ul>
+                    </div>
+
+                    <!-- Dukungan -->
+                    <div>
+                        <h3 class="mb-4 font-semibold text-foreground">
+                            Dukungan
+                        </h3>
+                        <ul class="space-y-2 text-sm">
+                            <li>
+                                <a
+                                    v-if="supportWhatsappHref"
+                                    :href="supportWhatsappHref"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-muted-foreground transition-colors hover:text-primary"
+                                >
+                                    Whatsapp
+                                </a>
+                                <span v-else class="text-muted-foreground">
+                                    Whatsapp
+                                </span>
+                            </li>
+                            <li>
+                                <a
+                                    v-if="supportEmailHref"
+                                    :href="supportEmailHref"
+                                    class="text-muted-foreground transition-colors hover:text-primary"
+                                >
+                                    Email
+                                </a>
+                                <span v-else class="text-muted-foreground">
+                                    Email
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Legalitas -->
+                    <div>
+                        <h3 class="mb-4 font-semibold text-foreground">
+                            Legalitas
+                        </h3>
+                        <ul class="space-y-2 text-sm">
                             <li>
                                 <Link
                                     :href="privacyPolicy().url"
@@ -230,27 +347,6 @@ onUnmounted(() => {
                                 >
                                     Syarat & Ketentuan
                                 </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Contact -->
-                    <div>
-                        <h3 class="mb-4 font-semibold text-foreground">
-                            Kontak
-                        </h3>
-                        <ul class="space-y-3 text-sm">
-                            <li
-                                class="flex items-center gap-2 text-muted-foreground"
-                            >
-                                <Mail aria-hidden="true" class="h-4 w-4" />
-                                <span>{{ page.props.setting.email }}</span>
-                            </li>
-                            <li
-                                class="flex items-center gap-2 text-muted-foreground"
-                            >
-                                <Phone aria-hidden="true" class="h-4 w-4" />
-                                <span>{{ page.props.setting.phone }}</span>
                             </li>
                         </ul>
                     </div>
@@ -275,14 +371,26 @@ onUnmounted(() => {
             />
             <button
                 v-else
+                ref="placeholderTriggerRef"
                 type="button"
+                draggable="false"
                 aria-label="Buka CS"
-                class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-transform hover:scale-105 active:scale-95 sm:right-5 sm:bottom-5 sm:h-14 sm:w-14"
+                :style="placeholderBubbleStyle"
+                :class="
+                    cn(
+                        'fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
+                        isBubbleDragging
+                            ? 'scale-105 cursor-grabbing shadow-[0_14px_32px_-4px_rgba(99,102,241,0.65)]'
+                            : 'cursor-grab hover:scale-105 active:scale-95',
+                    )
+                "
+                @pointerdown="handlePlaceholderPointerDown"
+                @dragstart.prevent
                 @click="openSupportWidget"
             >
                 <MessageCircle
                     aria-hidden="true"
-                    class="h-5 w-5 sm:h-6 sm:w-6"
+                    class="pointer-events-none h-5 w-5 sm:h-6 sm:w-6"
                 />
             </button>
         </template>
