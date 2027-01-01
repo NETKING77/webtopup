@@ -1,0 +1,1 @@
+import{_ as o}from"./OrderNotificationsCard.vue_vue_type_script_setup_true_lang-BiE5Xrh5.js";import"./ui-primitives-G6gb2h8w.js";import"./vendor-core-DMPg28ET.js";import"./vendor-ui-BC_VS-N3.js";export{o as default};

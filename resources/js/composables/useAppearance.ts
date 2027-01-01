@@ -7,19 +7,19 @@ export function updateTheme(value: Appearance) {
         return;
     }
 
+    let isDark = true;
+
     if (value === 'system') {
         const mediaQueryList = window.matchMedia(
             '(prefers-color-scheme: dark)',
         );
-        const systemTheme = mediaQueryList.matches ? 'dark' : 'light';
-
-        document.documentElement.classList.toggle(
-            'dark',
-            systemTheme === 'dark',
-        );
+        isDark = mediaQueryList.matches;
     } else {
-        document.documentElement.classList.toggle('dark', value === 'dark');
+        isDark = value === 'dark';
     }
+
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 }
 
 const setCookie = (name: string, value: string, days = 365) => {
@@ -51,7 +51,7 @@ const getStoredAppearance = () => {
 const handleSystemThemeChange = () => {
     const currentAppearance = getStoredAppearance();
 
-    updateTheme(currentAppearance || 'light');
+    updateTheme(currentAppearance || 'dark');
 };
 
 let themeInitialized = false;
@@ -61,9 +61,9 @@ export function initializeTheme() {
         return;
     }
 
-    // Initialize theme from saved preference or default to light...
+    // Initialize theme from saved preference or default to dark...
     const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'light');
+    updateTheme(savedAppearance || 'dark');
 
     // Set up system theme change listener once...
     if (!themeInitialized) {
@@ -72,7 +72,7 @@ export function initializeTheme() {
     }
 }
 
-const appearance = ref<Appearance>('light');
+const appearance = ref<Appearance>('dark');
 
 export function useAppearance() {
     onMounted(() => {

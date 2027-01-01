@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'dark') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        {{-- Inline script to detect dark mode preference and apply it immediately --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                const appearance = '{{ $appearance ?? "dark" }}';
 
                 if (appearance === 'system') {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -15,6 +15,8 @@
                     if (prefersDark) {
                         document.documentElement.classList.add('dark');
                     }
+                } else if (appearance === 'dark') {
+                    document.documentElement.classList.add('dark');
                 }
             })();
         </script>
@@ -22,11 +24,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: hsl(220 15% 12%);
+                background-color: #f4f4f5;
             }
 
             html.dark {
-                background-color: hsl(0 0% 3.9%);
+                background-color: #18181b;
             }
         </style>
 
@@ -91,16 +93,16 @@
         <link
             rel="preload"
             as="style"
-            href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap"
+            href="https://fonts.bunny.net/css?family=ibm-plex-sans-condensed:400,500,600,700&display=swap"
         />
         <link
-            href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap"
+            href="https://fonts.bunny.net/css?family=ibm-plex-sans-condensed:400,500,600,700&display=swap"
             rel="stylesheet"
             media="print"
             onload="this.media='all'"
         />
         <noscript>
-            <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap" rel="stylesheet" />
+            <link href="https://fonts.bunny.net/css?family=ibm-plex-sans-condensed:400,500,600,700&display=swap" rel="stylesheet" />
         </noscript>
 
         @if(! empty($lcpImage))

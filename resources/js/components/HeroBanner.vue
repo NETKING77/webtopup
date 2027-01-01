@@ -56,7 +56,7 @@ onUnmounted(() => {
 
 <template>
     <div
-        class="relative overflow-hidden rounded-xl bg-gray-100"
+        class="relative overflow-hidden rounded-2xl border border-border/50 bg-muted/70 shadow-xl"
         @mouseenter="stopAutoplay"
         @mouseleave="startAutoplay"
     >
@@ -85,12 +85,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide sebelumnya"
-            class="absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-colors duration-200 hover:bg-white"
+            class="absolute top-1/2 left-3 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-2 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4"
             @click="prevSlide"
         >
             <svg
                 aria-hidden="true"
-                class="h-6 w-6 text-gray-800"
+                class="size-5 sm:size-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -108,12 +108,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide berikutnya"
-            class="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition-colors duration-200 hover:bg-white"
+            class="absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-2 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4"
             @click="nextSlide"
         >
             <svg
                 aria-hidden="true"
-                class="h-6 w-6 text-gray-800"
+                class="size-5 sm:size-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -130,7 +130,7 @@ onUnmounted(() => {
         <!-- Indicators -->
         <div
             v-if="slides.length > 1"
-            class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1"
+            class="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 backdrop-blur-sm"
         >
             <button
                 v-for="(slide, index) in slides"
@@ -138,15 +138,15 @@ onUnmounted(() => {
                 type="button"
                 :aria-label="`Tampilkan slide ${index + 1}`"
                 :aria-current="index === currentSlide ? 'true' : undefined"
-                class="flex min-h-6 min-w-6 items-center justify-center rounded-full p-1"
+                class="flex min-h-5 min-w-5 items-center justify-center rounded-full p-1"
                 @click="goToSlide(index)"
             >
                 <span
-                    class="block h-2 rounded-full transition-[width,background-color] duration-200"
+                    class="block h-1.5 rounded-full transition-[width,background-color] duration-200"
                     :class="
                         index === currentSlide
-                            ? 'w-8 bg-white'
-                            : 'w-2 bg-white/50 hover:bg-white/75'
+                            ? 'w-7 bg-primary'
+                            : 'w-2 bg-white/55 hover:bg-white/85'
                     "
                 />
             </button>

@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
+    <div class="rounded-xl border border-border/60 bg-card p-5 shadow-sm">
         <h3 class="mb-3 text-sm font-semibold text-foreground">
             Ulasan dan rating
         </h3>
@@ -22,7 +22,7 @@ defineProps<{
                     <Star
                         v-for="i in 5"
                         :key="i"
-                        class="h-5 w-5 fill-yellow-400 text-yellow-400"
+                        class="size-5 fill-warning text-warning"
                     />
                 </div>
                 <p class="text-xs text-muted-foreground">

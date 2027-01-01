@@ -22,7 +22,13 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
 import { ChevronDown } from 'lucide-vue-next';
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
+import {
+    computed,
+    defineAsyncComponent,
+    onBeforeUnmount,
+    ref,
+    watch,
+} from 'vue';
 
 defineOptions({
     layout: MainLayout,
@@ -319,50 +325,52 @@ const handleCheckout = () => {
 <template>
     <div class="flex flex-1 flex-col">
         <Head>
-        <title>{{ `${brand.name} - Top Up Murah & Cepat` }}</title>
-        <component :is="'script'" type="application/ld+json">
-            {{
-                JSON.stringify({
-                    '@context': 'https://schema.org',
-                    '@type': 'Product',
-                    name: brand.name,
-                    description: `Top up ${brand.name} termurah dan terpercaya di ${setting?.title}.`,
-                    image: brand.image,
-                    brand: {
-                        '@type': 'Brand',
+            <title>{{ `${brand.name} - Top Up Murah & Cepat` }}</title>
+            <component :is="'script'" type="application/ld+json">
+                {{
+                    JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'Product',
                         name: brand.name,
-                    },
-                    offers: {
-                        '@type': 'AggregateOffer',
-                        lowPrice:
-                            brand.products && brand.products.length > 0
-                                ? Math.min(
-                                      ...brand.products.map(
-                                          (p) => p.sell_price,
-                                      ),
-                                  )
+                        description: `Top up ${brand.name} termurah dan terpercaya di ${setting?.title}.`,
+                        image: brand.image,
+                        brand: {
+                            '@type': 'Brand',
+                            name: brand.name,
+                        },
+                        offers: {
+                            '@type': 'AggregateOffer',
+                            lowPrice:
+                                brand.products && brand.products.length > 0
+                                    ? Math.min(
+                                          ...brand.products.map(
+                                              (p) => p.sell_price,
+                                          ),
+                                      )
+                                    : 0,
+                            highPrice:
+                                brand.products && brand.products.length > 0
+                                    ? Math.max(
+                                          ...brand.products.map(
+                                              (p) => p.sell_price,
+                                          ),
+                                      )
+                                    : 0,
+                            priceCurrency: 'IDR',
+                            offerCount: brand.products
+                                ? brand.products.length
                                 : 0,
-                        highPrice:
-                            brand.products && brand.products.length > 0
-                                ? Math.max(
-                                      ...brand.products.map(
-                                          (p) => p.sell_price,
-                                      ),
-                                  )
-                                : 0,
-                        priceCurrency: 'IDR',
-                        offerCount: brand.products ? brand.products.length : 0,
-                    },
-                })
-            }}
-        </component>
-    </Head>
+                        },
+                    })
+                }}
+            </component>
+        </Head>
 
-    <template v-if="setting?.maintenance_status === 'active'">
+        <template v-if="setting?.maintenance_status === 'active'">
             <Maintenance />
         </template>
         <!-- Main Content -->
-        <main class="flex-1 w-full" v-else>
+        <main class="w-full flex-1" v-else>
             <!-- Banner Section -->
             <BrandBanner :brand="brand" />
 
@@ -410,7 +418,7 @@ const handleCheckout = () => {
                         <!-- Cloudflare Turnstile Verification -->
                         <div
                             v-if="page.props.turnstile?.site_key"
-                            class="rounded-lg border border-border/50 bg-card p-4 shadow-sm"
+                            class="rounded-xl border border-border/60 bg-card p-4 shadow-sm"
                         >
                             <TurnstileWidget
                                 ref="turnstileRef"
@@ -428,14 +436,18 @@ const handleCheckout = () => {
                         <!-- Brand Description -->
                         <div
                             v-if="brand.description"
-                            class="rounded-lg border bg-card p-4 text-card-foreground"
+                            class="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-sm"
                         >
-                            <h2 class="mb-2 text-lg font-semibold">
-                                Deskripsi
-                            </h2>
+                            <div
+                                class="border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+                            >
+                                <h2 class="text-base font-bold text-foreground">
+                                    Deskripsi
+                                </h2>
+                            </div>
                             <div
                                 v-html="sanitizeHtml(brand.description)"
-                                class="text-sm"
+                                class="p-5 text-sm leading-relaxed text-muted-foreground"
                             ></div>
                         </div>
                     </div>
@@ -463,25 +475,29 @@ const handleCheckout = () => {
 
             <!-- FAQ Section -->
             <div v-if="faqs.length > 0" class="mx-auto mb-8 max-w-7xl px-4">
-                <h2 class="mb-4 text-xl font-semibold">Pertanyaan Umum</h2>
-                <div class="space-y-2">
+                <h2
+                    class="mb-4 text-lg font-semibold tracking-wider text-foreground uppercase"
+                >
+                    Pertanyaan Umum
+                </h2>
+                <div class="space-y-2.5">
                     <Collapsible
                         v-for="faq in faqs"
                         :key="faq.id"
                         v-slot="{ open }"
-                        class="rounded-lg border bg-card text-card-foreground"
+                        class="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-sm"
                     >
                         <CollapsibleTrigger
-                            class="flex w-full items-center justify-between p-4 font-medium"
+                            class="flex w-full items-center justify-between p-4 text-left text-sm font-semibold transition-colors hover:bg-accent/40"
                         >
                             <span v-html="sanitizeHtml(faq.question)"></span>
                             <ChevronDown
-                                class="h-4 w-4 transition-transform duration-200"
+                                class="size-4 shrink-0 text-primary transition-transform duration-200"
                                 :class="{ 'rotate-180': open }"
                             />
                         </CollapsibleTrigger>
                         <CollapsibleContent
-                            class="p-4 pt-0 text-sm text-muted-foreground"
+                            class="border-t border-border/40 p-4 text-sm text-muted-foreground"
                         >
                             <div v-html="sanitizeHtml(faq.answer)"></div>
                         </CollapsibleContent>

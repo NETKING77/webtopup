@@ -31,6 +31,18 @@ const props = defineProps<{
 const page = usePage();
 const setting = computed(() => page.props.setting);
 const activeSearch = computed(() => (props.search ?? '').trim());
+
+const activeCategory = computed(() => {
+    try {
+        return (
+            new URL(page.url, 'http://localhost').searchParams.get(
+                'category',
+            ) ?? ''
+        ).trim();
+    } catch {
+        return '';
+    }
+});
 </script>
 
 <template>
@@ -60,143 +72,197 @@ const activeSearch = computed(() => (props.search ?? '').trim());
         <template v-if="setting?.maintenance_status === 'active'">
             <Maintenance />
         </template>
+
         <!-- Main Content -->
-        <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8" v-else>
+        <main v-else class="relative flex flex-1 flex-col bg-background">
             <h1 class="sr-only">{{ setting?.title || 'GGStore' }}</h1>
 
-            <!-- Hero Banner -->
-            <HeroBanner
-                v-if="!activeSearch && sliders.length > 0"
-                class="mb-8"
-                :slides="sliders"
-                :autoplay="true"
-                :interval="50000"
-            />
-
-            <!-- Categories Section -->
-            <section v-if="!activeSearch" class="mb-8">
-                <div class="mb-4">
-                    <h2 class="text-xl font-bold text-foreground">Kategori</h2>
-                </div>
-                <div class="flex gap-3 overflow-x-auto pb-2">
-                    <Link
-                        v-for="category in categories"
-                        :href="index().url + '?category=' + category.slug"
-                        :key="category.id"
-                        prefetch
-                        preserve-scroll
-                        class="flex min-w-[140px] flex-col items-center gap-2 rounded-lg border border-border/50 bg-card p-4 transition-[transform,border-color,box-shadow] duration-200 hover:scale-105 hover:border-primary/50 hover:shadow-md"
-                    >
-                        <img
-                            v-if="category.image"
-                            :src="category.image"
-                            :alt="category.name"
-                            width="48"
-                            height="48"
-                            class="h-12 w-12 object-contain"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                        <span
-                            v-else
-                            aria-hidden="true"
-                            class="text-3xl"
-                        >
-                            🎮
-                        </span>
-                        <span class="text-sm font-semibold text-foreground">
-                            {{ category.name }}
-                        </span>
-                        <span class="text-xs text-muted-foreground">
-                            {{ category.active_brands_count }} produk
-                        </span>
-                    </Link>
-                </div>
-            </section>
-
-            <!-- Featured Brands Section -->
+            <!-- Hero Backdrop Section -->
             <section
-                class="mb-8"
-                v-if="!activeSearch && featured_brands.length > 0"
+                v-if="!activeSearch && sliders.length > 0"
+                class="relative flex items-center overflow-hidden border-b border-border/30 bg-secondary/60 py-4 lg:py-8"
             >
-                <div class="mb-4">
-                    <h2 class="text-xl font-bold text-foreground">
-                        Produk Unggulan
-                    </h2>
-                </div>
                 <div
-                    class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.14),transparent_65%)]"
+                />
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 1440 160"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    preserveAspectRatio="none"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full text-background/60 lg:h-28"
                 >
-                    <BrandCard
-                        v-for="(brand, idx) in featured_brands"
-                        :key="brand.id"
-                        :brand="brand"
-                        :eager="sliders.length === 0 && idx < 6"
+                    <path
+                        d="M0 160V118H56V84H98V118H134V62H190V118H236V96H294V44H342V118H402V78H466V118H518V54H574V118H640V88H704V36H768V118H824V72H884V118H938V50H1002V118H1058V86H1126V42H1188V118H1244V76H1308V118H1364V64H1440V160H0Z"
+                        fill="currentColor"
+                    />
+                </svg>
+
+                <div class="relative z-10 mx-auto w-full max-w-7xl px-4">
+                    <HeroBanner
+                        :slides="sliders"
+                        :autoplay="true"
+                        :interval="50000"
                     />
                 </div>
             </section>
 
-            <!-- Brands Section -->
-            <section>
-                <div
-                    class="mb-6 flex flex-wrap items-center justify-between gap-3"
-                >
-                    <h2 class="text-xl font-bold text-foreground">
-                        <template v-if="activeSearch">
-                            Hasil pencarian untuk "{{ activeSearch }}"
-                        </template>
-                        <template v-else>Produk Populer</template>
-                    </h2>
-                    <Link
-                        v-if="activeSearch"
-                        :href="index().url"
-                        class="text-sm font-medium text-primary hover:underline"
-                    >
-                        Reset pencarian
-                    </Link>
-                </div>
-
-                <div
-                    v-if="
-                        activeSearch &&
-                        (!brands?.data || brands.data.length === 0)
-                    "
-                    class="rounded-lg border border-border/50 bg-card px-6 py-12 text-center"
-                >
-                    <p class="text-base font-medium text-foreground">
-                        Produk tidak ditemukan
-                    </p>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        Tidak ada game atau produk yang cocok dengan "{{
-                            activeSearch
-                        }}".
-                    </p>
-                    <Link
-                        :href="index().url"
-                        class="mt-4 inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                    >
-                        Lihat semua produk
-                    </Link>
-                </div>
-
-                <InfiniteScroll v-else data="brands">
-                    <div
-                        class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-                    >
+            <!-- Storefront Sections -->
+            <div
+                class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-y-8 px-4 pt-8 pb-4"
+            >
+                <!-- Trending / Produk Unggulan Section -->
+                <section v-if="!activeSearch && featured_brands.length > 0">
+                    <div class="mb-5 text-foreground">
+                        <h2
+                            class="text-lg leading-relaxed font-semibold tracking-wider uppercase"
+                        >
+                            🔥 Produk Unggulan
+                        </h2>
+                        <p class="pl-6 text-xs text-muted-foreground">
+                            Berikut adalah beberapa produk yang paling populer
+                            saat ini.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
                         <BrandCard
-                            v-for="(brand, idx) in brands?.data"
+                            v-for="(brand, idx) in featured_brands"
                             :key="brand.id"
                             :brand="brand"
-                            :eager="
-                                idx < 6 &&
-                                (Boolean(activeSearch) ||
-                                    (sliders.length === 0 &&
-                                        featured_brands.length === 0))
-                            "
+                            variant="trending"
+                            :eager="sliders.length === 0 && idx < 6"
                         />
                     </div>
-                </InfiniteScroll>
-            </section>
+                </section>
+
+                <!-- Category Filter Tabs + Catalog Grid -->
+                <section>
+                    <!-- Search Header -->
+                    <div
+                        v-if="activeSearch"
+                        class="mb-6 flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <h2
+                            class="text-lg font-semibold tracking-wide text-foreground uppercase"
+                        >
+                            Hasil pencarian untuk "{{ activeSearch }}"
+                        </h2>
+                        <Link
+                            :href="index().url"
+                            class="text-sm font-medium text-primary hover:underline"
+                        >
+                            Reset pencarian
+                        </Link>
+                    </div>
+
+                    <!-- Horizontal Category Pill Tabs -->
+                    <div
+                        v-else-if="categories.length > 0"
+                        role="tablist"
+                        aria-orientation="horizontal"
+                        aria-label="Kategori produk"
+                        class="mb-6"
+                    >
+                        <div
+                            class="hide-scrollbar flex items-center gap-2.5 overflow-x-auto pb-1"
+                        >
+                            <Link
+                                :href="index().url"
+                                prefetch
+                                preserve-scroll
+                                role="tab"
+                                :aria-selected="!activeCategory"
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-all"
+                                :class="
+                                    !activeCategory
+                                        ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
+                                        : 'border border-border/60 bg-muted text-foreground/85 hover:bg-accent hover:text-foreground'
+                                "
+                            >
+                                <span>Semua</span>
+                            </Link>
+
+                            <Link
+                                v-for="category in categories"
+                                :key="category.id"
+                                :href="`${index().url}?category=${category.slug}`"
+                                prefetch
+                                preserve-scroll
+                                role="tab"
+                                :aria-selected="
+                                    activeCategory === category.slug
+                                "
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-all"
+                                :class="
+                                    activeCategory === category.slug
+                                        ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
+                                        : 'border border-border/60 bg-muted text-foreground/85 hover:bg-accent hover:text-foreground'
+                                "
+                            >
+                                <img
+                                    v-if="category.image"
+                                    :src="category.image"
+                                    :alt="category.name"
+                                    width="18"
+                                    height="18"
+                                    class="size-4.5 shrink-0 rounded-sm object-contain"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                                <span>{{ category.name }}</span>
+                            </Link>
+                        </div>
+                    </div>
+
+                    <!-- Empty Search / Category State -->
+                    <div
+                        v-if="!brands?.data || brands.data.length === 0"
+                        class="rounded-xl border border-border/60 bg-card px-6 py-12 text-center"
+                    >
+                        <p class="text-base font-semibold text-foreground">
+                            Produk tidak ditemukan
+                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            <template v-if="activeSearch">
+                                Tidak ada game atau produk yang cocok dengan "{{
+                                    activeSearch
+                                }}".
+                            </template>
+                            <template v-else>
+                                Belum ada produk tersedia pada kategori ini.
+                            </template>
+                        </p>
+                        <Link
+                            :href="index().url"
+                            class="bg-button-gradient mt-4 inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                        >
+                            Lihat semua produk
+                        </Link>
+                    </div>
+
+                    <!-- Product Poster Grid -->
+                    <InfiniteScroll v-else data="brands">
+                        <div
+                            class="my-2 grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-5 xl:grid-cols-6"
+                        >
+                            <BrandCard
+                                v-for="(brand, idx) in brands?.data"
+                                :key="brand.id"
+                                :brand="brand"
+                                variant="poster"
+                                :eager="
+                                    idx < 6 &&
+                                    (Boolean(activeSearch) ||
+                                        (sliders.length === 0 &&
+                                            featured_brands.length === 0))
+                                "
+                            />
+                        </div>
+                    </InfiniteScroll>
+                </section>
+            </div>
         </main>
     </div>
 </template>

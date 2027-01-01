@@ -12,12 +12,12 @@ const csLink = sanitizeUrl(
 </script>
 
 <template>
-    <div class="mt-5 rounded-lg border border-border/50 bg-card p-6 shadow-sm">
+    <div class="rounded-xl border border-border/60 bg-card p-5 shadow-sm">
         <div class="flex items-start gap-3">
             <div
-                class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10"
+                class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15"
             >
-                <Headphones class="h-5 w-5 text-primary" />
+                <Headphones class="size-5 text-primary" />
             </div>
             <div class="flex-1">
                 <h3 class="mb-1 text-sm font-semibold text-foreground">
@@ -28,7 +28,7 @@ const csLink = sanitizeUrl(
                 </p>
                 <Button variant="outline" size="sm" class="w-full" as-child>
                     <a :href="csLink" target="_blank" rel="noopener noreferrer">
-                        <Headphones class="mr-2 h-4 w-4" />
+                        <Headphones class="mr-2 size-4 text-primary" />
                         Hubungi CS
                     </a>
                 </Button>

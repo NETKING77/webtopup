@@ -10,10 +10,11 @@
 
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        'IBM Plex Sans Condensed', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --radius-xl: 1rem;
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -39,12 +40,35 @@
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
 
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+
+    --color-popular: var(--popular-background);
+    --color-popular-foreground: var(--popular-foreground);
+
+    --color-order-variant: var(--order-variant);
+    --color-order-variant-foreground: var(--order-variant-foreground);
+
+    --color-payment-category: var(--payment-category-background);
+    --color-payment-category-foreground: var(--payment-category-foreground);
+    --color-payment-category-header: var(--payment-category-header);
+    --color-payment-category-footer: var(--payment-category-footer);
+
+    --color-payment-card: var(--payment-card-background);
+    --color-payment-card-foreground: var(--payment-card-foreground);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -61,7 +85,7 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    /* Custom colorful theme colors */
+    /* Custom accent palette */
     --color-peach: hsl(12 100% 85%);
     --color-peach-dark: hsl(12 80% 70%);
     --color-salmon: hsl(6 85% 75%);
@@ -69,21 +93,13 @@
     --color-sky: hsl(200 80% 85%);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--border, currentColor);
     }
 }
 
@@ -91,84 +107,150 @@
     body,
     html {
         --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+            'IBM Plex Sans Condensed', ui-sans-serif, system-ui, sans-serif,
             'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
     }
+
+    .hide-scrollbar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bg-button-gradient {
+        background-image: var(--button-gradient-theme);
+    }
 }
 
+/* Light theme (active when user switches to Terang) */
 :root {
-    color-scheme: dark;
-    --background: hsl(220 15% 12%);
-    --foreground: hsl(0 0% 95%);
-    --card: hsl(220 15% 16%);
-    --card-foreground: hsl(0 0% 95%);
-    --popover: hsl(220 15% 16%);
-    --popover-foreground: hsl(0 0% 95%);
-    --primary: hsl(217 91% 60%);
-    --primary-foreground: hsl(0 0% 100%);
-    --secondary: hsl(220 15% 20%);
-    --secondary-foreground: hsl(0 0% 95%);
-    --muted: hsl(220 15% 18%);
-    --muted-foreground: hsl(0 0% 65%);
-    --accent: hsl(217 91% 60%);
-    --accent-foreground: hsl(0 0% 100%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(220 15% 25%);
-    --input: hsl(220 15% 20%);
-    --ring: hsl(217 91% 60%);
-    --chart-1: hsl(12 76% 61%);
+    color-scheme: light;
+    --background: hsl(240 5% 96%);
+    --foreground: hsl(240 6% 10%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(240 6% 10%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(240 6% 10%);
+    --primary: hsl(24.58 94.98% 53.14%);
+    --primary-foreground: hsl(60 9.09% 97.84%);
+    --secondary: hsl(240 5% 91%);
+    --secondary-foreground: hsl(240 6% 10%);
+    --muted: hsl(240 5% 92%);
+    --muted-foreground: hsl(240 4% 42%);
+    --accent: hsl(240 5% 90%);
+    --accent-foreground: hsl(240 6% 10%);
+    --success: hsl(142.09 71.18% 44.9%);
+    --success-foreground: hsl(60 9.09% 97.84%);
+    --warning: hsl(45.2 93.31% 46.86%);
+    --warning-foreground: hsl(240 6% 10%);
+    --info: hsl(189.03 93.64% 43.14%);
+    --info-foreground: hsl(204 100% 97.06%);
+    --destructive: hsl(0 84.24% 60.2%);
+    --destructive-foreground: hsl(60 9.09% 97.84%);
+    --border: hsl(240 6% 85%);
+    --input: hsl(240 6% 88%);
+    --ring: hsl(24.58 94.98% 53.14%);
+    --radius: 0.625rem;
+
+    --popular-background: hsl(0 0% 100%);
+    --popular-foreground: hsl(240 6% 10%);
+    --order-variant: hsl(240 5% 95%);
+    --order-variant-foreground: hsl(240 6% 10%);
+    --payment-category-background: hsl(240 5% 96%);
+    --payment-category-foreground: hsl(240 6% 10%);
+    --payment-category-header: hsl(240 5% 90%);
+    --payment-category-footer: hsl(240 5% 93%);
+    --payment-card-background: hsl(0 0% 100%);
+    --payment-card-foreground: hsl(240 6% 10%);
+    --button-gradient-theme: linear-gradient(
+        to top,
+        #c2570c 0%,
+        #ea580c 50%,
+        #f97316 100%
+    );
+
+    --chart-1: hsl(24.58 94.98% 53.14%);
     --chart-2: hsl(173 58% 39%);
     --chart-3: hsl(197 37% 24%);
     --chart-4: hsl(43 74% 66%);
     --chart-5: hsl(27 87% 67%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(220 15% 14%);
-    --sidebar-foreground: hsl(0 0% 90%);
-    --sidebar-primary: hsl(217 91% 60%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(220 15% 18%);
-    --sidebar-accent-foreground: hsl(0 0% 90%);
-    --sidebar-border: hsl(220 15% 25%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(220 15% 14%);
+
+    --sidebar-background: hsl(0 0% 98%);
+    --sidebar-foreground: hsl(240 6% 15%);
+    --sidebar-primary: hsl(24.58 94.98% 53.14%);
+    --sidebar-primary-foreground: hsl(60 9.09% 97.84%);
+    --sidebar-accent: hsl(240 5% 92%);
+    --sidebar-accent-foreground: hsl(240 6% 10%);
+    --sidebar-border: hsl(240 6% 86%);
+    --sidebar-ring: hsl(24.58 94.98% 53.14%);
+    --sidebar: hsl(0 0% 98%);
 }
 
+/* Dark theme (default — zinc dark + orange accent) */
 .dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
+    color-scheme: dark;
+    --background: hsl(240 5.88% 10%);
+    --foreground: hsl(60 9.09% 97.84%);
+    --card: hsl(240 3.7% 15.88%);
+    --card-foreground: hsl(60 9.09% 97.84%);
+    --popover: hsl(240 3.7% 15.88%);
+    --popover-foreground: hsl(60 9.09% 97.84%);
+    --primary: hsl(24.58 94.98% 53.14%);
+    --primary-foreground: hsl(60 9.09% 97.84%);
+    --secondary: hsl(240 1.41% 13.92%);
+    --secondary-foreground: hsl(60 9.09% 97.84%);
+    --muted: hsl(240 3.7% 15.88%);
+    --muted-foreground: hsl(240 5% 68%);
+    --accent: hsl(0 0% 21.96%);
+    --accent-foreground: hsl(60 9.09% 97.84%);
+    --success: hsl(142.09 71.18% 44.9%);
+    --success-foreground: hsl(136.36 73.33% 97.06%);
+    --warning: hsl(48 95.83% 52.94%);
+    --warning-foreground: hsl(240 5.88% 10%);
+    --info: hsl(198 93.14% 60%);
+    --info-foreground: hsl(204 100% 97.06%);
+    --destructive: hsl(0 84.24% 60.2%);
+    --destructive-foreground: hsl(60 9.09% 97.84%);
+    --border: hsl(0 0% 21.96%);
+    --input: hsl(0 0% 21.96%);
+    --ring: hsl(24.58 94.98% 53.14%);
+
+    --popular-background: hsl(240 3.7% 15.88%);
+    --popular-foreground: hsl(60 9.09% 97.84%);
+    --order-variant: hsl(0 0% 21.96%);
+    --order-variant-foreground: hsl(60 9.09% 97.84%);
+    --payment-category-background: hsl(0 0% 23.14%);
+    --payment-category-foreground: hsl(60 9.09% 97.84%);
+    --payment-category-header: hsl(0 0% 12.94%);
+    --payment-category-footer: hsl(0 0% 25.1%);
+    --payment-card-background: hsl(0 0% 32.16%);
+    --payment-card-foreground: hsl(60 9.09% 97.84%);
+    --button-gradient-theme: linear-gradient(
+        to top,
+        #351b08 0%,
+        #c2570c 50%,
+        #f97316 100%
+    );
+
+    --chart-1: hsl(24.58 94.98% 53.14%);
     --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
+    --chart-3: hsl(45 93% 47%);
+    --chart-4: hsl(198 93% 60%);
     --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+
+    --sidebar-background: hsl(240 1.41% 13.92%);
+    --sidebar-foreground: hsl(60 9.09% 97.84%);
+    --sidebar-primary: hsl(24.58 94.98% 53.14%);
+    --sidebar-primary-foreground: hsl(60 9.09% 97.84%);
+    --sidebar-accent: hsl(0 0% 21.96%);
+    --sidebar-accent-foreground: hsl(60 9.09% 97.84%);
+    --sidebar-border: hsl(0 0% 21.96%);
+    --sidebar-ring: hsl(24.58 94.98% 53.14%);
+    --sidebar: hsl(240 1.41% 13.92%);
 }
 
 @layer base {

@@ -25,9 +25,10 @@ import {
 import { useAppearance } from '@/composables/useAppearance';
 import { useInitials } from '@/composables/useInitials';
 import { useSwal } from '@/composables/useSwal';
-import { logout as logoutRoute } from '@/routes';
+import { home, login, logout as logoutRoute } from '@/routes';
 import { dashboard as cmsDashboard } from '@/routes/cms';
 import { index as profileIndex } from '@/routes/main/profile';
+import { check as transactionCheck } from '@/routes/transaction';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { onClickOutside, useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
@@ -49,7 +50,6 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import Button from './ui/button/Button.vue';
 
 interface Props {
     showSearch?: boolean;
@@ -85,11 +85,28 @@ const userInitials = computed(() => getInitials(authUser.value?.name) || 'U');
 watch(userAvatar, () => {
     avatarLoadFailed.value = false;
 });
+
 const isAdmin = computed(() => {
     const roles = authUser.value?.roles ?? [];
 
     return roles.includes('superadmin') || roles.includes('admin');
 });
+
+const currentPath = computed(() => {
+    try {
+        return new URL(page.url, 'http://localhost').pathname;
+    } catch {
+        return '/';
+    }
+});
+
+const isHomeActive = computed(
+    () => currentPath.value === '/' || currentPath.value.startsWith('/brand/'),
+);
+
+const isTransactionActive = computed(() =>
+    currentPath.value.startsWith('/transaction'),
+);
 
 // Reactive store branding so persistent layout updates automatically
 const appName = computed(() => page.props.setting?.title || 'GameStore');
@@ -332,7 +349,7 @@ onBeforeUnmount(() => {
 });
 
 const goBack = () => {
-    router.visit('/');
+    router.visit(home().url);
 };
 
 const closeMobileMenu = () => {
@@ -362,16 +379,19 @@ const logout = () => {
 </script>
 
 <template>
-    <header class="border-b border-border/50 bg-card shadow-sm">
-        <div class="mx-auto max-w-7xl px-4 py-4">
+    <header
+        class="sticky top-0 z-40 w-full flex-none bg-secondary/85 backdrop-blur-md transition-colors duration-300 print:hidden"
+    >
+        <!-- Top Row: Logo + Full-width Search + Mobile Controls -->
+        <div class="border-b border-border/40">
             <div
-                class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:flex-nowrap"
+                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 md:h-16 md:flex-nowrap md:py-0"
             >
                 <!-- Logo -->
                 <Link
-                    href="/"
+                    :href="home().url"
                     prefetch
-                    class="order-1 flex shrink-0 items-center gap-2"
+                    class="order-1 flex shrink-0 items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
                     <img
                         v-if="appLogo"
@@ -380,18 +400,18 @@ const logout = () => {
                         width="120"
                         height="40"
                         decoding="async"
-                        class="h-10 w-auto max-w-[180px] rounded-lg object-contain"
+                        class="h-9 w-auto max-w-[180px] object-contain lg:h-10"
                     />
                     <div
                         v-else
-                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm lg:h-10 lg:w-10"
                     >
-                        <span class="text-xl font-bold text-white">{{
+                        <span class="text-lg font-bold">{{
                             appName.charAt(0)
                         }}</span>
                     </div>
                     <span
-                        class="hidden text-xl font-bold text-foreground md:inline"
+                        class="hidden text-lg font-bold tracking-wide text-foreground sm:inline"
                     >
                         {{ appName }}
                     </span>
@@ -402,24 +422,25 @@ const logout = () => {
                     v-if="showSearch"
                     ref="searchContainerRef"
                     :class="[
-                        'relative order-3 w-full basis-full md:order-2 md:block md:max-w-md md:flex-1 md:basis-auto',
-                        mobileSearchOpen ? 'block' : 'hidden',
+                        'relative order-3 w-full basis-full md:order-2 md:block md:flex-1 md:basis-auto',
+                        mobileSearchOpen ? 'block pb-1 md:pb-0' : 'hidden',
                     ]"
                 >
                     <form
                         id="navbar-search-form"
                         role="search"
-                        class="relative"
+                        class="relative w-full"
                         @submit.prevent="submitSearch"
                     >
                         <Search
-                            class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
+                            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                         />
                         <Input
                             :model-value="searchQuery"
                             type="text"
                             role="combobox"
-                            aria-label="Cari game atau produk"
+                            aria-label="Cari game atau voucher"
                             :aria-expanded="
                                 isDropdownOpen && trimmedQuery.length > 0
                             "
@@ -431,24 +452,25 @@ const logout = () => {
                                     : undefined
                             "
                             autocomplete="off"
-                            placeholder="Cari game atau produk..."
-                            class="w-full border-border/60 bg-background/60 pr-9 pl-9 text-foreground placeholder:text-muted-foreground"
+                            placeholder="Cari Game atau Voucher"
+                            class="h-9 w-full rounded-lg border-border/60 bg-input/80 pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                             @update:model-value="handleSearchInput"
                             @focus="handleSearchFocus"
                             @keydown="handleSearchKeydown"
                         />
                         <Loader2
                             v-if="isSearching"
-                            class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground"
+                            aria-hidden="true"
+                            class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
                         />
                         <button
                             v-else-if="searchQuery.length > 0"
                             type="button"
                             aria-label="Hapus pencarian"
-                            class="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            class="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                             @click="clearSearch"
                         >
-                            <X class="h-3.5 w-3.5" />
+                            <X class="size-3.5" />
                         </button>
                     </form>
 
@@ -456,7 +478,7 @@ const logout = () => {
                     <div
                         v-if="isDropdownOpen && trimmedQuery.length > 0"
                         id="navbar-search-results"
-                        class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+                        class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
                     >
                         <div
                             v-if="isSearching && searchResults.length === 0"
@@ -466,7 +488,7 @@ const logout = () => {
                         >
                             <Loader2
                                 aria-hidden="true"
-                                class="h-4 w-4 animate-spin"
+                                class="size-4 animate-spin"
                             />
                             <span>Mencari...</span>
                         </div>
@@ -500,16 +522,16 @@ const logout = () => {
                                             v-if="brand.image"
                                             :src="brand.image"
                                             :alt="brand.name"
-                                            class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                                            class="size-10 shrink-0 rounded-lg bg-muted object-cover"
                                             loading="lazy"
                                             decoding="async"
                                         />
                                         <div
                                             v-else
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
                                         >
                                             <ShoppingBag
-                                                class="h-4 w-4 opacity-50"
+                                                class="size-4 opacity-50"
                                             />
                                         </div>
                                         <div class="min-w-0 flex-1">
@@ -530,10 +552,10 @@ const logout = () => {
                             </ul>
                             <button
                                 type="button"
-                                class="flex w-full items-center justify-center gap-1.5 border-t border-border/60 bg-muted/40 px-4 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-muted"
+                                class="flex w-full items-center justify-center gap-1.5 border-t border-border/60 bg-secondary/70 px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-accent"
                                 @click="submitSearch"
                             >
-                                <Search class="h-3.5 w-3.5" />
+                                <Search class="size-3.5" />
                                 <span class="truncate">
                                     Lihat semua hasil untuk "{{ trimmedQuery }}"
                                 </span>
@@ -564,104 +586,46 @@ const logout = () => {
                 <!-- Spacer when search is hidden -->
                 <div v-else class="hidden flex-1 md:order-2 md:block"></div>
 
-                <!-- Desktop Navigation -->
-                <nav
-                    class="hidden shrink-0 items-center gap-6 md:order-3 md:flex"
-                >
-                    <Link
-                        href="/"
-                        prefetch
-                        class="text-sm font-medium text-foreground hover:text-primary"
-                    >
-                        Beranda
-                    </Link>
-                    <Link
-                        href="/transaction"
-                        prefetch
-                        class="text-sm font-medium text-foreground hover:text-primary"
-                    >
-                        Cek Transaksi
-                    </Link>
-                </nav>
-
-                <!-- Right side container for mobile -->
+                <!-- Mobile Action Buttons -->
                 <div
-                    class="order-2 flex shrink-0 items-center gap-1.5 md:order-4 md:gap-2"
+                    class="order-2 flex shrink-0 items-center gap-2 md:order-3 md:hidden"
                 >
-                    <!-- Mobile Search Toggle Button -->
-                    <div
-                        v-if="showSearch"
-                        ref="mobileSearchTriggerRef"
-                        class="md:hidden"
+                    <!-- Mobile Back Button -->
+                    <button
+                        v-if="showBackButton"
+                        type="button"
+                        aria-label="Kembali"
+                        class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75"
+                        @click="goBack"
                     >
-                        <Button
+                        <ArrowLeft aria-hidden="true" class="size-4" />
+                    </button>
+
+                    <!-- Mobile Search Toggle -->
+                    <div v-if="showSearch" ref="mobileSearchTriggerRef">
+                        <button
                             type="button"
-                            variant="ghost"
-                            size="icon"
-                            class="h-9 w-9 rounded-full border-0"
+                            class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             :aria-expanded="mobileSearchOpen"
                             aria-controls="navbar-search-form"
-                            aria-label="Cari game atau produk"
+                            aria-label="Cari game atau voucher"
                             @click="toggleMobileSearch"
                         >
-                            <X
-                                v-if="mobileSearchOpen"
-                                class="h-[1.2rem] w-[1.2rem]"
-                            />
-                            <Search v-else class="h-[1.2rem] w-[1.2rem]" />
-                        </Button>
+                            <X v-if="mobileSearchOpen" class="size-5" />
+                            <Search v-else class="size-5" />
+                        </button>
                     </div>
 
-                    <!-- Theme Switcher -->
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                class="h-9 w-9 rounded-full border-0"
-                            >
-                                <Sun
-                                    v-if="appearance === 'light'"
-                                    class="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"
-                                />
-                                <Moon
-                                    v-else-if="appearance === 'dark'"
-                                    class="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"
-                                />
-                                <Monitor v-else class="h-[1.2rem] w-[1.2rem]" />
-                                <span class="sr-only">Ubah tema</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                                @click="updateAppearance('light')"
-                            >
-                                <Sun class="mr-2 h-4 w-4" />
-                                <span>Terang</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem @click="updateAppearance('dark')">
-                                <Moon class="mr-2 h-4 w-4" />
-                                <span>Gelap</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                @click="updateAppearance('system')"
-                            >
-                                <Monitor class="mr-2 h-4 w-4" />
-                                <span>Sistem</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <!-- Authenticated User Avatar Dropdown -->
+                    <!-- Mobile User Avatar Dropdown -->
                     <DropdownMenu v-if="authUser">
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
                                 aria-label="Menu akun"
-                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-border/70 transition-all hover:ring-2 hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/60 transition-all hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                             >
                                 <span
-                                    class="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary"
+                                    class="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted"
                                 >
                                     <img
                                         v-if="userAvatar && !avatarLoadFailed"
@@ -674,7 +638,7 @@ const logout = () => {
                                     />
                                     <span
                                         v-else
-                                        class="text-xs font-semibold text-secondary-foreground"
+                                        class="text-xs font-semibold text-foreground"
                                     >
                                         {{ userInitials }}
                                     </span>
@@ -684,16 +648,16 @@ const logout = () => {
                         <DropdownMenuContent
                             align="end"
                             :side-offset="8"
-                            class="w-60 overflow-hidden rounded-xl border border-border/80 bg-popover p-0 text-popover-foreground shadow-lg"
+                            class="w-60 overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-xl"
                         >
                             <DropdownMenuLabel class="px-4 py-3 font-normal">
                                 <p
-                                    class="text-sm font-semibold text-foreground"
+                                    class="text-xs font-medium text-muted-foreground"
                                 >
                                     Telah masuk sebagai
                                 </p>
                                 <p
-                                    class="mt-0.5 truncate text-sm font-medium text-foreground/90"
+                                    class="mt-0.5 truncate text-sm font-semibold text-foreground"
                                 >
                                     {{ authUser.name }}
                                 </p>
@@ -703,7 +667,7 @@ const logout = () => {
                                 <DropdownMenuItem
                                     v-if="isAdmin"
                                     :as-child="true"
-                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
                                 >
                                     <Link
                                         :href="cmsDashboard.url()"
@@ -711,23 +675,21 @@ const logout = () => {
                                         class="flex w-full items-center gap-3"
                                     >
                                         <LayoutGrid
-                                            class="size-4 text-muted-foreground"
+                                            class="size-4 text-primary"
                                         />
                                         <span>Dashboard</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     :as-child="true"
-                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
                                 >
                                     <Link
                                         :href="profileIndex.url()"
                                         prefetch
                                         class="flex w-full items-center gap-3"
                                     >
-                                        <User
-                                            class="size-4 text-muted-foreground"
-                                        />
+                                        <User class="size-4 text-primary" />
                                         <span>Profil</span>
                                     </Link>
                                 </DropdownMenuItem>
@@ -735,37 +697,33 @@ const logout = () => {
                             <DropdownMenuSeparator class="m-0 bg-border/70" />
                             <div class="p-1.5">
                                 <DropdownMenuItem
-                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-secondary focus:text-secondary-foreground"
+                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
                                     @select="logout"
                                 >
-                                    <LogOut
-                                        class="size-4 text-muted-foreground"
-                                    />
+                                    <LogOut class="size-4" />
                                     <span>Keluar</span>
                                 </DropdownMenuItem>
                             </div>
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    <!-- Mobile Side Navigation Overlay -->
+                    <!-- Mobile Side Navigation Drawer -->
                     <Sheet v-if="!showBackButton" v-model:open="mobileMenuOpen">
                         <SheetTrigger as-child>
-                            <Button
+                            <button
                                 type="button"
-                                variant="ghost"
-                                size="icon"
-                                class="h-9 w-9 md:hidden"
+                                class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 aria-label="Buka menu navigasi"
                             >
-                                <Menu class="h-5 w-5" />
-                            </Button>
+                                <Menu class="size-5" />
+                            </button>
                         </SheetTrigger>
                         <SheetContent
                             side="left"
-                            class="w-[80vw] max-w-[320px] gap-0 border-r border-border/50 bg-card p-0 md:hidden [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child_svg]:size-5"
+                            class="flex w-[80vw] max-w-[320px] flex-col gap-0 border-r border-border/60 bg-secondary p-0 md:hidden [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child_svg]:size-5"
                         >
                             <SheetHeader
-                                class="flex h-16 flex-row items-center border-b border-dashed border-border/60 px-6 py-0 pr-14 text-left"
+                                class="flex h-16 flex-row items-center border-b border-border/40 px-5 py-0 pr-14 text-left"
                             >
                                 <SheetTitle class="sr-only">
                                     {{ appName }}
@@ -774,9 +732,9 @@ const logout = () => {
                                     Menu navigasi utama
                                 </SheetDescription>
                                 <Link
-                                    href="/"
+                                    :href="home().url"
                                     prefetch
-                                    class="flex items-center gap-2"
+                                    class="flex items-center gap-2.5"
                                     @click="closeMobileMenu"
                                 >
                                     <img
@@ -789,12 +747,11 @@ const logout = () => {
                                     />
                                     <template v-else>
                                         <div
-                                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary"
+                                            class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
                                         >
-                                            <span
-                                                class="text-lg font-bold text-white"
-                                                >{{ appName.charAt(0) }}</span
-                                            >
+                                            <span class="text-lg font-bold">{{
+                                                appName.charAt(0)
+                                            }}</span>
                                         </div>
                                         <span
                                             class="truncate text-base font-bold text-foreground"
@@ -804,101 +761,301 @@ const logout = () => {
                                 </Link>
                             </SheetHeader>
 
-                            <nav class="flex flex-col px-3 py-4">
-                                <Link
-                                    href="/"
-                                    prefetch
-                                    class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
-                                    @click="closeMobileMenu"
-                                >
-                                    <span>Beranda</span>
-                                    <ShoppingBag
-                                        class="h-5 w-5 shrink-0 text-muted-foreground"
-                                    />
-                                </Link>
-                                <Link
-                                    href="/transaction"
-                                    prefetch
-                                    class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
-                                    @click="closeMobileMenu"
-                                >
-                                    <span>Cek Transaksi</span>
-                                    <Receipt
-                                        class="h-5 w-5 shrink-0 text-muted-foreground"
-                                    />
-                                </Link>
+                            <nav class="flex flex-1 flex-col px-3 py-4">
+                                <div class="space-y-1">
+                                    <Link
+                                        :href="home().url"
+                                        prefetch
+                                        class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                                        :class="
+                                            isHomeActive
+                                                ? 'bg-primary/15 text-primary'
+                                                : 'text-foreground hover:bg-accent hover:text-primary'
+                                        "
+                                        @click="closeMobileMenu"
+                                    >
+                                        <span>Topup</span>
+                                        <ShoppingBag class="size-4 shrink-0" />
+                                    </Link>
+                                    <Link
+                                        :href="transactionCheck().url"
+                                        prefetch
+                                        class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                                        :class="
+                                            isTransactionActive
+                                                ? 'bg-primary/15 text-primary'
+                                                : 'text-foreground hover:bg-accent hover:text-primary'
+                                        "
+                                        @click="closeMobileMenu"
+                                    >
+                                        <span>Cek Transaksi</span>
+                                        <Receipt class="size-4 shrink-0" />
+                                    </Link>
+                                </div>
 
-                                <div class="mt-6 flex flex-col">
+                                <div
+                                    class="mt-6 space-y-1 border-t border-border/40 pt-4"
+                                >
                                     <template v-if="!authUser">
                                         <Link
-                                            href="/login"
-                                            class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
+                                            :href="login().url"
+                                            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
                                             @click="closeMobileMenu"
                                         >
                                             <span>Masuk</span>
                                             <LogIn
-                                                class="h-5 w-5 shrink-0 text-muted-foreground"
+                                                class="size-4 shrink-0 text-muted-foreground"
                                             />
                                         </Link>
                                         <Link
                                             href="/register"
-                                            class="flex items-center justify-between rounded-lg px-3 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
+                                            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
                                             @click="closeMobileMenu"
                                         >
                                             <span>Daftar</span>
                                             <UserPlus
-                                                class="h-5 w-5 shrink-0 text-muted-foreground"
+                                                class="size-4 shrink-0 text-muted-foreground"
                                             />
                                         </Link>
                                     </template>
                                     <button
                                         v-else
                                         type="button"
-                                        class="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-[15px] font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-primary"
+                                        class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                                         @click="logout"
                                     >
                                         <span>Keluar</span>
-                                        <LogOut
-                                            class="h-5 w-5 shrink-0 text-muted-foreground"
-                                        />
+                                        <LogOut class="size-4 shrink-0" />
                                     </button>
+                                </div>
+
+                                <!-- Mobile Theme Selector -->
+                                <div
+                                    class="mt-auto border-t border-border/40 pt-4"
+                                >
+                                    <p
+                                        class="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                                    >
+                                        Tema Tampilan
+                                    </p>
+                                    <div class="grid grid-cols-3 gap-1.5 px-1">
+                                        <button
+                                            type="button"
+                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            :class="
+                                                appearance === 'light'
+                                                    ? 'border-primary bg-primary/15 text-primary'
+                                                    : 'border-border/50 text-muted-foreground hover:bg-accent hover:text-foreground'
+                                            "
+                                            @click="updateAppearance('light')"
+                                        >
+                                            <Sun class="size-3.5" />
+                                            <span>Terang</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            :class="
+                                                appearance === 'dark'
+                                                    ? 'border-primary bg-primary/15 text-primary'
+                                                    : 'border-border/50 text-muted-foreground hover:bg-accent hover:text-foreground'
+                                            "
+                                            @click="updateAppearance('dark')"
+                                        >
+                                            <Moon class="size-3.5" />
+                                            <span>Gelap</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            :class="
+                                                appearance === 'system'
+                                                    ? 'border-primary bg-primary/15 text-primary'
+                                                    : 'border-border/50 text-muted-foreground hover:bg-accent hover:text-foreground'
+                                            "
+                                            @click="updateAppearance('system')"
+                                        >
+                                            <Monitor class="size-3.5" />
+                                            <span>Sistem</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </nav>
                         </SheetContent>
                     </Sheet>
-
-                    <!-- Back Button -->
-                    <button
-                        v-if="showBackButton"
-                        type="button"
-                        aria-label="Kembali"
-                        class="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary"
-                        @click="goBack"
-                    >
-                        <ArrowLeft aria-hidden="true" class="h-4 w-4" />
-                        <span class="hidden md:inline">Kembali</span>
-                    </button>
-
-                    <!-- Auth Buttons -->
-                    <div
-                        v-if="!authUser"
-                        class="hidden items-center gap-2 md:flex"
-                    >
-                        <Button variant="outline" as-child>
-                            <Link href="/login">
-                                <LogIn aria-hidden="true" class="h-4 w-4" />
-                                <span>MASUK</span>
-                            </Link>
-                        </Button>
-                        <Button variant="outline" as-child>
-                            <Link href="/register">
-                                <UserPlus aria-hidden="true" class="h-4 w-4" />
-                                <span>DAFTAR</span>
-                            </Link>
-                        </Button>
-                    </div>
                 </div>
             </div>
         </div>
+
+        <!-- Bottom Row: Desktop Navigation Bar -->
+        <nav
+            aria-label="Navigasi utama"
+            class="hidden h-10 w-full border-b border-border/40 md:block"
+        >
+            <div
+                class="mx-auto flex h-full max-w-7xl items-center justify-between px-4"
+            >
+                <div class="flex h-full items-center gap-6">
+                    <Link
+                        :href="home().url"
+                        prefetch
+                        class="relative inline-flex h-full items-center gap-2 text-sm font-medium transition-colors"
+                        :class="
+                            isHomeActive
+                                ? 'text-primary'
+                                : 'text-foreground/90 hover:text-primary'
+                        "
+                    >
+                        <ShoppingBag aria-hidden="true" class="size-4" />
+                        <span>Topup</span>
+                        <span
+                            v-if="isHomeActive"
+                            class="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                        />
+                    </Link>
+
+                    <Link
+                        :href="transactionCheck().url"
+                        prefetch
+                        class="relative inline-flex h-full items-center gap-2 text-sm font-medium transition-colors"
+                        :class="
+                            isTransactionActive
+                                ? 'text-primary'
+                                : 'text-foreground/90 hover:text-primary'
+                        "
+                    >
+                        <Receipt aria-hidden="true" class="size-4" />
+                        <span>Cek Transaksi</span>
+                        <span
+                            v-if="isTransactionActive"
+                            class="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                        />
+                    </Link>
+
+                    <button
+                        v-if="showBackButton"
+                        type="button"
+                        class="relative inline-flex h-full items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                        @click="goBack"
+                    >
+                        <ArrowLeft aria-hidden="true" class="size-4" />
+                        <span>Kembali</span>
+                    </button>
+                </div>
+
+                <!-- Desktop Right Auth / User Menu -->
+                <div class="flex h-full items-center gap-5">
+                    <template v-if="!authUser">
+                        <Link
+                            :href="login().url"
+                            class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
+                        >
+                            <LogIn aria-hidden="true" class="size-4" />
+                            <span>Masuk</span>
+                        </Link>
+                        <Link
+                            href="/register"
+                            class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
+                        >
+                            <UserPlus aria-hidden="true" class="size-4" />
+                            <span>Daftar</span>
+                        </Link>
+                    </template>
+
+                    <DropdownMenu v-else>
+                        <DropdownMenuTrigger as-child>
+                            <button
+                                type="button"
+                                aria-label="Menu akun"
+                                class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                            >
+                                <span
+                                    class="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-border/70"
+                                >
+                                    <img
+                                        v-if="userAvatar && !avatarLoadFailed"
+                                        :src="userAvatar"
+                                        :alt="authUser.name"
+                                        referrerpolicy="no-referrer"
+                                        decoding="async"
+                                        class="aspect-square size-full object-cover"
+                                        @error="avatarLoadFailed = true"
+                                    />
+                                    <span
+                                        v-else
+                                        class="text-[11px] font-semibold text-foreground"
+                                    >
+                                        {{ userInitials }}
+                                    </span>
+                                </span>
+                                <span class="max-w-[140px] truncate">{{
+                                    authUser.name
+                                }}</span>
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="end"
+                            :side-offset="8"
+                            class="w-60 overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-xl"
+                        >
+                            <DropdownMenuLabel class="px-4 py-3 font-normal">
+                                <p
+                                    class="text-xs font-medium text-muted-foreground"
+                                >
+                                    Telah masuk sebagai
+                                </p>
+                                <p
+                                    class="mt-0.5 truncate text-sm font-semibold text-foreground"
+                                >
+                                    {{ authUser.name }}
+                                </p>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <DropdownMenuGroup class="p-1.5">
+                                <DropdownMenuItem
+                                    v-if="isAdmin"
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
+                                >
+                                    <Link
+                                        :href="cmsDashboard.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <LayoutGrid
+                                            class="size-4 text-primary"
+                                        />
+                                        <span>Dashboard</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
+                                >
+                                    <Link
+                                        :href="profileIndex.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <User class="size-4 text-primary" />
+                                        <span>Profil</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <div class="p-1.5">
+                                <DropdownMenuItem
+                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                    @select="logout"
+                                >
+                                    <LogOut class="size-4" />
+                                    <span>Keluar</span>
+                                </DropdownMenuItem>
+                            </div>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+        </nav>
     </header>
 </template>

@@ -8,58 +8,104 @@ const props = withDefaults(
     defineProps<{
         brand: PPOBBrandDataItem;
         eager?: boolean;
+        variant?: 'poster' | 'trending';
     }>(),
     {
         eager: false,
+        variant: 'poster',
     },
 );
 </script>
 
 <template>
-    <div
-        class="group relative overflow-hidden rounded-lg border border-border/50 bg-card shadow-md transition-[transform,border-color,box-shadow] duration-200 hover:scale-105 hover:border-primary/50 hover:shadow-xl"
+    <Link
+        v-if="variant === 'trending'"
+        :href="show({ brand: brand.slug }).url"
+        prefetch
+        class="group relative flex h-[88px] items-center gap-3 overflow-hidden rounded-xl border border-border/60 bg-popular p-2.5 text-popular-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md hover:ring-1 hover:shadow-primary/10 hover:ring-primary/50 sm:h-[96px] sm:gap-3.5 sm:p-3"
     >
-        <Link
-            :href="
-                show({
-                    brand: brand.slug,
-                }).url
-            "
-            prefetch
+        <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-primary/15 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        />
+
+        <!-- Square Thumbnail -->
+        <div
+            class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border/50 sm:size-[72px]"
         >
-            <!-- Brand Image -->
-            <div class="relative aspect-[3/4] overflow-hidden bg-muted">
-                <img
-                    v-if="brand.image"
-                    :src="brand.image"
-                    :alt="brand.name"
-                    class="h-full w-full object-cover"
-                    :loading="props.eager ? 'eager' : 'lazy'"
-                    :fetchpriority="props.eager ? 'high' : undefined"
-                    :decoding="props.eager ? 'sync' : 'async'"
-                />
-                <div
-                    v-else
-                    class="flex h-full w-full items-center justify-center text-muted-foreground"
-                >
-                    <ShoppingBag class="h-15 w-15 opacity-20" />
-                </div>
-
-                <!-- Overlay on hover -->
-                <div
-                    class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                ></div>
+            <img
+                v-if="brand.image"
+                :src="brand.image"
+                :alt="brand.name"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                :loading="props.eager ? 'eager' : 'lazy'"
+                :fetchpriority="props.eager ? 'high' : undefined"
+                :decoding="props.eager ? 'sync' : 'async'"
+            />
+            <div
+                v-else
+                class="flex h-full w-full items-center justify-center text-muted-foreground"
+            >
+                <ShoppingBag class="size-6 opacity-30" />
             </div>
+        </div>
 
-            <!-- Brand Info -->
-            <div class="p-4">
-                <!-- Name -->
-                <h3
-                    class="mb-2 line-clamp-2 text-sm font-semibold text-foreground"
-                >
-                    {{ brand.name }}
-                </h3>
-            </div>
-        </Link>
-    </div>
+        <!-- Trending Info -->
+        <div class="relative z-10 min-w-0 flex-1">
+            <h3
+                class="line-clamp-2 text-xs font-semibold text-foreground transition-colors group-hover:text-primary sm:text-sm"
+            >
+                {{ brand.name }}
+            </h3>
+            <p
+                v-if="brand.category?.name"
+                class="mt-0.5 truncate text-[11px] text-muted-foreground sm:text-xs"
+            >
+                {{ brand.category.name }}
+            </p>
+        </div>
+    </Link>
+
+    <Link
+        v-else
+        :href="show({ brand: brand.slug }).url"
+        prefetch
+        class="group relative block aspect-[4/6] w-full overflow-hidden rounded-xl border border-border/50 bg-muted shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg hover:ring-2 hover:shadow-primary/15 hover:ring-primary/50"
+    >
+        <!-- Brand Poster Image -->
+        <img
+            v-if="brand.image"
+            :src="brand.image"
+            :alt="brand.name"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            :loading="props.eager ? 'eager' : 'lazy'"
+            :fetchpriority="props.eager ? 'high' : undefined"
+            :decoding="props.eager ? 'sync' : 'async'"
+        />
+        <div
+            v-else
+            class="flex h-full w-full items-center justify-center text-muted-foreground"
+        >
+            <ShoppingBag class="size-12 opacity-20" />
+        </div>
+
+        <!-- Bottom Scrim + Brand Info -->
+        <div
+            class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent transition-opacity duration-300"
+        />
+
+        <div class="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+            <h3
+                class="line-clamp-2 text-xs leading-snug font-semibold text-white transition-colors group-hover:text-primary sm:text-sm"
+            >
+                {{ brand.name }}
+            </h3>
+            <p
+                v-if="brand.category?.name"
+                class="mt-0.5 truncate text-[11px] text-zinc-300"
+            >
+                {{ brand.category.name }}
+            </p>
+        </div>
+    </Link>
 </template>

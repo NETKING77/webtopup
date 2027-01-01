@@ -42,7 +42,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#4B5563',
+        color: '#f97316',
     },
 });
 
@@ -54,7 +54,7 @@ putConfig({
         closeExplicitly: false,
         maxWidth: '2xl',
         paddingClasses: 'p-4 sm:p-6',
-        panelClasses: 'bg-(--background) rounded dark:bg-gray-800',
+        panelClasses: 'bg-(--background) rounded-xl border border-(--border)',
         position: 'center',
     },
     slideover: {
@@ -62,7 +62,8 @@ putConfig({
         closeExplicitly: false,
         maxWidth: '2xl',
         paddingClasses: 'p-4 sm:p-6',
-        panelClasses: 'bg-(--background) min-h-screen border-l',
+        panelClasses:
+            'bg-(--background) min-h-screen border-l border-(--border)',
         position: 'right',
     },
 });

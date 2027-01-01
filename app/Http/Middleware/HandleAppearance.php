@@ -19,7 +19,7 @@ class HandleAppearance
         $appearance = $request->cookie('appearance');
         $safeAppearance = in_array($appearance, ['light', 'dark', 'system'], true)
             ? $appearance
-            : 'system';
+            : 'dark';
 
         View::share('appearance', $safeAppearance);
 

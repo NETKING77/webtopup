@@ -36,119 +36,150 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
 </script>
 
 <template>
-    <section class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2
-            class="mb-4 flex items-center gap-2 text-lg font-bold text-foreground"
+    <section
+        class="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
+    >
+        <div
+            class="flex items-center gap-3 border-b border-border/60 bg-payment-category-header px-5 py-3.5"
         >
             <span
-                class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+                class="bg-button-gradient flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-primary-foreground shadow-sm"
                 >4</span
             >
-            Pilih Metode Pembayaran
-        </h2>
-
-        <!-- Payment Type Selector -->
-        <div class="mb-4 flex gap-2">
-            <button
-                type="button"
-                :aria-pressed="paymentType === 'automatic'"
-                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors duration-200"
-                :class="
-                    paymentType === 'automatic'
-                        ? 'border-primary bg-primary/5 text-primary'
-                        : 'border-border/50 text-muted-foreground hover:border-primary/50'
-                "
-                @click="handlePaymentTypeChange('automatic')"
-            >
-                Otomatis
-            </button>
-            <button
-                type="button"
-                :aria-pressed="paymentType === 'manual'"
-                class="flex-1 rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors duration-200"
-                :class="
-                    paymentType === 'manual'
-                        ? 'border-primary bg-primary/5 text-primary'
-                        : 'border-border/50 text-muted-foreground hover:border-primary/50'
-                "
-                @click="handlePaymentTypeChange('manual')"
-            >
-                Manual (Transfer Bank / QRIS)
-            </button>
+            <h2 class="text-base font-bold tracking-wide text-foreground">
+                Pilih Metode Pembayaran
+            </h2>
         </div>
 
-        <!-- Manual Payment - Bank Accounts -->
-        <div v-if="paymentType === 'manual'" class="space-y-2">
-            <button
-                :key="manualBank.id"
-                type="button"
-                :aria-pressed="selectedPayment === manualBank.id"
-                class="flex w-full items-center gap-4 rounded-lg border-2 p-4 transition-all"
-                :class="
-                    selectedPayment === manualBank.id
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border/50 hover:border-primary/50'
-                "
-                @click="emit('update:selectedPayment', manualBank.id as any)"
+        <div class="p-5 sm:p-6">
+            <!-- Payment Type Selector -->
+            <div
+                class="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-border/60 bg-secondary p-1.5"
             >
-                <img
-                    :src="manualBank.img"
-                    :alt="manualBank.name"
-                    class="h-8 w-12 object-contain"
-                    loading="lazy"
-                />
-                <div class="flex-1 text-left">
-                    <div class="font-medium text-foreground">
-                        {{ manualBank.name }}
-                    </div>
-                    <div class="text-xs text-muted-foreground">
-                        {{
-                            manualBank.account_number
-                                ? manualBank.account_number + ' - '
-                                : ''
-                        }}
-                        {{ manualBank.account_name }}
-                    </div>
+                <button
+                    type="button"
+                    :aria-pressed="paymentType === 'automatic'"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200"
+                    :class="
+                        paymentType === 'automatic'
+                            ? 'bg-button-gradient text-primary-foreground shadow-sm'
+                            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                    "
+                    @click="handlePaymentTypeChange('automatic')"
+                >
+                    Otomatis
+                </button>
+                <button
+                    type="button"
+                    :aria-pressed="paymentType === 'manual'"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200"
+                    :class="
+                        paymentType === 'manual'
+                            ? 'bg-button-gradient text-primary-foreground shadow-sm'
+                            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                    "
+                    @click="handlePaymentTypeChange('manual')"
+                >
+                    Manual (Transfer Bank / QRIS)
+                </button>
+            </div>
+
+            <!-- Payment Category Container -->
+            <div
+                class="rounded-xl border border-border/60 bg-payment-category p-3 text-payment-category-foreground"
+            >
+                <!-- Manual Payment - Bank Accounts -->
+                <div v-if="paymentType === 'manual'" class="space-y-2.5">
+                    <button
+                        :key="manualBank.id"
+                        type="button"
+                        :aria-pressed="selectedPayment === manualBank.id"
+                        class="flex w-full items-center gap-4 rounded-xl border-2 bg-payment-card p-3.5 text-payment-card-foreground transition-all duration-200"
+                        :class="
+                            selectedPayment === manualBank.id
+                                ? 'border-primary shadow-sm ring-2 ring-primary/35'
+                                : 'border-transparent hover:border-primary/60'
+                        "
+                        @click="
+                            emit('update:selectedPayment', manualBank.id as any)
+                        "
+                    >
+                        <div
+                            class="flex h-10 w-16 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-xs"
+                        >
+                            <img
+                                :src="manualBank.img"
+                                :alt="manualBank.name"
+                                class="max-h-full max-w-full object-contain"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="min-w-0 flex-1 text-left">
+                            <div class="font-semibold text-foreground">
+                                {{ manualBank.name }}
+                            </div>
+                            <div
+                                class="truncate text-xs text-muted-foreground dark:text-zinc-300"
+                            >
+                                {{
+                                    manualBank.account_number
+                                        ? manualBank.account_number + ' - '
+                                        : ''
+                                }}
+                                {{ manualBank.account_name }}
+                            </div>
+                        </div>
+                        <span
+                            class="shrink-0 rounded-md bg-success/15 px-2.5 py-1 text-xs font-semibold text-success"
+                        >
+                            Biaya: Rp 0
+                        </span>
+                    </button>
                 </div>
-                <span class="text-sm font-medium text-emerald-500">
-                    Biaya: Rp 0
-                </span>
-            </button>
-        </div>
 
-        <!-- Automatic Payment Methods -->
-        <div v-else class="space-y-2">
-            <button
-                v-for="method in paymentMethods"
-                :key="method.id"
-                type="button"
-                :aria-pressed="selectedPayment === method.id"
-                class="flex w-full items-center gap-4 rounded-lg border-2 p-4 transition-all"
-                :class="
-                    selectedPayment === method.id
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border/50 hover:border-primary/50'
-                "
-                @click="emit('update:selectedPayment', method.id)"
-            >
-                <img
-                    :src="method.img"
-                    :alt="method.name"
-                    class="h-8 w-12 object-contain"
-                    loading="lazy"
-                />
-                <span class="flex-1 text-left font-medium text-foreground">
-                    {{ method.name }}
-                </span>
-                <span class="text-sm text-muted-foreground">
-                    Biaya:
-                    {{
-                        method.action === 'multiply'
-                            ? `${(method.fee * 100).toFixed(1)}%`
-                            : formatCurrency(method.fee)
-                    }}
-                </span>
-            </button>
+                <!-- Automatic Payment Methods -->
+                <div v-else class="space-y-2.5">
+                    <button
+                        v-for="method in paymentMethods"
+                        :key="method.id"
+                        type="button"
+                        :aria-pressed="selectedPayment === method.id"
+                        class="flex w-full items-center gap-4 rounded-xl border-2 bg-payment-card p-3.5 text-payment-card-foreground transition-all duration-200"
+                        :class="
+                            selectedPayment === method.id
+                                ? 'border-primary shadow-sm ring-2 ring-primary/35'
+                                : 'border-transparent hover:border-primary/60'
+                        "
+                        @click="emit('update:selectedPayment', method.id)"
+                    >
+                        <div
+                            class="flex h-10 w-16 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-xs"
+                        >
+                            <img
+                                :src="method.img"
+                                :alt="method.name"
+                                class="max-h-full max-w-full object-contain"
+                                loading="lazy"
+                            />
+                        </div>
+                        <span
+                            class="min-w-0 flex-1 truncate text-left font-semibold text-foreground"
+                        >
+                            {{ method.name }}
+                        </span>
+                        <span
+                            class="shrink-0 text-xs font-medium text-muted-foreground sm:text-sm dark:text-zinc-300"
+                        >
+                            Biaya:
+                            {{
+                                method.action === 'multiply'
+                                    ? `${(method.fee * 100).toFixed(1)}%`
+                                    : formatCurrency(method.fee)
+                            }}
+                        </span>
+                    </button>
+                </div>
+            </div>
         </div>
     </section>
 </template>
