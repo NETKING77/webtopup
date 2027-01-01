@@ -2,12 +2,16 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency } from '@/lib/utils';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { ref } from 'vue';
 
 defineProps<{
     balance: number;
 }>();
+
+const { t } = useLocale();
+const { formatPrice } = useCurrency();
 
 const depositAmount = ref('');
 const selectedPayment = ref<string | null>(null);
@@ -22,14 +26,14 @@ const paymentMethods = [
 
 const handleDeposit = () => {
     if (!depositAmount.value) {
-        alert('Silakan masukkan jumlah deposit');
+        alert(t('profile.alertEnterAmount'));
         return;
     }
     if (!selectedPayment.value) {
-        alert('Silakan pilih metode pembayaran');
+        alert(t('profile.alertSelectPayment'));
         return;
     }
-    alert('Fitur deposit akan segera tersedia');
+    alert(t('profile.alertComingSoon'));
 };
 </script>
 
@@ -38,34 +42,38 @@ const handleDeposit = () => {
         class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
     >
         <h2 class="mb-5 text-base font-bold text-foreground sm:mb-6 sm:text-lg">
-            Saldo Deposit
+            {{ t('profile.depositBalance') }}
         </h2>
 
         <!-- Current Balance -->
         <div
             class="mb-6 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-4 text-white sm:p-6"
         >
-            <p class="mb-2 text-sm opacity-90">Saldo Saat Ini</p>
+            <p class="mb-2 text-sm opacity-90">
+                {{ t('profile.currentBalance') }}
+            </p>
             <p class="text-2xl font-bold break-words sm:text-3xl">
-                {{ formatCurrency(balance) }}
+                {{ formatPrice(balance) }}
             </p>
         </div>
 
         <!-- Deposit Form -->
         <form class="space-y-4" @submit.prevent="handleDeposit">
             <div>
-                <Label for="depositAmount">Jumlah Deposit</Label>
+                <Label for="depositAmount">{{
+                    t('profile.depositAmount')
+                }}</Label>
                 <Input
                     id="depositAmount"
                     v-model="depositAmount"
                     type="number"
-                    placeholder="Masukkan jumlah (contoh: 100000)"
+                    :placeholder="t('profile.depositAmountPlaceholder')"
                     class="mt-1"
                 />
             </div>
 
             <div>
-                <Label>Metode Pembayaran</Label>
+                <Label>{{ t('profile.paymentMethod') }}</Label>
                 <div class="mt-2 space-y-2">
                     <button
                         v-for="method in paymentMethods"
@@ -83,14 +91,15 @@ const handleDeposit = () => {
                             {{ method.name }}
                         </span>
                         <span class="text-sm text-muted-foreground">
-                            Biaya: {{ formatCurrency(method.fee) }}
+                            {{ t('profile.feePrefix') }}
+                            {{ formatPrice(method.fee) }}
                         </span>
                     </button>
                 </div>
             </div>
 
             <Button type="submit" class="w-full bg-primary hover:bg-primary/90">
-                Deposit Sekarang
+                {{ t('profile.depositNow') }}
             </Button>
         </form>
     </div>

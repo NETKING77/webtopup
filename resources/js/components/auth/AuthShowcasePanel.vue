@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import AuthBrandEmblem from '@/components/auth/AuthBrandEmblem.vue';
+import { useLocale } from '@/composables/useLocale';
 import { home } from '@/routes';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Headset, ShieldCheck, Zap } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage();
+const { t } = useLocale();
 
 const name = computed(() => page.props.setting?.title || page.props.name);
 const logo = computed(() => page.props.setting?.logo);
 const storeDescription = computed(
     () =>
         page.props.setting?.footer_description ||
-        'Platform top up game terpercaya dengan proses instan, harga transparan, dan layanan 24 jam.',
+        t('auth.showcaseFallbackDesc'),
 );
 
-const highlights = [
-    { icon: Zap, label: 'Proses Instan' },
-    { icon: ShieldCheck, label: 'Pembayaran Aman' },
-    { icon: Headset, label: 'Layanan 24/7' },
-];
+const highlights = computed(() => [
+    { icon: Zap, label: t('auth.highlightInstant') },
+    { icon: ShieldCheck, label: t('auth.highlightSecure') },
+    { icon: Headset, label: t('auth.highlight247') },
+]);
 </script>
 
 <template>
@@ -138,7 +140,7 @@ const highlights = [
                 <h2
                     class="text-2xl leading-snug font-semibold tracking-tight text-white"
                 >
-                    Top up game cepat, langsung masuk.
+                    {{ t('auth.showcaseHeadline') }}
                 </h2>
                 <p class="text-sm leading-relaxed text-zinc-400">
                     {{ storeDescription }}

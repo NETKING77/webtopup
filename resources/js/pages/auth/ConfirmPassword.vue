@@ -4,17 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useLocale } from '@/composables/useLocale';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/password/confirm';
 import { Form, Head } from '@inertiajs/vue3';
+
+const { t } = useLocale();
 </script>
 
 <template>
     <AuthLayout
-        title="Konfirmasi kata sandi Anda"
-        description="Ini adalah area aman dari aplikasi. Silakan konfirmasi kata sandi Anda sebelum melanjutkan."
+        :title="t('auth.confirmTitle')"
+        :description="t('auth.confirmDesc')"
     >
-        <Head title="Konfirmasi Kata Sandi" />
+        <Head :title="t('auth.confirmHead')" />
 
         <Form
             v-bind="store.form()"
@@ -23,7 +26,7 @@ import { Form, Head } from '@inertiajs/vue3';
         >
             <div class="space-y-6">
                 <div class="grid gap-2">
-                    <Label for="password">Kata Sandi</Label>
+                    <Label for="password">{{ t('auth.password') }}</Label>
                     <Input
                         id="password"
                         type="password"
@@ -44,7 +47,7 @@ import { Form, Head } from '@inertiajs/vue3';
                         data-test="confirm-password-button"
                     >
                         <Spinner v-if="processing" />
-                        Konfirmasi Kata Sandi
+                        {{ t('auth.confirmButton') }}
                     </Button>
                 </div>
             </div>

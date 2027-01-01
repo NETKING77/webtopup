@@ -139,6 +139,7 @@ const loadTurnstileScript = (forceReload = false): Promise<void> => {
 </script>
 
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import { usePage } from '@inertiajs/vue3';
 import {
     computed,
@@ -167,6 +168,7 @@ const emit = defineEmits<{
 }>();
 
 const page = usePage();
+const { locale, t } = useLocale();
 const siteKey = computed(() => page.props.turnstile?.site_key || '');
 const containerRef = ref<HTMLElement | null>(null);
 const token = ref(props.modelValue || '');
@@ -235,6 +237,7 @@ const renderWidget = async (forceReload = false, attempt = 0) => {
             sitekey: siteKey.value,
             action: props.action,
             theme: isDark ? 'dark' : 'light',
+            language: locale.value,
             size,
             appearance: 'always',
             retry: 'auto',
@@ -262,8 +265,7 @@ const renderWidget = async (forceReload = false, attempt = 0) => {
                     return;
                 }
                 status.value = 'error';
-                errorMessage.value =
-                    'Verifikasi keamanan kedaluwarsa. Silakan muat ulang.';
+                errorMessage.value = t('turnstile.expired');
                 setToken('');
             },
             'error-callback': () => {
@@ -271,8 +273,7 @@ const renderWidget = async (forceReload = false, attempt = 0) => {
                     return;
                 }
                 status.value = 'error';
-                errorMessage.value =
-                    'Gagal memuat verifikasi keamanan. Silakan muat ulang.';
+                errorMessage.value = t('turnstile.loadError');
                 setToken('');
             },
         });
@@ -298,8 +299,7 @@ const renderWidget = async (forceReload = false, attempt = 0) => {
         }
 
         status.value = 'error';
-        errorMessage.value =
-            'Verifikasi keamanan gagal dimuat. Periksa koneksi atau nonaktifkan adblocker, lalu muat ulang.';
+        errorMessage.value = t('turnstile.networkError');
         setToken('');
     }
 };
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
                     class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
                     aria-hidden="true"
                 />
-                <span>Memuat verifikasi keamanan...</span>
+                <span>{{ t('turnstile.loading') }}</span>
             </div>
             <div ref="containerRef"></div>
         </div>
@@ -374,7 +374,7 @@ onBeforeUnmount(() => {
                 class="font-medium underline underline-offset-2 hover:opacity-80"
                 @click="retry"
             >
-                Muat ulang
+                {{ t('turnstile.reload') }}
             </button>
         </div>
         <input type="hidden" :name="name" :value="token" />

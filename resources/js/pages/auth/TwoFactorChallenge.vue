@@ -7,6 +7,7 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
+import { useLocale } from '@/composables/useLocale';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/two-factor/login';
 import { Form, Head } from '@inertiajs/vue3';
@@ -18,21 +19,21 @@ interface AuthConfigContent {
     toggleText: string;
 }
 
+const { t } = useLocale();
+
 const authConfigContent = computed<AuthConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Kode Pemulihan',
-            description:
-                'Silakan konfirmasi akses ke akun Anda dengan memasukkan salah satu kode pemulihan darurat Anda.',
-            toggleText: 'masuk menggunakan kode autentikasi',
+            title: t('auth.recoveryTitle'),
+            description: t('auth.recoveryDesc'),
+            toggleText: t('auth.recoveryToggle'),
         };
     }
 
     return {
-        title: 'Kode Autentikasi',
-        description:
-            'Masukkan kode autentikasi yang diberikan oleh aplikasi autentikator Anda.',
-        toggleText: 'masuk menggunakan kode pemulihan',
+        title: t('auth.authCodeTitle'),
+        description: t('auth.authCodeDesc'),
+        toggleText: t('auth.authCodeToggle'),
     };
 });
 
@@ -52,7 +53,7 @@ const code = ref<string>('');
         :title="authConfigContent.title"
         :description="authConfigContent.description"
     >
-        <Head title="Autentikasi Dua Faktor" />
+        <Head :title="t('auth.twoFactorHead')" />
 
         <div class="space-y-6">
             <template v-if="!showRecoveryInput">
@@ -86,11 +87,14 @@ const code = ref<string>('');
                         </div>
                         <InputError :message="errors.code" />
                     </div>
-                    <Button type="submit" class="w-full" :disabled="processing"
-                        >Lanjutkan</Button
+                    <Button
+                        type="submit"
+                        class="w-full"
+                        :disabled="processing"
+                        >{{ t('auth.continueButton') }}</Button
                     >
                     <div class="text-center text-sm text-muted-foreground">
-                        <span>atau Anda dapat </span>
+                        <span>{{ t('auth.orYouCan') }}</span>
                         <button
                             type="button"
                             class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
@@ -112,18 +116,21 @@ const code = ref<string>('');
                     <Input
                         name="recovery_code"
                         type="text"
-                        aria-label="Kode pemulihan"
-                        placeholder="Masukkan kode pemulihan"
+                        :aria-label="t('auth.recoveryCodeAria')"
+                        :placeholder="t('auth.recoveryCodePlaceholder')"
                         :autofocus="showRecoveryInput"
                         required
                     />
                     <InputError :message="errors.recovery_code" />
-                    <Button type="submit" class="w-full" :disabled="processing"
-                        >Lanjutkan</Button
+                    <Button
+                        type="submit"
+                        class="w-full"
+                        :disabled="processing"
+                        >{{ t('auth.continueButton') }}</Button
                     >
 
                     <div class="text-center text-sm text-muted-foreground">
-                        <span>atau Anda dapat </span>
+                        <span>{{ t('auth.orYouCan') }}</span>
                         <button
                             type="button"
                             class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { privacyPolicy as privacyPolicyRoute } from '@/actions/App/Http/Controllers/Main/ContentController';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import { sanitizeHtml } from '@/lib/sanitize';
 import MainLayout from '@/layouts/MainLayout.vue';
@@ -17,6 +18,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const { t } = useLocale();
 const setting = computed(() => page.props.setting);
 const content = computed(
     () => props.privacyPolicy ?? setting.value?.privacy_policy ?? '',
@@ -26,13 +28,13 @@ const content = computed(
 <template>
     <div class="flex flex-1 flex-col">
         <Head>
-            <title>Kebijakan Privasi</title>
+            <title>{{ t('legal.privacyPolicy') }}</title>
             <component :is="'script'" type="application/ld+json">
                 {{
                     JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'WebPage',
-                        name: 'Kebijakan Privasi',
+                        name: t('legal.privacyPolicy'),
                         description: `Kebijakan Privasi ${setting?.title}. Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda saat menggunakan layanan kami.`,
                         url: privacyPolicyRoute().url,
                     })
@@ -48,7 +50,7 @@ const content = computed(
                 <h1
                     class="mb-5 text-xl font-bold text-foreground sm:mb-6 sm:text-2xl md:text-3xl"
                 >
-                    Kebijakan Privasi
+                    {{ t('legal.privacyPolicy') }}
                 </h1>
 
                 <div

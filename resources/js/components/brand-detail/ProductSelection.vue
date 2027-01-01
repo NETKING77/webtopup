@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { formatCurrency } from '@/lib/utils';
 import { PPOBProductDataItem } from '@/types/cms/ppob';
 import { Check, ClockIcon, Zap } from 'lucide-vue-next';
 
@@ -12,6 +13,9 @@ defineProps<{
 const emit = defineEmits<{
     'update:selectedProduct': [value: number];
 }>();
+
+const { t } = useLocale();
+const { formatPrice } = useCurrency();
 </script>
 
 <template>
@@ -29,7 +33,7 @@ const emit = defineEmits<{
                 2
             </div>
             <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
-                Pilih Nominal
+                {{ t('brand.stepNominal') }}
             </h2>
         </div>
 
@@ -37,7 +41,7 @@ const emit = defineEmits<{
             <div
                 v-if="products && products.length > 0"
                 role="radiogroup"
-                aria-label="Daftar nominal produk"
+                :aria-label="t('brand.nominalListAria')"
                 class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-2 lg:grid-cols-3"
             >
                 <button
@@ -102,7 +106,7 @@ const emit = defineEmits<{
                                 <span
                                     class="flex min-w-0 items-center text-xs font-bold break-words text-primary min-[380px]:text-[13px] md:text-[15px]"
                                 >
-                                    Rp {{ formatCurrency(product.sell_price) }}
+                                    {{ formatPrice(product.sell_price) }}
                                 </span>
                             </div>
                         </div>
@@ -123,7 +127,7 @@ const emit = defineEmits<{
                                 class="inline-flex shrink-0 items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning"
                             >
                                 <ClockIcon class="size-3" />
-                                <span>Delay</span>
+                                <span>{{ t('brand.delay') }}</span>
                             </span>
                             <span
                                 v-else
@@ -133,14 +137,14 @@ const emit = defineEmits<{
                                     aria-hidden="true"
                                     class="size-2.5 fill-[#285346] text-[#285346] min-[380px]:size-3"
                                 />
-                                <span>INSTAN</span>
+                                <span>{{ t('brand.instant') }}</span>
                             </span>
                         </div>
                     </span>
                 </button>
             </div>
             <div v-else class="py-8 text-center text-sm text-muted-foreground">
-                Tidak ada produk tersedia
+                {{ t('brand.noProducts') }}
             </div>
         </div>
     </section>

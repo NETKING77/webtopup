@@ -21,7 +21,7 @@ class CheckVoucherAction
         if (! $voucher) {
             return [
                 'valid' => false,
-                'message' => 'Voucher tidak ditemukan.',
+                'message' => __('storefront.voucher_not_found'),
             ];
         }
 
@@ -29,7 +29,7 @@ class CheckVoucherAction
         if (! $voucher->status) {
             return [
                 'valid' => false,
-                'message' => 'Voucher tidak aktif.',
+                'message' => __('storefront.voucher_inactive'),
             ];
         }
 
@@ -38,13 +38,13 @@ class CheckVoucherAction
         if ($voucher->start_date && $now->lt($voucher->start_date)) {
             return [
                 'valid' => false,
-                'message' => 'Voucher belum aktif.',
+                'message' => __('storefront.voucher_not_started'),
             ];
         }
         if ($voucher->end_date && $now->gt($voucher->end_date)) {
             return [
                 'valid' => false,
-                'message' => 'Voucher sudah kedaluwarsa.',
+                'message' => __('storefront.voucher_expired'),
             ];
         }
 
@@ -52,7 +52,7 @@ class CheckVoucherAction
         if ($voucher->usage_limit > 0 && $voucher->used_count >= $voucher->usage_limit) {
             return [
                 'valid' => false,
-                'message' => 'Batas penggunaan voucher telah tercapai.',
+                'message' => __('storefront.voucher_limit_reached'),
             ];
         }
 
@@ -60,7 +60,9 @@ class CheckVoucherAction
         if ($voucher->min_purchase_amount > 0 && $data['amount'] < $voucher->min_purchase_amount) {
             return [
                 'valid' => false,
-                'message' => 'Minimal pembelian belum terpenuhi. Minimal: Rp'.numberToCurrency($voucher->min_purchase_amount),
+                'message' => __('storefront.voucher_min_purchase', [
+                    'amount' => numberToCurrency($voucher->min_purchase_amount),
+                ]),
             ];
         }
 

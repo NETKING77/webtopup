@@ -2,6 +2,7 @@
 import DeliveryProgressCard from '@/components/transaction/DeliveryProgressCard.vue';
 import OrderDetails from '@/components/transaction/OrderDetails.vue';
 import PaymentInstructions from '@/components/transaction/PaymentInstructions.vue';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import MainLayout from '@/layouts/MainLayout.vue';
 import { sanitizeUrl } from '@/lib/sanitize';
@@ -21,6 +22,7 @@ defineProps<{
 }>();
 
 const page = usePage();
+const { t } = useLocale();
 const csLink = sanitizeUrl(
     page.props.setting?.cs,
     'https://wa.me/6285642352531',
@@ -29,7 +31,13 @@ const csLink = sanitizeUrl(
 
 <template>
     <div class="flex flex-1 flex-col">
-        <Head :title="'Detail Transaksi ' + order.reference" />
+        <Head
+            :title="
+                t('transaction.detailPageTitle', {
+                    reference: order.reference,
+                })
+            "
+        />
 
         <!-- Main Content -->
         <main class="flex-1">
@@ -37,10 +45,10 @@ const csLink = sanitizeUrl(
                 <!-- Page Title -->
                 <div class="mb-5 sm:mb-6">
                     <h1 class="text-xl font-bold text-foreground sm:text-2xl">
-                        Detail Transaksi
+                        {{ t('transaction.detailHeading') }}
                     </h1>
                     <p class="text-xs text-muted-foreground sm:text-sm">
-                        Informasi lengkap pesanan Anda
+                        {{ t('transaction.detailSubtitle') }}
                     </p>
                 </div>
 
@@ -85,7 +93,7 @@ const csLink = sanitizeUrl(
                     class="mt-6 rounded-lg border border-border/50 bg-card p-4"
                 >
                     <p class="text-sm text-muted-foreground">
-                        💬 Butuh bantuan? Hubungi CS kami di
+                        💬 {{ t('transaction.helpText') }}
                         <a
                             :href="csLink"
                             target="_blank"

@@ -3,6 +3,7 @@
 namespace App\Actions\Cms\Setting\Setting;
 
 use App\Models\Setting\Setting;
+use App\Services\ExchangeRateService;
 use App\Traits\WithSaveFile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -50,11 +51,20 @@ class SaveSettingAction
             }
         }
 
+        if (array_key_exists('currency_usd_rate', $incoming)) {
+            if ($incoming['currency_usd_rate'] === null || $incoming['currency_usd_rate'] === '') {
+                unset($incoming['currency_usd_rate']);
+            } else {
+                $incoming['currency_usd_rate'] = round((float) $incoming['currency_usd_rate'], 2);
+            }
+        }
+
         $setting = Setting::first();
 
         if (! $setting) {
             Setting::create(['value' => $incoming]);
             Cache::forget('global:settings');
+            Cache::forget(ExchangeRateService::CACHE_KEY);
 
             return true;
         }
@@ -67,6 +77,7 @@ class SaveSettingAction
         ]);
 
         Cache::forget('global:settings');
+        Cache::forget(ExchangeRateService::CACHE_KEY);
 
         return $updated;
     }

@@ -2,29 +2,33 @@
 import { show } from '@/actions/App/Http/Controllers/Main/TransactionController';
 import ResourceTable from '@/components/ResourceTable.vue';
 import StatusBadge from '@/components/transaction/StatusBadge.vue';
-import { formatCurrency } from '@/lib/utils';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { PaginationItem } from '@/types';
 import { OrderDataItem } from '@/types/cms/main';
 import { Link } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 defineProps<{
     transactions: PaginationItem<OrderDataItem>;
 }>();
+
+const { locale, t } = useLocale();
+const { formatPrice } = useCurrency();
 
 const search = ref('');
 const orderBy = ref('created_at');
 const order = ref<'asc' | 'desc'>('desc');
 const paginate = ref(10);
 
-const columns = [
-    { label: 'ID Pesanan', key: 'reference', sortable: true },
-    { label: 'Tanggal', key: 'created_at', sortable: true },
-    { label: 'Produk', key: 'product', sortable: false },
-    { label: 'Total', key: 'total_amount', sortable: true },
-    { label: 'Status', key: 'payment_status', sortable: false },
-];
+const columns = computed(() => [
+    { label: t('profile.colOrderId'), key: 'reference', sortable: true },
+    { label: t('profile.colDate'), key: 'created_at', sortable: true },
+    { label: t('profile.colProduct'), key: 'product', sortable: false },
+    { label: t('profile.colTotal'), key: 'total_amount', sortable: true },
+    { label: t('profile.colStatus'), key: 'payment_status', sortable: false },
+]);
 </script>
 
 <template>
@@ -32,10 +36,11 @@ const columns = [
         class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
     >
         <h2 class="mb-5 text-base font-bold text-foreground sm:mb-6 sm:text-lg">
-            Riwayat Transaksi
+            {{ t('profile.transactionHistory') }}
         </h2>
 
         <ResourceTable
+            localized
             :data="transactions"
             :columns="columns"
             v-model:search="search"
@@ -60,7 +65,7 @@ const columns = [
                 <div class="text-sm text-muted-foreground">
                     {{
                         dayjs(row.created_at)
-                            .locale('id')
+                            .locale(locale)
                             .format('DD MMM YYYY, HH:mm')
                     }}
                 </div>
@@ -81,7 +86,7 @@ const columns = [
 
             <template #total_amount="{ row }">
                 <div class="text-right font-bold text-primary">
-                    {{ formatCurrency(row.total_amount) }}
+                    {{ formatPrice(row.total_amount) }}
                 </div>
             </template>
 

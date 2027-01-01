@@ -19,11 +19,12 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import { useSwal } from '@/composables/useSwal';
 import MainLayout from '@/layouts/MainLayout.vue';
 import { sanitizeHtml } from '@/lib/sanitize';
-import { formatCurrency } from '@/lib/utils';
 import { PPOBBrandDataItem, PPOBProductDataItem } from '@/types/cms/ppob';
 import { FaqDataItem } from '@/types/cms/web';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
@@ -51,6 +52,8 @@ const props = defineProps<{
     faqs: FaqDataItem[];
 }>();
 const page = usePage();
+const { t } = useLocale();
+const { formatPrice } = useCurrency();
 const user = page.props.auth.user;
 const setting = page.props.setting;
 const activeMobileTab = ref<'transaction' | 'details'>('transaction');
@@ -136,8 +139,7 @@ const checkGameAccount = useDebounceFn(async () => {
                 response.data.data?.username ||
                 response.data.data?.data?.username;
         } else {
-            checkError.value =
-                response.data.message || 'Game ID tidak ditemukan';
+            checkError.value = response.data.message || t('brand.idNotFound');
         }
     } catch (error: any) {
         if (isUnmounted || controller.signal.aborted || axios.isCancel(error)) {
@@ -145,7 +147,7 @@ const checkGameAccount = useDebounceFn(async () => {
         }
         resolvedUsername.value = null;
         checkError.value =
-            error.response?.data?.message || 'Gagal mengecek Game ID';
+            error.response?.data?.message || t('brand.checkIdFailed');
     } finally {
         if (!isUnmounted && !controller.signal.aborted) {
             isLoadingCheck.value = false;
@@ -287,7 +289,7 @@ const checkVoucher = async () => {
     if (!voucherInput.value.trim()) return;
 
     if (!selectedProductData.value) {
-        voucherError.value = 'Pilih nominal produk terlebih dahulu';
+        voucherError.value = t('brand.selectProductFirst');
         return;
     }
 
@@ -308,7 +310,7 @@ const checkVoucher = async () => {
         }
     } catch (error: any) {
         voucherError.value =
-            error.response?.data?.message || 'Kode promo tidak valid';
+            error.response?.data?.message || t('brand.invalidPromo');
         form.voucher_code = null;
         discountAmount.value = 0;
     } finally {
@@ -331,7 +333,7 @@ const handleCheckout = () => {
     if (!form.account_id) {
         toast.fire({
             icon: 'error',
-            title: `Mohon isi ${labelId.value}`,
+            title: t('brand.toastFillField', { field: labelId.value }),
         });
         return;
     }
@@ -339,7 +341,7 @@ const handleCheckout = () => {
     if (inputType.value === 'id+server' && !form.server_id) {
         toast.fire({
             icon: 'error',
-            title: `Mohon isi ${labelServer.value}`,
+            title: t('brand.toastFillField', { field: labelServer.value }),
         });
         return;
     }
@@ -347,7 +349,7 @@ const handleCheckout = () => {
     if (!form.product_id) {
         toast.fire({
             icon: 'error',
-            title: 'Mohon pilih produk',
+            title: t('brand.toastSelectProduct'),
         });
         return;
     }
@@ -355,7 +357,7 @@ const handleCheckout = () => {
     if (!form.name || !form.phone || !form.email) {
         toast.fire({
             icon: 'error',
-            title: 'Mohon lengkapi data kontak',
+            title: t('brand.toastFillContact'),
         });
         return;
     }
@@ -363,7 +365,7 @@ const handleCheckout = () => {
     if (!form.payment_method) {
         toast.fire({
             icon: 'error',
-            title: 'Mohon pilih metode pembayaran',
+            title: t('brand.toastSelectPayment'),
         });
         return;
     }
@@ -373,7 +375,7 @@ const handleCheckout = () => {
         onSuccess: () => {
             toast.fire({
                 icon: 'success',
-                title: 'Transaksi berhasil dibuat',
+                title: t('brand.toastOrderCreated'),
             });
         },
         onError: (errors) => {
@@ -381,10 +383,10 @@ const handleCheckout = () => {
             toast.fire({
                 icon: 'error',
                 title: errors.cf_turnstile_response
-                    ? 'Verifikasi Cloudflare Turnstile gagal'
+                    ? t('brand.toastTurnstileFailed')
                     : errors.account_id
-                      ? 'Game ID/Server tidak valid'
-                      : errors.error || 'Terjadi kesalahan',
+                      ? t('brand.toastInvalidGameId')
+                      : errors.error || t('brand.toastGenericError'),
             });
         },
     });
@@ -394,7 +396,7 @@ const handleCheckout = () => {
 <template>
     <div class="flex flex-1 flex-col">
         <Head>
-            <title>{{ `${brand.name} - Top Up Murah & Cepat` }}</title>
+            <title>{{ `${brand.name} - ${t('brand.titleSuffix')}` }}</title>
             <component :is="'script'" type="application/ld+json">
                 {{
                     JSON.stringify({
@@ -448,7 +450,7 @@ const handleCheckout = () => {
                 <div
                     role="tablist"
                     aria-orientation="horizontal"
-                    aria-label="Bagian halaman produk"
+                    :aria-label="t('brand.pageSectionsAria')"
                     class="flex h-10 w-full items-center justify-center rounded-xl bg-muted p-1 text-muted-foreground"
                 >
                     <button
@@ -463,7 +465,7 @@ const handleCheckout = () => {
                         "
                         @click="activeMobileTab = 'transaction'"
                     >
-                        Transaksi
+                        {{ t('brand.tabTransaction') }}
                     </button>
                     <button
                         type="button"
@@ -477,7 +479,7 @@ const handleCheckout = () => {
                         "
                         @click="activeMobileTab = 'details'"
                     >
-                        Keterangan
+                        {{ t('brand.tabDetails') }}
                     </button>
                 </div>
             </div>
@@ -554,7 +556,7 @@ const handleCheckout = () => {
                                 <h2
                                     class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
                                 >
-                                    Kode Promo
+                                    {{ t('brand.stepPromo') }}
                                 </h2>
                             </div>
 
@@ -567,8 +569,10 @@ const handleCheckout = () => {
                                         />
                                         <Input
                                             v-model="voucherInput"
-                                            aria-label="Kode promo"
-                                            placeholder="Ketik Kode Promo Kamu"
+                                            :aria-label="t('brand.promoAria')"
+                                            :placeholder="
+                                                t('brand.promoPlaceholder')
+                                            "
                                             class="h-9 rounded-lg border-border bg-input pl-9 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                                             :disabled="!!form.voucher_code"
                                             @keyup.enter="checkVoucher"
@@ -589,7 +593,9 @@ const handleCheckout = () => {
                                             aria-hidden="true"
                                             class="size-4 animate-spin"
                                         />
-                                        <span v-else>Gunakan</span>
+                                        <span v-else>{{
+                                            t('brand.apply')
+                                        }}</span>
                                     </Button>
                                     <Button
                                         v-else
@@ -598,7 +604,7 @@ const handleCheckout = () => {
                                         class="h-9 shrink-0 rounded-lg px-4 text-xs font-semibold"
                                         @click="handleVoucherRemoved"
                                     >
-                                        Hapus
+                                        {{ t('brand.remove') }}
                                     </Button>
                                 </div>
 
@@ -613,12 +619,14 @@ const handleCheckout = () => {
                                         v-if="form.voucher_code"
                                         class="mt-2 text-xs font-medium text-success"
                                     >
-                                        Kode promo
-                                        <span class="font-semibold">{{
-                                            form.voucher_code
-                                        }}</span>
-                                        berhasil digunakan! Hemat Rp
-                                        {{ formatCurrency(discountAmount) }}
+                                        {{
+                                            t('brand.promoApplied', {
+                                                code: form.voucher_code,
+                                                amount: formatPrice(
+                                                    discountAmount,
+                                                ),
+                                            })
+                                        }}
                                     </p>
                                 </div>
                             </div>
@@ -737,7 +745,11 @@ const handleCheckout = () => {
                         <h2
                             class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
                         >
-                            Deskripsi {{ brand.name }}
+                            {{
+                                t('brand.descriptionTitle', {
+                                    brand: brand.name,
+                                })
+                            }}
                         </h2>
                     </div>
 
@@ -773,8 +785,8 @@ const handleCheckout = () => {
                         >
                             {{
                                 isDescriptionExpanded
-                                    ? 'Sembunyikan'
-                                    : 'Baca Selengkapnya'
+                                    ? t('brand.hide')
+                                    : t('brand.readMore')
                             }}
                         </button>
                     </div>
@@ -790,7 +802,7 @@ const handleCheckout = () => {
                 "
             >
                 <h2 class="pb-4 text-base font-semibold text-foreground">
-                    Kamu Punya Pertanyaan?
+                    {{ t('brand.faqTitle') }}
                 </h2>
                 <div class="space-y-2">
                     <Collapsible

@@ -2,12 +2,15 @@
 import fastProcessIcon from '@/assets/icons/fast-process.svg';
 import securePaymentIcon from '@/assets/icons/secure-payment.svg';
 import support247Icon from '@/assets/icons/support-247.svg';
+import { useLocale } from '@/composables/useLocale';
 import { PPOBBrandDataItem } from '@/types/cms/ppob';
 import { ShoppingBag } from 'lucide-vue-next';
 
 defineProps<{
     brand: PPOBBrandDataItem;
 }>();
+
+const { t } = useLocale();
 </script>
 
 <template>
@@ -130,7 +133,7 @@ defineProps<{
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
-                                    Proses Cepat
+                                    {{ t('brand.fastProcess') }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
@@ -146,7 +149,7 @@ defineProps<{
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
-                                    Layanan Chat 24/7
+                                    {{ t('brand.chat247') }}
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
@@ -162,7 +165,7 @@ defineProps<{
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
-                                    Pembayaran Aman!
+                                    {{ t('brand.securePayment') }}
                                 </span>
                             </div>
                         </div>
@@ -186,7 +189,7 @@ defineProps<{
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
                         >
-                            Proses Cepat
+                            {{ t('brand.fastProcess') }}
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -202,7 +205,7 @@ defineProps<{
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
                         >
-                            Layanan Chat 24/7
+                            {{ t('brand.chat247') }}
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -218,7 +221,7 @@ defineProps<{
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
                         >
-                            Pembayaran Aman!
+                            {{ t('brand.securePayment') }}
                         </span>
                     </div>
                 </div>

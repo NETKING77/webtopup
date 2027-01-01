@@ -378,7 +378,7 @@ it('does not poison storefront pagination cache with arbitrary query parameters'
         ]);
     }
 
-    $this->get('/?evil=injected-xss-param')
+    $this->get(route('home').'?evil=injected-xss-param')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('main/Home')

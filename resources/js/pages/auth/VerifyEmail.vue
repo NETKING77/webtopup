@@ -8,6 +8,7 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
+import { useLocale } from '@/composables/useLocale';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
@@ -20,25 +21,26 @@ const props = defineProps<{
     email?: string;
 }>();
 
+const { t } = useLocale();
 const code = ref<string>('');
 
 const description = computed(() =>
     props.email
-        ? `Masukkan kode OTP 6 digit yang telah kami kirim ke ${props.email}.`
-        : 'Masukkan kode OTP 6 digit yang telah kami kirim ke alamat email Anda.',
+        ? t('auth.verifyDescWithEmail', { email: props.email })
+        : t('auth.verifyDescNoEmail'),
 );
 </script>
 
 <template>
-    <AuthLayout title="Verifikasi Email" :description="description">
-        <Head title="Verifikasi Email" />
+    <AuthLayout :title="t('auth.verifyTitle')" :description="description">
+        <Head :title="t('auth.verifyHead')" />
 
         <div class="space-y-6">
             <div
                 v-if="status === 'verification-link-sent'"
                 class="text-center text-sm font-medium text-green-600 dark:text-green-400"
             >
-                Kode OTP baru telah dikirim ke alamat email Anda.
+                {{ t('auth.otpResent') }}
             </div>
 
             <Form
@@ -80,7 +82,7 @@ const description = computed(() =>
                     data-test="verify-otp-button"
                 >
                     <Spinner v-if="processing" />
-                    Verifikasi Kode OTP
+                    {{ t('auth.verifyOtpButton') }}
                 </Button>
             </Form>
 
@@ -90,8 +92,7 @@ const description = computed(() =>
                 v-slot="{ processing }"
             >
                 <p class="text-xs text-muted-foreground">
-                    Kode OTP berlaku selama 10 menit. Belum menerima email? Cek
-                    folder spam atau kirim ulang kode.
+                    {{ t('auth.otpNotice') }}
                 </p>
 
                 <Button
@@ -101,7 +102,7 @@ const description = computed(() =>
                     class="w-full"
                 >
                     <Spinner v-if="processing" />
-                    Kirim ulang kode OTP
+                    {{ t('auth.resendOtpButton') }}
                 </Button>
 
                 <TextLink
@@ -109,7 +110,7 @@ const description = computed(() =>
                     as="button"
                     class="mx-auto block text-sm"
                 >
-                    Keluar
+                    {{ t('auth.logout') }}
                 </TextLink>
             </Form>
         </div>

@@ -75,6 +75,10 @@ return [
 
     'home' => '/after-login',
 
+    'redirects' => [
+        'logout' => '/id-id',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain

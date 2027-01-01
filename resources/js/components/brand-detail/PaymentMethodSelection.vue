@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { formatCurrency } from '@/lib/utils';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { Check, ChevronDown } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
@@ -38,6 +39,9 @@ const emit = defineEmits<{
     'update:paymentType': [value: 'manual' | 'automatic'];
     'update:selectedPayment': [value: string | null];
 }>();
+
+const { t } = useLocale();
+const { formatPrice } = useCurrency();
 
 const hasManualBank = computed(() =>
     Boolean(props.manualBank?.id || props.manualBank?.name),
@@ -112,7 +116,7 @@ const selectAutomaticPayment = (methodId: string) => {
                 {{ stepNumber }}
             </div>
             <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
-                Pilih Pembayaran
+                {{ t('brand.stepPayment') }}
             </h2>
         </div>
 
@@ -158,12 +162,12 @@ const selectAutomaticPayment = (methodId: string) => {
                         <div
                             class="truncate text-xs font-semibold text-payment-category-foreground sm:text-sm"
                         >
-                            {{ qrisMethod.name }} (All Payment)
+                            {{ qrisMethod.name }} ({{ t('brand.allPayment') }})
                         </div>
                         <div
                             class="truncate text-[11px] text-muted-foreground dark:text-zinc-300"
                         >
-                            Konfirmasi otomatis 24 jam
+                            {{ t('brand.autoConfirm24h') }}
                         </div>
                     </div>
                 </div>
@@ -175,10 +179,7 @@ const selectAutomaticPayment = (methodId: string) => {
                         v-if="calculateAutomaticTotal(qrisMethod) !== null"
                         class="text-xs font-bold text-payment-category-foreground sm:text-sm"
                     >
-                        Rp
-                        {{
-                            formatCurrency(calculateAutomaticTotal(qrisMethod))
-                        }}
+                        {{ formatPrice(calculateAutomaticTotal(qrisMethod)) }}
                     </span>
                     <span v-else class="text-xs font-semibold text-primary">
                         +{{ (qrisMethod.fee * 100).toFixed(1) }}%
@@ -186,7 +187,7 @@ const selectAutomaticPayment = (methodId: string) => {
                     <span
                         class="text-[10px] text-muted-foreground dark:text-zinc-300"
                     >
-                        Otomatis
+                        {{ t('brand.auto') }}
                     </span>
                 </div>
 
@@ -245,7 +246,7 @@ const selectAutomaticPayment = (methodId: string) => {
                         <img
                             v-if="manualBank.img"
                             :src="manualBank.img"
-                            :alt="manualBank.name || 'Transfer Manual'"
+                            :alt="manualBank.name || t('brand.manualTransfer')"
                             class="max-h-full max-w-full object-contain"
                             loading="lazy"
                         />
@@ -260,7 +261,9 @@ const selectAutomaticPayment = (methodId: string) => {
                         <div
                             class="truncate text-xs font-semibold text-payment-category-foreground sm:text-sm"
                         >
-                            {{ manualBank.name }} (Transfer Manual)
+                            {{ manualBank.name }} ({{
+                                t('brand.manualTransfer')
+                            }})
                         </div>
                         <div
                             class="truncate text-[11px] text-muted-foreground dark:text-zinc-300"
@@ -270,7 +273,8 @@ const selectAutomaticPayment = (methodId: string) => {
                                     ? `${manualBank.account_number} - `
                                     : ''
                             }}{{
-                                manualBank.account_name || 'Verifikasi Admin'
+                                manualBank.account_name ||
+                                t('brand.adminVerification')
                             }}
                         </div>
                     </div>
@@ -283,16 +287,16 @@ const selectAutomaticPayment = (methodId: string) => {
                         v-if="hasPrice && basePrice !== null"
                         class="text-xs font-bold text-payment-category-foreground sm:text-sm"
                     >
-                        Rp {{ formatCurrency(basePrice) }}
+                        {{ formatPrice(basePrice) }}
                     </span>
                     <span
                         v-else
                         class="rounded bg-success/15 px-1.5 py-0.5 text-[11px] font-semibold text-success"
                     >
-                        Biaya Rp 0
+                        {{ t('brand.freeFee') }}
                     </span>
                     <span class="text-[10px] text-success">
-                        Tanpa Biaya Admin
+                        {{ t('brand.noAdminFee') }}
                     </span>
                 </div>
             </button>
@@ -318,7 +322,7 @@ const selectAutomaticPayment = (methodId: string) => {
                             v-if="isVaSelected"
                             class="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary"
                         >
-                            Dipilih
+                            {{ t('brand.selected') }}
                         </span>
                     </div>
                     <ChevronDown
@@ -387,18 +391,17 @@ const selectAutomaticPayment = (methodId: string) => {
                                 v-if="calculateAutomaticTotal(method) !== null"
                                 class="pr-3 text-[11px] font-bold text-payment-card-foreground sm:text-xs"
                             >
-                                Rp
                                 {{
-                                    formatCurrency(
-                                        calculateAutomaticTotal(method),
-                                    )
+                                    formatPrice(calculateAutomaticTotal(method))
                                 }}
                             </span>
                             <span
                                 v-else
                                 class="pr-3 text-[11px] font-semibold text-primary"
                             >
-                                +Rp {{ formatCurrency(method.fee) }}
+                                {{
+                                    formatPrice(method.fee, { showPlus: true })
+                                }}
                             </span>
                         </div>
 
@@ -413,7 +416,7 @@ const selectAutomaticPayment = (methodId: string) => {
                             <div
                                 class="mt-0.5 text-[10px] text-muted-foreground dark:text-zinc-300"
                             >
-                                Dicek Otomatis
+                                {{ t('brand.autoChecked') }}
                             </div>
                         </div>
                     </button>
@@ -423,7 +426,7 @@ const selectAutomaticPayment = (methodId: string) => {
                 <button
                     v-if="!isVaOpen"
                     type="button"
-                    aria-label="Buka pilihan Virtual Account"
+                    :aria-label="t('brand.openVaAria')"
                     class="flex w-full cursor-pointer items-center justify-end gap-1.5 border-t border-border/40 bg-payment-category-footer px-3.5 py-2.5 transition-colors hover:brightness-105"
                     @click="isVaOpen = true"
                 >
@@ -444,7 +447,7 @@ const selectAutomaticPayment = (methodId: string) => {
                     v-else
                     class="flex items-center justify-between border-t border-border/40 bg-payment-category-footer px-4 py-2 text-[11px] text-muted-foreground dark:text-zinc-300"
                 >
-                    <span>Konfirmasi pembayaran otomatis 24 jam</span>
+                    <span>{{ t('brand.autoPayment24h') }}</span>
                 </div>
             </div>
         </div>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import { SliderDataItem } from '@/types/cms/web';
 import { onMounted, onUnmounted, ref } from 'vue';
+
+const { t } = useLocale();
 
 interface Props {
     slides: SliderDataItem[];
@@ -61,20 +64,22 @@ onUnmounted(() => {
         @mouseleave="startAutoplay"
     >
         <!-- Slides -->
-        <div
-            class="relative aspect-[16/9] w-full sm:aspect-[2.3/1] md:aspect-[2.5/1] lg:aspect-[2.65/1]"
-        >
+        <div class="relative isolate grid w-full">
             <div
                 v-for="(slide, index) in slides"
                 :key="slide.id"
                 :aria-hidden="index !== currentSlide"
-                class="absolute inset-0 transition-opacity duration-500"
-                :class="index === currentSlide ? 'opacity-100' : 'opacity-0'"
+                class="col-start-1 row-start-1 flex items-center justify-center transition-opacity duration-500"
+                :class="
+                    index === currentSlide
+                        ? 'z-10 opacity-100'
+                        : 'pointer-events-none z-0 opacity-0'
+                "
             >
                 <img
                     :src="slide.image"
                     :alt="slide.title"
-                    class="h-full w-full object-cover"
+                    class="block h-auto w-full"
                     :loading="index === 0 ? 'eager' : 'lazy'"
                     :fetchpriority="index === 0 ? 'high' : 'auto'"
                     :decoding="index === 0 ? 'sync' : 'async'"
@@ -86,7 +91,7 @@ onUnmounted(() => {
         <button
             v-if="slides.length > 1"
             type="button"
-            aria-label="Slide sebelumnya"
+            :aria-label="t('hero.prevSlide')"
             class="absolute top-1/2 left-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-md backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4 sm:size-10"
             @click="prevSlide"
         >
@@ -109,7 +114,7 @@ onUnmounted(() => {
         <button
             v-if="slides.length > 1"
             type="button"
-            aria-label="Slide berikutnya"
+            :aria-label="t('hero.nextSlide')"
             class="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-md backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4 sm:size-10"
             @click="nextSlide"
         >
@@ -138,7 +143,7 @@ onUnmounted(() => {
                 v-for="(slide, index) in slides"
                 :key="`indicator-${slide.id}`"
                 type="button"
-                :aria-label="`Tampilkan slide ${index + 1}`"
+                :aria-label="t('hero.showSlide', { index: index + 1 })"
                 :aria-current="index === currentSlide ? 'true' : undefined"
                 class="flex min-h-5 min-w-5 items-center justify-center rounded-full p-1"
                 @click="goToSlide(index)"

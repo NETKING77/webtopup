@@ -2,6 +2,7 @@
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { useLocale } from '@/composables/useLocale';
 import { OrderDataItem } from '@/types/cms/main';
 import dayjs from 'dayjs';
 import {
@@ -16,6 +17,8 @@ import { computed } from 'vue';
 const props = defineProps<{
     order: OrderDataItem;
 }>();
+
+const { locale, t } = useLocale();
 
 // Helper to check if it's a gift order based on data presence
 const isGiftOrder = computed(() => {
@@ -33,17 +36,22 @@ const countdownEndDate = computed(() => {
     return userConfirmFriendAt.value?.add(7, 'day') || null;
 });
 
+const isReadyToSend = computed(() => {
+    if (!countdownEndDate.value) return false;
+    return countdownEndDate.value.diff(dayjs()) <= 0;
+});
+
 const countdownRemaining = computed(() => {
     if (!countdownEndDate.value) return null;
     const now = dayjs();
     const diff = countdownEndDate.value.diff(now);
-    if (diff <= 0) return 'SIAP DIKIRIM';
+    if (diff <= 0) return t('transaction.readyToSend');
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
 
-    return `${days} hari ${hours} jam ${minutes} menit`;
+    return t('transaction.countdownFormat', { days, hours, minutes });
 });
 
 // Check specific flags
@@ -60,7 +68,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
             class="mb-4 flex items-center text-base font-bold sm:mb-6 sm:text-lg"
         >
             <Gift class="mr-2 h-5 w-5 shrink-0" />
-            Status Pengiriman
+            {{ t('transaction.deliveryStatusTitle') }}
         </h2>
 
         <div class="space-y-6">
@@ -68,9 +76,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
             <template v-if="isGiftOrder">
                 <!-- Admin IGN -->
                 <div v-if="order.submited?.admin_account_ign">
-                    <Label class="mb-2 block text-muted-foreground"
-                        >IGN Akun Admin</Label
-                    >
+                    <Label class="mb-2 block text-muted-foreground">{{
+                        t('transaction.adminIgn')
+                    }}</Label>
                     <div class="font-medium">
                         {{ order.submited.admin_account_ign }}
                     </div>
@@ -81,7 +89,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                 <!-- Friendship Verification Status -->
                 <div>
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="font-semibold">Verifikasi Pertemanan</h3>
+                        <h3 class="font-semibold">
+                            {{ t('transaction.friendVerification') }}
+                        </h3>
                         <CheckCircle2
                             v-if="adminAddedFriend && userConfirmedFriend"
                             class="h-5 w-5 text-green-500"
@@ -107,9 +117,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                             : 'text-muted-foreground'
                                     "
                                 />
-                                <span class="text-sm font-semibold"
-                                    >Admin Mengirim Permintaan</span
-                                >
+                                <span class="text-sm font-semibold">{{
+                                    t('transaction.adminSentRequest')
+                                }}</span>
                             </div>
                             <div
                                 v-if="
@@ -121,7 +131,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                     dayjs(
                                         order.submited
                                             .admin_add_friend_timestamp,
-                                    ).format('DD MMM YYYY, HH:mm')
+                                    )
+                                        .locale(locale)
+                                        .format('DD MMM YYYY, HH:mm')
                                 }}
                             </div>
                             <div
@@ -130,12 +142,12 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                             >
                                 <Label
                                     class="mb-1 block text-xs text-muted-foreground"
-                                    >Bukti</Label
+                                    >{{ t('transaction.proof') }}</Label
                                 >
                                 <img
                                     :src="order.submited.admin_add_friend_proof"
                                     class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
-                                    alt="Bukti Admin"
+                                    :alt="t('transaction.proof')"
                                     loading="lazy"
                                     decoding="async"
                                 />
@@ -160,9 +172,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                             : 'text-muted-foreground'
                                     "
                                 />
-                                <span class="text-sm font-semibold"
-                                    >Pengguna Menerima Permintaan</span
-                                >
+                                <span class="text-sm font-semibold">{{
+                                    t('transaction.userAcceptedRequest')
+                                }}</span>
                             </div>
                             <div
                                 v-if="
@@ -175,7 +187,9 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                                     dayjs(
                                         order.submited
                                             .user_confirm_friend_timestamp,
-                                    ).format('DD MMM YYYY, HH:mm')
+                                    )
+                                        .locale(locale)
+                                        .format('DD MMM YYYY, HH:mm')
                                 }}
                             </div>
                             <div
@@ -184,14 +198,14 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                             >
                                 <Label
                                     class="mb-1 block text-xs text-muted-foreground"
-                                    >Bukti</Label
+                                    >{{ t('transaction.proof') }}</Label
                                 >
                                 <img
                                     :src="
                                         order.submited.user_confirm_friend_proof
                                     "
                                     class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
-                                    alt="Bukti Pengguna"
+                                    :alt="t('transaction.proof')"
                                     loading="lazy"
                                     decoding="async"
                                 />
@@ -207,7 +221,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                     v-if="countdownEndDate && !giftSent"
                     class="rounded-lg border p-4"
                     :class="
-                        countdownRemaining === 'SIAP DIKIRIM'
+                        isReadyToSend
                             ? 'border-green-500/50 bg-green-500/10'
                             : 'border-orange-500/50 bg-orange-500/10'
                     "
@@ -217,14 +231,14 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                     >
                         <div class="flex items-center gap-2">
                             <Clock class="h-5 w-5 shrink-0" />
-                            <span class="font-semibold"
-                                >Hitung Mundur Pembatasan</span
-                            >
+                            <span class="font-semibold">{{
+                                t('transaction.restrictionCountdown')
+                            }}</span>
                         </div>
                         <span
                             class="font-mono text-base font-bold sm:text-lg"
                             :class="
-                                countdownRemaining === 'SIAP DIKIRIM'
+                                isReadyToSend
                                     ? 'text-green-600'
                                     : 'text-orange-600'
                             "
@@ -235,25 +249,26 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                     <div class="mt-2 text-xs text-muted-foreground">
                         <div class="flex flex-wrap justify-between gap-1">
                             <span
-                                >Dimulai:
+                                >{{ t('transaction.started') }}
                                 {{
-                                    userConfirmFriendAt?.format('DD MMM, HH:mm')
+                                    userConfirmFriendAt
+                                        ?.locale(locale)
+                                        .format('DD MMM, HH:mm')
                                 }}</span
                             >
                             <span
-                                >Berakhir:
+                                >{{ t('transaction.ends') }}
                                 {{
-                                    countdownEndDate.format('DD MMM, HH:mm')
+                                    countdownEndDate
+                                        .locale(locale)
+                                        .format('DD MMM, HH:mm')
                                 }}</span
                             >
                         </div>
                     </div>
-                    <div
-                        v-if="countdownRemaining === 'SIAP DIKIRIM'"
-                        class="mt-3 text-center"
-                    >
+                    <div v-if="isReadyToSend" class="mt-3 text-center">
                         <p class="text-sm font-bold text-green-600">
-                            Menunggu admin mengirimkan hadiah.
+                            {{ t('transaction.waitingAdminGift') }}
                         </p>
                     </div>
                 </div>
@@ -264,13 +279,13 @@ const giftSent = computed(() => props.order.submited?.gift_send);
 
             <!-- Final Delivery Proof -->
             <div v-if="order.submited?.gift_send_proof">
-                <Label class="mb-2 block text-sm font-semibold"
-                    >Bukti Pengiriman</Label
-                >
+                <Label class="mb-2 block text-sm font-semibold">{{
+                    t('transaction.deliveryProof')
+                }}</Label>
                 <img
                     :src="order.submited.gift_send_proof"
                     class="aspect-video w-full rounded-lg bg-muted/30 object-contain"
-                    alt="Bukti Pengiriman"
+                    :alt="t('transaction.deliveryProof')"
                     loading="lazy"
                     decoding="async"
                 />
@@ -284,13 +299,12 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                 >
                     <div class="flex items-center gap-2">
                         <AlertTriangle class="h-5 w-5 text-yellow-500" />
-                        <span class="font-semibold text-yellow-500"
-                            >Pesanan Bermasalah</span
-                        >
+                        <span class="font-semibold text-yellow-500">{{
+                            t('transaction.orderDisputeTitle')
+                        }}</span>
                     </div>
                     <p class="mt-1 text-sm text-yellow-600">
-                        Ada masalah dengan pesanan Anda. Silakan hubungi layanan
-                        pelanggan.
+                        {{ t('transaction.orderDisputeDesc') }}
                     </p>
                 </div>
 
@@ -303,8 +317,8 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                         <span class="font-semibold text-green-500">
                             {{
                                 isGiftOrder
-                                    ? 'Hadiah Terkirim & Selesai'
-                                    : 'Pesanan Selesai'
+                                    ? t('transaction.giftSentDone')
+                                    : t('transaction.orderCompleted')
                             }}
                         </span>
                     </div>

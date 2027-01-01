@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge';
+import { useLocale } from '@/composables/useLocale';
 
 defineProps<{
     status: number;
     type: 'payment' | 'topup';
 }>();
+
+const { t } = useLocale();
 
 const getStatusColor = (status: number, type: 'payment' | 'topup') => {
     if (type === 'payment') {
@@ -37,26 +40,26 @@ const getStatusLabel = (status: number, type: string) => {
     if (type === 'payment') {
         switch (status) {
             case 0:
-                return 'Menunggu';
+                return t('transaction.statusWaiting');
             case 2:
-                return 'Lunas';
+                return t('transaction.statusPaid');
             case -1:
-                return 'Dibatalkan';
+                return t('transaction.statusCancelled');
             case -2:
-                return 'Kedaluwarsa';
+                return t('transaction.statusExpired');
             default:
-                return 'Tidak Diketahui';
+                return t('transaction.statusUnknown');
         }
     } else {
         switch (status) {
             case 1:
-                return 'Dalam Proses';
+                return t('transaction.statusProcessing');
             case 2:
-                return 'Sukses';
+                return t('transaction.statusSuccess');
             case 3:
-                return 'Gagal';
+                return t('transaction.statusFailed');
             default:
-                return 'Menunggu';
+                return t('transaction.statusWaiting');
         }
     }
 };

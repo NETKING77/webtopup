@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useLocale } from '@/composables/useLocale';
 import { Info, Loader2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import InputError from '../InputError.vue';
@@ -33,6 +34,8 @@ const emit = defineEmits<{
 const hasServerDropdown = computed(
     () => props.inputType === 'id+server' && props.serverOptions.length > 0,
 );
+
+const { t } = useLocale();
 </script>
 
 <template>
@@ -50,7 +53,7 @@ const hasServerDropdown = computed(
                 1
             </div>
             <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
-                Masukkan Data Akun
+                {{ t('brand.stepAccount') }}
             </h2>
         </div>
 
@@ -80,7 +83,7 @@ const hasServerDropdown = computed(
                     <Input
                         id="account-id"
                         :model-value="accountId"
-                        :placeholder="`Masukkan ${labelId}`"
+                        :placeholder="t('brand.enterField', { field: labelId })"
                         class="h-9 rounded-lg border-border bg-input px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                         :disabled="isLoadingCheck"
                         @update:model-value="
@@ -119,7 +122,11 @@ const hasServerDropdown = computed(
                             :disabled="isLoadingCheck"
                         >
                             <SelectValue
-                                :placeholder="`Pilih ${labelServer}`"
+                                :placeholder="
+                                    t('brand.selectField', {
+                                        field: labelServer,
+                                    })
+                                "
                             />
                         </SelectTrigger>
                         <SelectContent>
@@ -139,7 +146,9 @@ const hasServerDropdown = computed(
                         id="server-id"
                         :disabled="isLoadingCheck"
                         :model-value="serverId"
-                        :placeholder="`Masukkan ${labelServer}`"
+                        :placeholder="
+                            t('brand.enterField', { field: labelServer })
+                        "
                         class="h-9 rounded-lg border-border bg-input px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                         @update:model-value="
                             emit('update:serverId', String($event))
@@ -171,7 +180,7 @@ const hasServerDropdown = computed(
                     {{ checkError }}
                 </div>
                 <div v-else-if="isLoadingCheck" class="text-muted-foreground">
-                    Mengecek ID...
+                    {{ t('brand.checkingId') }}
                 </div>
             </div>
 
@@ -183,7 +192,7 @@ const hasServerDropdown = computed(
                     aria-hidden="true"
                     class="size-3.5 shrink-0 text-primary"
                 />
-                <span>Pastikan data akun yang kamu masukkan sudah benar.</span>
+                <span>{{ t('brand.accountNotice') }}</span>
             </div>
         </div>
     </section>

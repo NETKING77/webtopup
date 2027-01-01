@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     index,
+    refreshExchangeRate,
     save,
 } from '@/actions/App/Http/Controllers/Cms/Setting/SettingController';
 import Heading from '@/components/Heading.vue';
@@ -15,14 +16,51 @@ import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Setting } from '@/types/cms/setting';
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Tab = 'general' | 'content' | 'templates' | 'transfer' | 'maintenance';
 
+interface ExchangeRateInfo {
+    usd_to_idr: number;
+    source: 'auto' | 'manual' | 'fallback';
+    mode: 'auto' | 'manual';
+    manual_rate: number;
+    updated_at: string | null;
+}
+
 defineProps<{
     settingRecord: Setting | null;
+    exchangeRateInfo?: ExchangeRateInfo;
 }>();
+
+const isRefreshingRate = ref(false);
+
+const handleRefreshRate = () => {
+    isRefreshingRate.value = true;
+    router.post(
+        refreshExchangeRate.url(),
+        {},
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.fire({
+                    icon: 'success',
+                    title: 'Kurs USD berhasil diperbarui.',
+                });
+            },
+            onError: () => {
+                toast.fire({
+                    icon: 'error',
+                    title: 'Gagal memperbarui kurs USD.',
+                });
+            },
+            onFinish: () => {
+                isRefreshingRate.value = false;
+            },
+        },
+    );
+};
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {
@@ -170,7 +208,10 @@ usePageBreadcrumbs(breadcrumbItems);
                 <GeneralInformationTab
                     v-if="activeTab === 'general'"
                     :setting="settingRecord?.value"
+                    :exchange-rate-info="exchangeRateInfo"
+                    :is-refreshing-rate="isRefreshingRate"
                     :errors="errors"
+                    @refresh-rate="handleRefreshRate"
                 />
 
                 <ContentPagesTab

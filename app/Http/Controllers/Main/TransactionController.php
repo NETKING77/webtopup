@@ -33,14 +33,14 @@ class TransactionController extends Controller
         if ($request->has('reference')) {
             $reference = $request->input('reference');
             if (! is_string($reference) || trim($reference) === '') {
-                return back()->withErrors(['reference' => 'Nomor referensi tidak valid.'])->withInput();
+                return back()->withErrors(['reference' => __('storefront.reference_invalid')])->withInput();
             }
 
             $order = Order::where('reference', trim($reference))->first();
 
             // Check if order exists
             if (! $order) {
-                return back()->withErrors(['reference' => 'Pesanan dengan nomor referensi tersebut tidak ditemukan.'])->withInput();
+                return back()->withErrors(['reference' => __('storefront.order_not_found')])->withInput();
             }
 
             return redirect(transactionUrl($order));
@@ -282,13 +282,13 @@ class TransactionController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->withErrors(['error' => 'Terjadi gangguan saat memproses pesanan. Silakan coba lagi.'])->withInput();
+            return back()->withErrors(['error' => __('storefront.checkout_error')])->withInput();
         } catch (\Throwable $e) {
             Log::error('Checkout transaction unexpected error', [
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->withErrors(['error' => 'Terjadi gangguan saat memproses pesanan. Silakan coba lagi.'])->withInput();
+            return back()->withErrors(['error' => __('storefront.checkout_error')])->withInput();
         }
     }
 
@@ -306,7 +306,7 @@ class TransactionController extends Controller
                 && $order->payment_status === PaymentStatusEnum::PENDING
                 && (! $order->payment->expired_at || $order->payment->expired_at->isFuture()),
             403,
-            'Bukti pembayaran sudah tidak dapat diperbarui.'
+            __('storefront.payment_proof_locked')
         );
 
         $action->handle($order, $request->validated());

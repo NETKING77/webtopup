@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayoutState } from '@/composables/useMainLayout';
 import { cn } from '@/lib/utils';
 import {
@@ -59,6 +60,7 @@ const props = withDefaults(
 );
 
 const page = usePage();
+const { t } = useLocale();
 const isEnabled = computed(() => Boolean(page.props.features?.ai_support));
 const storeName = computed(() => page.props.setting?.title || 'GGStore.Id');
 
@@ -104,8 +106,8 @@ const welcomeMessage = computed<SupportMessageItem>(() => ({
     id: 0,
     sender_type: 'ai',
     role: 'model',
-    sender_name: 'Asisten AI',
-    text: `Halo! Saya asisten AI ${storeName.value}. Ada yang bisa saya bantu seputar top up, pembayaran, atau cek status pesanan?`,
+    sender_name: t('aiSupport.assistantName'),
+    text: t('aiSupport.welcomeMessage', { store: storeName.value }),
 }));
 
 const displayedMessages = computed<SupportMessageItem[]>(() => [
@@ -119,17 +121,17 @@ const conversationStatus = computed<ConversationStatus>(
 
 const headerSubtitle = computed(() => {
     if (conversationStatus.value === 'waiting_cs') {
-        return 'Menunggu CS bergabung...';
+        return t('aiSupport.waitingCsSubtitle');
     }
     if (conversationStatus.value === 'cs_active') {
         return conversation.value?.assigned_admin_name
-            ? `CS Online • ${conversation.value.assigned_admin_name}`
-            : 'CS Online';
+            ? `${t('aiSupport.csOnline')} • ${conversation.value.assigned_admin_name}`
+            : t('aiSupport.csOnline');
     }
     if (conversationStatus.value === 'closed') {
-        return 'Sesi selesai';
+        return t('aiSupport.sessionEnded');
     }
-    return 'Aktif 24/7';
+    return t('aiSupport.active247');
 });
 
 const inputPlaceholder = computed(() => {
@@ -137,19 +139,19 @@ const inputPlaceholder = computed(() => {
         conversationStatus.value === 'waiting_cs' ||
         conversationStatus.value === 'cs_active'
     ) {
-        return 'Tulis pesan untuk CS...';
+        return t('aiSupport.placeholderCs');
     }
     if (conversationStatus.value === 'closed') {
-        return 'Tulis pesan untuk mulai chat baru...';
+        return t('aiSupport.placeholderClosed');
     }
-    return 'Tulis pertanyaan Anda...';
+    return t('aiSupport.placeholderAi');
 });
 
-const quickPrompts = [
-    'Bagaimana cara top up?',
-    'Bagaimana cara cek transaksi?',
-    'Metode pembayaran apa saja yang tersedia?',
-];
+const quickPrompts = computed(() => [
+    t('aiSupport.quickPrompt1'),
+    t('aiSupport.quickPrompt2'),
+    t('aiSupport.quickPrompt3'),
+]);
 
 const remainingQuickPrompts = computed(() => {
     if (conversationStatus.value !== 'ai') {
@@ -162,7 +164,7 @@ const remainingQuickPrompts = computed(() => {
             .map((msg) => msg.text.trim().toLowerCase()),
     );
 
-    return quickPrompts.filter(
+    return quickPrompts.value.filter(
         (prompt) => !asked.has(prompt.trim().toLowerCase()),
     );
 });
@@ -437,9 +439,7 @@ const sendMessage = async (textOverride?: string) => {
             id: errorMsgId,
             sender_type: 'ai',
             role: 'model',
-            text:
-                fallbackReply ||
-                'Maaf, asisten AI sedang sibuk. Silakan tekan tombol Hubungkan ke CS di bawah untuk bantuan langsung.',
+            text: fallbackReply || t('aiSupport.busyFallback'),
         });
 
         if (conversationStatus.value === 'ai') {
@@ -495,7 +495,7 @@ const connectToCs = async () => {
             id: tempIdCounter--,
             sender_type: 'system',
             role: 'model',
-            text: 'Gagal menghubungkan ke CS. Silakan coba lagi sebentar.',
+            text: t('aiSupport.connectFailed'),
         });
     } finally {
         isEscalating.value = false;
@@ -775,12 +775,12 @@ onUnmounted(() => {
                                 aria-hidden="true"
                                 class="size-3.5 shrink-0"
                             />
-                            <span>Chat Baru</span>
+                            <span>{{ t('aiSupport.newChat') }}</span>
                         </button>
 
                         <button
                             type="button"
-                            aria-label="Tutup chat"
+                            :aria-label="t('aiSupport.closeChat')"
                             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/5 text-white/80 transition-colors hover:bg-white/10 hover:text-white active:scale-95 sm:h-8 sm:w-8"
                             @click="isOpen = false"
                         >
@@ -802,7 +802,7 @@ onUnmounted(() => {
                             class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-400"
                         ></span>
                         <span class="min-w-0 truncate text-amber-300/90">
-                            Menunggu CS bergabung di chat ini...
+                            {{ t('aiSupport.waitingCsBanner') }}
                         </span>
                     </template>
                     <template v-else>
@@ -810,7 +810,8 @@ onUnmounted(() => {
                             class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"
                         ></span>
                         <span class="min-w-0 truncate text-emerald-300/90">
-                            Terhubung dengan CS{{
+                            {{ t('aiSupport.connectedCsBanner')
+                            }}{{
                                 conversation?.assigned_admin_name
                                     ? ` • ${conversation.assigned_admin_name}`
                                     : ''
@@ -933,7 +934,9 @@ onUnmounted(() => {
                                             <Headphones
                                                 class="size-3.5 shrink-0"
                                             />
-                                            <span>Hubungkan ke CS</span>
+                                            <span>{{
+                                                t('aiSupport.connectToCs')
+                                            }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -949,9 +952,9 @@ onUnmounted(() => {
                             aria-live="polite"
                             class="flex w-full justify-start"
                         >
-                            <span class="sr-only"
-                                >Asisten sedang mengetik...</span
-                            >
+                            <span class="sr-only">{{
+                                t('aiSupport.typingSrOnly')
+                            }}</span>
                             <div class="flex items-end gap-2">
                                 <div
                                     aria-hidden="true"
@@ -1018,7 +1021,7 @@ onUnmounted(() => {
                             maxlength="500"
                             :placeholder="inputPlaceholder"
                             :disabled="isSending || isEscalating"
-                            aria-label="Tulis pesan Anda"
+                            :aria-label="t('aiSupport.inputAria')"
                             class="ai-support-input w-full min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/60 disabled:cursor-not-allowed sm:text-sm"
                         />
                         <button
@@ -1026,7 +1029,7 @@ onUnmounted(() => {
                             :disabled="
                                 isSending || isEscalating || !input.trim()
                             "
-                            aria-label="Kirim pesan"
+                            :aria-label="t('aiSupport.sendAria')"
                             :class="
                                 cn(
                                     'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-all active:scale-90 sm:h-8 sm:w-8',
@@ -1061,7 +1064,9 @@ onUnmounted(() => {
                     isOpen ? 'ai-support-trigger--open hidden sm:flex' : 'flex',
                 )
             "
-            :aria-label="isOpen ? 'Tutup CS' : 'Buka CS'"
+            :aria-label="
+                isOpen ? t('aiSupport.closeCs') : t('aiSupport.openCs')
+            "
             @pointerdown="handleTriggerPointerDown"
             @dragstart.prevent
             @click="handleTriggerClick"

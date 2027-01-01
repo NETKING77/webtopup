@@ -3,6 +3,7 @@ import { check } from '@/actions/App/Http/Controllers/Main/TransactionController
 import StatusBadge from '@/components/transaction/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import { useSwal } from '@/composables/useSwal';
 import MainLayout from '@/layouts/MainLayout.vue';
@@ -27,6 +28,7 @@ const form = useForm({
 const page = usePage();
 const setting = page.props.setting;
 const { toast } = useSwal();
+const { locale, t } = useLocale();
 
 const handleSearch = () => {
     if (!form.reference) {
@@ -37,7 +39,7 @@ const handleSearch = () => {
         onError: () => {
             toast.fire({
                 icon: 'error',
-                title: 'Transaksi tidak ditemukan. Silakan periksa kembali nomor Invoice kamu.',
+                title: t('transaction.notFoundToast'),
             });
         },
     });
@@ -47,13 +49,13 @@ const handleSearch = () => {
 <template>
     <div class="flex flex-1 flex-col">
         <Head>
-            <title>Cek Transaksi</title>
+            <title>{{ t('transaction.checkPageTitle') }}</title>
             <component :is="'script'" type="application/ld+json">
                 {{
                     JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'WebPage',
-                        name: 'Cek Transaksi',
+                        name: t('transaction.checkPageTitle'),
                         description: `Cek status transaksi top up game Anda di ${setting?.title}. Masukkan nomor transaksi untuk melihat detail pesanan Anda.`,
                         url: check().url,
                     })
@@ -69,12 +71,12 @@ const handleSearch = () => {
                 <h1
                     class="mb-2 text-xl font-bold text-foreground sm:text-2xl md:text-3xl"
                 >
-                    Cek Invoice Kamu dengan Mudah dan Cepat
+                    {{ t('transaction.checkHeroTitle') }}
                 </h1>
                 <p
                     class="mb-6 text-sm text-muted-foreground sm:mb-8 sm:text-base"
                 >
-                    Lihat detail pembelian kamu menggunakan nomor Invoice.
+                    {{ t('transaction.checkHeroSubtitle') }}
                 </p>
 
                 <!-- Search Form -->
@@ -84,13 +86,15 @@ const handleSearch = () => {
                     <h2
                         class="mb-4 text-left text-sm font-semibold text-foreground"
                     >
-                        Cari detail pembelian kamu disini!
+                        {{ t('transaction.checkFormTitle') }}
                     </h2>
                     <div class="flex flex-col gap-2 sm:flex-row">
                         <Input
                             v-model="form.reference"
-                            aria-label="Nomor Invoice atau Order ID"
-                            placeholder="Masukkan Invoice / Order ID Kamu Disini (Contoh: TRX-20250907-00002)"
+                            :aria-label="t('transaction.checkInputAria')"
+                            :placeholder="
+                                t('transaction.checkInputPlaceholder')
+                            "
                             class="w-full sm:flex-1"
                             @keyup.enter="handleSearch"
                         />
@@ -98,7 +102,7 @@ const handleSearch = () => {
                             class="w-full bg-primary hover:bg-primary/90 sm:w-auto"
                             @click="handleSearch"
                         >
-                            Cek Invoice
+                            {{ t('transaction.checkButton') }}
                         </Button>
                     </div>
                 </div>
@@ -108,10 +112,10 @@ const handleSearch = () => {
                     <h2
                         class="mb-3 text-lg font-bold text-foreground sm:mb-4 sm:text-xl"
                     >
-                        Transaksi Real-Time
+                        {{ t('transaction.realtimeTitle') }}
                     </h2>
                     <p class="mb-4 text-xs text-muted-foreground sm:text-sm">
-                        Berikut list Real-Time untuk pelanggan terbaru.
+                        {{ t('transaction.realtimeSubtitle') }}
                     </p>
 
                     <div
@@ -125,32 +129,32 @@ const handleSearch = () => {
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        Tanggal
+                                        {{ t('transaction.colDate') }}
                                     </th>
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        Nomor Invoice
+                                        {{ t('transaction.colInvoice') }}
                                     </th>
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        No. Identifikasi
+                                        {{ t('transaction.colIdentifier') }}
                                     </th>
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        Harga
+                                        {{ t('transaction.colPrice') }}
                                     </th>
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        Status Pembayaran
+                                        {{ t('transaction.colPaymentStatus') }}
                                     </th>
                                     <th
                                         class="px-4 py-3 font-semibold text-foreground"
                                     >
-                                        Status Topup / Gift
+                                        {{ t('transaction.colTopupStatus') }}
                                     </th>
                                 </tr>
                             </thead>
@@ -163,7 +167,7 @@ const handleSearch = () => {
                                     <td class="px-4 py-3 text-muted-foreground">
                                         {{
                                             dayjs(order.created_at)
-                                                .locale('id')
+                                                .locale(locale)
                                                 .format('DD MMM YYYY, HH:mm')
                                         }}
                                     </td>
@@ -212,8 +216,12 @@ const handleSearch = () => {
                                             >
                                                 {{
                                                     order.submited.gift_send
-                                                        ? 'Sukses'
-                                                        : 'Dalam Proses'
+                                                        ? t(
+                                                              'transaction.statusSuccess',
+                                                          )
+                                                        : t(
+                                                              'transaction.statusProcessing',
+                                                          )
                                                 }}
                                             </span>
                                         </div>

@@ -48,6 +48,8 @@ class SaveSettingRequest extends FormRequest
             'value.maintenance_title' => 'nullable|string',
             'value.maintenance_description' => 'nullable|string',
             'value.maintenance_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
+            'value.currency_rate_mode' => 'nullable|in:auto,manual',
+            'value.currency_usd_rate' => 'nullable|numeric|min:1000|max:1000000',
         ];
     }
 
@@ -63,6 +65,8 @@ class SaveSettingRequest extends FormRequest
             'value.social_instagram' => 'link Instagram',
             'value.social_facebook' => 'link Facebook',
             'value.social_x' => 'link X',
+            'value.currency_rate_mode' => 'mode kurs USD',
+            'value.currency_usd_rate' => 'kurs manual USD ke IDR',
         ];
     }
 }

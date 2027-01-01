@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const setting = page.props.setting;
+const { t } = useLocale();
 </script>
 
 <template>
@@ -24,7 +26,10 @@ const setting = page.props.setting;
         </div>
 
         <h1 class="mb-4 text-2xl font-bold text-foreground sm:text-3xl">
-            {{ setting?.maintenance_title || 'Sistem Sedang Maintenance' }}
+            {{
+                setting?.maintenance_title ||
+                t('legal.maintenanceTitleFallback')
+            }}
         </h1>
 
         <div
@@ -32,7 +37,7 @@ const setting = page.props.setting;
             v-html="
                 sanitizeHtml(
                     setting?.maintenance_description ||
-                        '<p>Mohon maaf, saat ini sistem sedang dalam perbaikan rutin. Silakan kembali lagi nanti.</p>',
+                        t('legal.maintenanceDescFallback'),
                 )
             "
         ></div>

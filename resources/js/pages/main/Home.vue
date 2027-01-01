@@ -3,6 +3,7 @@ import { index } from '@/actions/App/Http/Controllers/Main/HomeController';
 import trendingFlameIcon from '@/assets/icons/trending-flame.svg';
 import BrandCard from '@/components/BrandCard.vue';
 import HeroBanner from '@/components/HeroBanner.vue';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import MainLayout from '@/layouts/MainLayout.vue';
 import { PaginationItem } from '@/types';
@@ -37,6 +38,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const { t } = useLocale();
 const setting = computed(() => page.props.setting);
 const activeSearch = computed(() => (props.search ?? '').trim());
 
@@ -185,11 +187,10 @@ onUnmounted(() => {
                                 decoding="async"
                                 class="size-5 shrink-0 object-contain sm:size-5.5"
                             />
-                            <span>TRENDING</span>
+                            <span>{{ t('home.trending') }}</span>
                         </h2>
                         <p class="pl-7 text-xs text-muted-foreground sm:pl-7.5">
-                            Berikut adalah beberapa produk yang paling populer
-                            saat ini.
+                            {{ t('home.trendingSubtitle') }}
                         </p>
                     </div>
                     <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
@@ -213,13 +214,17 @@ onUnmounted(() => {
                         <h2
                             class="text-lg font-semibold tracking-wide text-foreground uppercase"
                         >
-                            Hasil pencarian untuk "{{ activeSearch }}"
+                            {{
+                                t('home.searchResultsFor', {
+                                    query: activeSearch,
+                                })
+                            }}
                         </h2>
                         <Link
                             :href="index().url"
                             class="text-sm font-medium text-primary hover:underline"
                         >
-                            Reset pencarian
+                            {{ t('home.resetSearch') }}
                         </Link>
                     </div>
 
@@ -228,13 +233,13 @@ onUnmounted(() => {
                         v-else-if="categories.length > 0"
                         role="tablist"
                         aria-orientation="horizontal"
-                        aria-label="Kategori produk"
+                        :aria-label="t('home.categoriesAria')"
                         class="mb-6 flex items-center gap-2"
                     >
                         <button
                             v-if="canScrollLeft"
                             type="button"
-                            aria-label="Geser kategori ke kiri"
+                            :aria-label="t('home.scrollLeft')"
                             class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
                             @click="scrollCategories('left')"
                         >
@@ -259,7 +264,7 @@ onUnmounted(() => {
                                         : 'border border-border/60 bg-muted text-foreground/85 hover:bg-accent hover:text-foreground'
                                 "
                             >
-                                <span>Semua</span>
+                                <span>{{ t('home.all') }}</span>
                             </Link>
 
                             <Link
@@ -296,7 +301,7 @@ onUnmounted(() => {
                         <button
                             v-if="canScrollRight"
                             type="button"
-                            aria-label="Geser kategori ke kanan"
+                            :aria-label="t('home.scrollRight')"
                             class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
                             @click="scrollCategories('right')"
                         >
@@ -310,23 +315,25 @@ onUnmounted(() => {
                         class="rounded-xl border border-border/60 bg-card px-6 py-12 text-center"
                     >
                         <p class="text-base font-semibold text-foreground">
-                            Produk tidak ditemukan
+                            {{ t('home.productNotFound') }}
                         </p>
                         <p class="mt-1 text-sm text-muted-foreground">
                             <template v-if="activeSearch">
-                                Tidak ada game atau produk yang cocok dengan "{{
-                                    activeSearch
-                                }}".
+                                {{
+                                    t('home.noSearchMatch', {
+                                        query: activeSearch,
+                                    })
+                                }}
                             </template>
                             <template v-else>
-                                Belum ada produk tersedia pada kategori ini.
+                                {{ t('home.noCategoryProducts') }}
                             </template>
                         </p>
                         <Link
                             :href="index().url"
                             class="bg-button-gradient mt-4 inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                         >
-                            Lihat semua produk
+                            {{ t('home.viewAllProducts') }}
                         </Link>
                     </div>
 
@@ -368,8 +375,8 @@ onUnmounted(() => {
                                     <span>
                                         {{
                                             loading
-                                                ? 'Memuat...'
-                                                : 'Tampilkan Lainnya...'
+                                                ? t('home.loading')
+                                                : t('home.showMore')
                                         }}
                                     </span>
                                 </button>

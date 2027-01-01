@@ -52,7 +52,7 @@ class StoreTransactionRequest extends FormRequest
 
         if (! $product->brand || ! $product->brand->status || ($product->brand->category && ! $product->brand->category->status)) {
             throw ValidationException::withMessages([
-                'product_id' => 'Produk atau brand sedang tidak aktif.',
+                'product_id' => __('storefront.product_inactive'),
             ]);
         }
 
@@ -62,7 +62,7 @@ class StoreTransactionRequest extends FormRequest
         if (Str::contains(strtolower($product->brand->name), 'mobile legend')) {
             if (! filled($this->account_id) || ! filled($this->server_id)) {
                 throw ValidationException::withMessages([
-                    'account_id' => 'ID game dan server wajib diisi.',
+                    'account_id' => __('storefront.game_account_required'),
                 ]);
             }
 
@@ -74,8 +74,8 @@ class StoreTransactionRequest extends FormRequest
 
             if (! $resolve['status']) {
                 $message = ($resolve['error_type'] ?? null) === 'service_unavailable'
-                    ? 'Pengecekan ID game sementara tidak tersedia. Silakan coba lagi nanti.'
-                    : 'ID game atau server tidak valid.';
+                    ? __('storefront.game_check_unavailable')
+                    : __('storefront.game_account_invalid');
 
                 throw ValidationException::withMessages([
                     'account_id' => $message,

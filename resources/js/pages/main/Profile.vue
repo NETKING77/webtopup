@@ -3,6 +3,7 @@ import DepositTab from '@/components/profile/DepositTab.vue';
 import PasswordTab from '@/components/profile/PasswordTab.vue';
 import ProfileTab from '@/components/profile/ProfileTab.vue';
 import TransactionTab from '@/components/profile/TransactionTab.vue';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import MainLayout from '@/layouts/MainLayout.vue';
 import { PaginationItem } from '@/types';
@@ -27,11 +28,12 @@ defineProps<{
 }>();
 
 const activeTab = ref<Tab>('profile');
+const { t } = useLocale();
 </script>
 
 <template>
     <div class="flex flex-1 flex-col">
-        <Head title="Profil" />
+        <Head :title="t('profile.pageTitle')" />
 
         <!-- Main Content -->
         <main class="flex-1">
@@ -39,7 +41,7 @@ const activeTab = ref<Tab>('profile');
                 <h1
                     class="mb-5 text-xl font-bold text-foreground sm:mb-6 sm:text-2xl"
                 >
-                    Profil Saya
+                    {{ t('profile.myProfile') }}
                 </h1>
 
                 <div class="grid gap-4 sm:gap-6 md:grid-cols-4">
@@ -70,7 +72,7 @@ const activeTab = ref<Tab>('profile');
                                         aria-hidden="true"
                                         class="h-4 w-4 shrink-0 md:h-5 md:w-5"
                                     />
-                                    Profil
+                                    {{ t('profile.tabProfile') }}
                                 </button>
 
                                 <button
@@ -92,7 +94,7 @@ const activeTab = ref<Tab>('profile');
                                         aria-hidden="true"
                                         class="h-4 w-4 shrink-0 md:h-5 md:w-5"
                                     />
-                                    Kata Sandi
+                                    {{ t('profile.tabPassword') }}
                                 </button>
 
                                 <button
@@ -114,7 +116,7 @@ const activeTab = ref<Tab>('profile');
                                         aria-hidden="true"
                                         class="h-4 w-4 shrink-0 md:h-5 md:w-5"
                                     />
-                                    Transaksi
+                                    {{ t('profile.tabTransactions') }}
                                 </button>
 
                                 <!-- <button

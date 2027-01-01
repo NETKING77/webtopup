@@ -46,6 +46,14 @@ export type AppPageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
     name: string;
+    locale?: 'id' | 'en';
+    currency?: 'IDR' | 'USD';
+    exchange_rate?: {
+        usd_to_idr: number;
+        source: 'auto' | 'manual' | 'fallback';
+        mode: 'auto' | 'manual';
+        updated_at: string | null;
+    };
     quote?: { message: string; author: string } | null;
     auth: Auth;
     setting: SettingValue;

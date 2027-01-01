@@ -2,7 +2,8 @@
 import { checkVoucher as checkVoucherRoute } from '@/actions/App/Http/Controllers/Main/TransactionController';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatCurrency } from '@/lib/utils';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { PPOBProductDataItem } from '@/types/cms/ppob';
 import axios from 'axios';
 import {
@@ -71,6 +72,8 @@ const localDiscountAmount = ref(0);
 const isCheckingVoucher = ref(false);
 const localAppliedVoucherCode = ref<string | null>(null);
 const isMobileExpanded = ref(false);
+const { t } = useLocale();
+const { isUsd, formatPrice, formatIdr } = useCurrency();
 
 const effectiveDiscount = computed(() =>
     props.showVoucher ? localDiscountAmount.value : props.discountAmount,
@@ -86,7 +89,7 @@ const paymentName = computed(() => {
     if (!props.selectedPayment) return null;
 
     if (props.paymentType === 'manual') {
-        return props.manualBank.name || 'Transfer Manual';
+        return props.manualBank.name || t('brand.manualTransfer');
     }
 
     return (
@@ -120,7 +123,7 @@ const checkVoucher = async () => {
     if (!voucherCode.value) return;
 
     if (!props.selectedProduct) {
-        voucherError.value = 'Pilih produk terlebih dahulu';
+        voucherError.value = t('brand.selectProductFirst');
         return;
     }
 
@@ -144,7 +147,7 @@ const checkVoucher = async () => {
         }
     } catch (error: any) {
         voucherError.value =
-            error.response?.data?.message || 'Voucher tidak valid';
+            error.response?.data?.message || t('brand.invalidPromo');
         localDiscountAmount.value = 0;
         localAppliedVoucherCode.value = null;
         emit('voucher-removed');
@@ -185,7 +188,7 @@ watch(
             v-if="!selectedProduct"
             class="mb-2.5 flex h-12 items-center justify-center rounded-lg border border-dashed border-border/80 bg-background/40 px-3 text-center text-xs text-muted-foreground"
         >
-            Belum ada item produk yang dipilih.
+            {{ t('brand.emptySummary') }}
         </div>
 
         <!-- Selected Product Expandable Summary -->
@@ -196,16 +199,20 @@ watch(
                 class="mb-2.5 space-y-2 rounded-lg border border-border/60 bg-background/70 p-3 text-xs"
             >
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-muted-foreground">Metode Pembayaran</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.paymentMethod')
+                    }}</span>
                     <span class="truncate font-semibold text-foreground">
-                        {{ paymentName || 'Belum dipilih' }}
+                        {{ paymentName || t('brand.notSelected') }}
                     </span>
                 </div>
 
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-muted-foreground">Harga</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.price')
+                    }}</span>
                     <span class="font-medium text-foreground">
-                        Rp {{ formatCurrency(selectedProduct.sell_price) }}
+                        {{ formatPrice(selectedProduct.sell_price) }}
                     </span>
                 </div>
 
@@ -213,9 +220,9 @@ watch(
                     v-if="effectiveVoucherCode && effectiveDiscount > 0"
                     class="flex items-center justify-between gap-2 text-success"
                 >
-                    <span class="font-medium">Diskon</span>
+                    <span class="font-medium">{{ t('brand.discount') }}</span>
                     <span class="font-semibold">
-                        -Rp {{ formatCurrency(effectiveDiscount) }}
+                        {{ formatPrice(-effectiveDiscount) }}
                     </span>
                 </div>
 
@@ -223,19 +230,37 @@ watch(
                     v-if="paymentFee > 0"
                     class="flex items-center justify-between gap-2"
                 >
-                    <span class="text-muted-foreground">Biaya</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.fee')
+                    }}</span>
                     <span class="font-medium text-foreground">
-                        Rp {{ formatCurrency(paymentFee) }}
+                        {{ formatPrice(paymentFee) }}
                     </span>
                 </div>
 
                 <div
-                    class="flex items-center justify-between border-t border-dashed border-border/70 pt-2 text-sm font-bold"
+                    class="space-y-1 border-t border-dashed border-border/70 pt-2"
                 >
-                    <span class="text-foreground">Total Pembayaran</span>
-                    <span class="text-primary">
-                        Rp {{ formatCurrency(totalAmount) }}
-                    </span>
+                    <div
+                        class="flex items-center justify-between text-sm font-bold"
+                    >
+                        <span class="text-foreground">{{
+                            t('brand.totalPayment')
+                        }}</span>
+                        <span class="text-primary">
+                            {{ formatPrice(totalAmount) }}
+                        </span>
+                    </div>
+                    <p
+                        v-if="isUsd"
+                        class="text-right text-[11px] font-medium text-muted-foreground"
+                    >
+                        {{
+                            t('brand.actualChargeIdr', {
+                                amount: formatIdr(totalAmount),
+                            })
+                        }}
+                    </p>
                 </div>
             </div>
 
@@ -260,15 +285,23 @@ watch(
                             {{ selectedProduct.name }}
                         </div>
                         <div class="truncate text-[11px] text-muted-foreground">
-                            {{ paymentName || 'Ketuk untuk rincian' }}
+                            {{ paymentName || t('brand.tapForDetails') }}
                         </div>
                     </div>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-1.5">
-                    <span class="text-sm font-bold text-primary">
-                        Rp {{ formatCurrency(totalAmount) }}
-                    </span>
+                    <div class="flex flex-col items-end">
+                        <span class="text-sm font-bold text-primary">
+                            {{ formatPrice(totalAmount) }}
+                        </span>
+                        <span
+                            v-if="isUsd"
+                            class="text-[10px] leading-tight text-muted-foreground"
+                        >
+                            {{ formatIdr(totalAmount) }}
+                        </span>
+                    </div>
                     <ChevronUp
                         aria-hidden="true"
                         class="size-4 text-muted-foreground transition-transform duration-200"
@@ -286,7 +319,9 @@ watch(
         >
             <Loader2 v-if="isLoading" class="size-4 animate-spin" />
             <ShoppingBag v-else class="size-4" />
-            <span>{{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}</span>
+            <span>{{
+                isLoading ? t('brand.processing') : t('brand.orderNow')
+            }}</span>
         </Button>
     </div>
 
@@ -314,7 +349,7 @@ watch(
                 <h3
                     class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
                 >
-                    Kode Promo
+                    {{ t('brand.stepPromo') }}
                 </h3>
             </div>
 
@@ -329,8 +364,8 @@ watch(
                         </div>
                         <Input
                             v-model="voucherCode"
-                            aria-label="Kode voucher"
-                            placeholder="Ketik Kode Promo Kamu"
+                            :aria-label="t('brand.promoAria')"
+                            :placeholder="t('brand.promoPlaceholder')"
                             class="h-9 rounded-lg border-border bg-input pl-9 text-xs"
                             :disabled="!!localAppliedVoucherCode"
                             @keyup.enter="checkVoucher"
@@ -348,7 +383,7 @@ watch(
                             aria-hidden="true"
                             class="size-4 animate-spin"
                         />
-                        <span v-else>Gunakan</span>
+                        <span v-else>{{ t('brand.apply') }}</span>
                     </Button>
                     <Button
                         v-else
@@ -357,7 +392,7 @@ watch(
                         class="h-9 text-xs font-semibold"
                         @click="removeVoucher"
                     >
-                        Hapus
+                        {{ t('brand.remove') }}
                     </Button>
                 </div>
                 <div role="status" aria-live="polite">
@@ -371,8 +406,11 @@ watch(
                         v-if="localAppliedVoucherCode"
                         class="mt-2 text-xs text-success"
                     >
-                        Voucher berhasil digunakan! Hemat Rp
-                        {{ formatCurrency(localDiscountAmount) }}
+                        {{
+                            t('brand.voucherAppliedShort', {
+                                amount: formatPrice(localDiscountAmount),
+                            })
+                        }}
                     </p>
                 </div>
             </div>
@@ -386,7 +424,7 @@ watch(
             <div
                 class="flex h-[98px] items-center justify-center px-4 text-center text-muted-foreground"
             >
-                Belum ada item produk yang dipilih.
+                {{ t('brand.emptySummary') }}
             </div>
         </div>
 
@@ -417,9 +455,11 @@ watch(
 
             <div class="space-y-2 text-xs">
                 <div class="flex justify-between gap-3">
-                    <span class="text-muted-foreground">Harga</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.price')
+                    }}</span>
                     <span class="font-medium text-foreground">
-                        Rp {{ formatCurrency(selectedProduct.sell_price) }}
+                        {{ formatPrice(selectedProduct.sell_price) }}
                     </span>
                 </div>
 
@@ -427,33 +467,51 @@ watch(
                     v-if="effectiveVoucherCode && effectiveDiscount > 0"
                     class="flex justify-between gap-3 text-success"
                 >
-                    <span class="font-medium">Diskon</span>
+                    <span class="font-medium">{{ t('brand.discount') }}</span>
                     <span class="font-semibold">
-                        -Rp {{ formatCurrency(effectiveDiscount) }}
+                        {{ formatPrice(-effectiveDiscount) }}
                     </span>
                 </div>
 
                 <div v-if="paymentName" class="flex justify-between gap-3">
-                    <span class="text-muted-foreground">Metode Pembayaran</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.paymentMethod')
+                    }}</span>
                     <span class="text-right font-medium text-foreground">
                         {{ paymentName }}
                     </span>
                 </div>
 
                 <div v-if="paymentFee > 0" class="flex justify-between gap-3">
-                    <span class="text-muted-foreground">Biaya</span>
+                    <span class="text-muted-foreground">{{
+                        t('brand.fee')
+                    }}</span>
                     <span class="font-medium text-foreground">
-                        Rp {{ formatCurrency(paymentFee) }}
+                        {{ formatPrice(paymentFee) }}
                     </span>
                 </div>
 
-                <div class="border-t border-dashed border-border/70 pt-2.5">
+                <div
+                    class="space-y-1 border-t border-dashed border-border/70 pt-2.5"
+                >
                     <div class="flex justify-between text-base font-bold">
-                        <span class="text-foreground">Total Pembayaran</span>
+                        <span class="text-foreground">{{
+                            t('brand.totalPayment')
+                        }}</span>
                         <span class="text-primary">
-                            Rp {{ formatCurrency(totalAmount) }}
+                            {{ formatPrice(totalAmount) }}
                         </span>
                     </div>
+                    <p
+                        v-if="isUsd"
+                        class="text-right text-[11px] font-medium text-muted-foreground"
+                    >
+                        {{
+                            t('brand.actualChargeIdr', {
+                                amount: formatIdr(totalAmount),
+                            })
+                        }}
+                    </p>
                 </div>
             </div>
         </div>
@@ -466,7 +524,9 @@ watch(
         >
             <Loader2 v-if="isLoading" class="size-4 animate-spin" />
             <ShoppingBag v-else class="size-4" />
-            <span>{{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}</span>
+            <span>{{
+                isLoading ? t('brand.processing') : t('brand.orderNow')
+            }}</span>
         </Button>
     </div>
 </template>

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLocale } from '@/composables/useLocale';
 import { Info } from 'lucide-vue-next';
 import InputError from '../InputError.vue';
+
+const { t } = useLocale();
 
 withDefaults(
     defineProps<{
@@ -39,7 +42,7 @@ const emit = defineEmits<{
                 {{ stepNumber }}
             </div>
             <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
-                Detail Kontak
+                {{ t('brand.stepContact') }}
             </h2>
         </div>
 
@@ -50,12 +53,12 @@ const emit = defineEmits<{
                         for="name"
                         class="text-xs font-medium text-foreground"
                     >
-                        Nama
+                        {{ t('brand.name') }}
                     </Label>
                     <Input
                         id="name"
                         :model-value="name"
-                        placeholder="Nama lengkap"
+                        :placeholder="t('brand.fullNamePlaceholder')"
                         class="mt-1.5 h-9 rounded-lg border-border bg-input px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                         @update:model-value="
                             emit('update:name', String($event))
@@ -69,7 +72,7 @@ const emit = defineEmits<{
                         for="email"
                         class="text-xs font-medium text-foreground"
                     >
-                        Email
+                        {{ t('brand.email') }}
                     </Label>
                     <Input
                         id="email"
@@ -87,7 +90,7 @@ const emit = defineEmits<{
 
             <div class="flex flex-col gap-1.5">
                 <Label for="phone" class="text-xs font-medium text-foreground">
-                    No. WhatsApp
+                    {{ t('brand.whatsapp') }}
                 </Label>
                 <div class="flex w-full items-stretch">
                     <span
@@ -124,7 +127,7 @@ const emit = defineEmits<{
                 </div>
                 <InputError :message="formErrors.phone" />
                 <span class="text-[11px] text-muted-foreground italic">
-                    **Nomor ini akan dihubungi jika terjadi masalah
+                    {{ t('brand.phoneHint') }}
                 </span>
             </div>
 
@@ -132,7 +135,7 @@ const emit = defineEmits<{
                 class="flex items-center gap-2 rounded-lg bg-storefront-card-header/80 px-3.5 py-2.5 text-xs text-card-foreground"
             >
                 <Info aria-hidden="true" class="size-4 shrink-0 text-primary" />
-                <span>Bukti transaksi akan dikirim ke email di atas</span>
+                <span>{{ t('brand.receiptEmailHint') }}</span>
             </p>
         </div>
     </section>

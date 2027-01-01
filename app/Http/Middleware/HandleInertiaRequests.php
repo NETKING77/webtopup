@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Menu\Menu;
+use App\Services\ExchangeRateService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -51,6 +52,10 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(
+        public ExchangeRateService $exchangeRateService,
+    ) {}
 
     /**
      * Invalidate cached auth payload and bump client once-prop version for a user.
@@ -131,9 +136,21 @@ class HandleInertiaRequests extends Middleware
             $quote = ['message' => trim($message), 'author' => trim($author)];
         }
 
+        $locale = (string) $request->attributes->get('locale', app()->getLocale());
+        $currency = (string) $request->attributes->get('currency', 'IDR');
+        $exchangeRate = $this->exchangeRateService->getUsdToIdrRate();
+
         return [
             ...parent::share($request),
             'name' => $publicSetting['title'] ?? null,
+            'locale' => $locale,
+            'currency' => $currency,
+            'exchange_rate' => [
+                'usd_to_idr' => $exchangeRate['usd_to_idr'],
+                'source' => $exchangeRate['source'],
+                'mode' => $exchangeRate['mode'],
+                'updated_at' => $exchangeRate['updated_at'],
+            ],
             'quote' => $quote,
             'auth' => Inertia::once(function () use ($user, $isCmsScope, $globalVer) {
                 if (! $user) {

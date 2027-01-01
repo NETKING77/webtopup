@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { terms as termsRoute } from '@/actions/App/Http/Controllers/Main/ContentController';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayout } from '@/composables/useMainLayout';
 import { sanitizeHtml } from '@/lib/sanitize';
 import MainLayout from '@/layouts/MainLayout.vue';
@@ -17,6 +18,7 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const { t } = useLocale();
 const setting = computed(() => page.props.setting);
 const content = computed(() => props.terms ?? setting.value?.terms ?? '');
 </script>
@@ -24,13 +26,13 @@ const content = computed(() => props.terms ?? setting.value?.terms ?? '');
 <template>
     <div class="flex flex-1 flex-col">
         <Head>
-            <title>Syarat & Ketentuan</title>
+            <title>{{ t('legal.terms') }}</title>
             <component :is="'script'" type="application/ld+json">
                 {{
                     JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'WebPage',
-                        name: 'Syarat & Ketentuan',
+                        name: t('legal.terms'),
                         description: `Syarat & Ketentuan ${setting?.title}. Baca ketentuan penggunaan layanan kami untuk pengalaman transaksi yang aman dan nyaman.`,
                         url: termsRoute().url,
                     })
@@ -46,7 +48,7 @@ const content = computed(() => props.terms ?? setting.value?.terms ?? '');
                 <h1
                     class="mb-5 text-xl font-bold text-foreground sm:mb-6 sm:text-2xl md:text-3xl"
                 >
-                    Syarat & Ketentuan
+                    {{ t('legal.terms') }}
                 </h1>
 
                 <div

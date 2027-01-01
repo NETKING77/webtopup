@@ -1,15 +1,64 @@
 <script setup lang="ts">
 import ImageUploadPreview from '@/components/ImageUploadPreview.vue';
 import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { formatCurrency } from '@/lib/utils';
 import { type SettingValue } from '@/types/cms/setting';
+import { RefreshCw } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
-defineProps<{
+interface ExchangeRateInfo {
+    usd_to_idr: number;
+    source: 'auto' | 'manual' | 'fallback';
+    mode: 'auto' | 'manual';
+    manual_rate: number;
+    updated_at: string | null;
+}
+
+const props = defineProps<{
     setting?: SettingValue;
+    exchangeRateInfo?: ExchangeRateInfo;
+    isRefreshingRate?: boolean;
     errors: Record<string, string>;
 }>();
+
+const emit = defineEmits<{
+    'refresh-rate': [];
+}>();
+
+const rateMode = ref<'auto' | 'manual'>(
+    props.setting?.currency_rate_mode === 'manual' ? 'manual' : 'auto',
+);
+
+watch(
+    () => props.setting?.currency_rate_mode,
+    (next) => {
+        if (next === 'auto' || next === 'manual') {
+            rateMode.value = next;
+        }
+    },
+);
+
+const rateSourceLabel = computed(() => {
+    const source = props.exchangeRateInfo?.source;
+    if (source === 'auto') {
+        return 'Otomatis (API)';
+    }
+    if (source === 'fallback') {
+        return 'Fallback Manual (API tidak tersedia)';
+    }
+    return 'Manual';
+});
 </script>
 
 <template>
@@ -71,6 +120,96 @@ defineProps<{
                 rows="3"
             />
             <InputError :message="errors['value.footer_description']" />
+        </div>
+
+        <div class="space-y-4 border-t pt-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-medium text-foreground">
+                        Kurs Mata Uang (IDR &harr; USD)
+                    </h3>
+                    <p class="text-xs text-muted-foreground">
+                        Atur konversi estimasi harga USD di storefront. Mode
+                        Otomatis mengambil kurs harian dari API publik dan
+                        otomatis menggunakan kurs manual sebagai cadangan jika
+                        API gagal.
+                    </p>
+                </div>
+
+                <Button
+                    v-if="rateMode === 'auto'"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    :disabled="isRefreshingRate"
+                    @click="emit('refresh-rate')"
+                >
+                    <RefreshCw
+                        class="mr-2 size-3.5"
+                        :class="{ 'animate-spin': isRefreshingRate }"
+                    />
+                    Perbarui Kurs Sekarang
+                </Button>
+            </div>
+
+            <div
+                v-if="exchangeRateInfo"
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-muted/40 px-3.5 py-2.5 text-xs"
+            >
+                <span class="font-medium text-foreground">
+                    Kurs aktif: 1 USD = Rp
+                    {{ formatCurrency(exchangeRateInfo.usd_to_idr) }}
+                </span>
+                <span class="text-muted-foreground">
+                    Sumber: {{ rateSourceLabel }}
+                </span>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="currency_rate_mode">Mode Kurs USD</Label>
+                    <input
+                        type="hidden"
+                        name="value[currency_rate_mode]"
+                        :value="rateMode"
+                    />
+                    <Select v-model="rateMode">
+                        <SelectTrigger id="currency_rate_mode">
+                            <SelectValue placeholder="Pilih mode kurs" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="auto">
+                                Otomatis (API Publik + Fallback Manual)
+                            </SelectItem>
+                            <SelectItem value="manual">
+                                Manual (Tetap)
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <InputError :message="errors['value.currency_rate_mode']" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="currency_usd_rate">
+                        Kurs Manual / Fallback (1 USD dalam IDR)
+                    </Label>
+                    <Input
+                        id="currency_usd_rate"
+                        type="number"
+                        step="1"
+                        min="1000"
+                        max="1000000"
+                        name="value[currency_usd_rate]"
+                        :default-value="
+                            setting?.currency_usd_rate ??
+                            exchangeRateInfo?.manual_rate ??
+                            16000
+                        "
+                        placeholder="16000"
+                    />
+                    <InputError :message="errors['value.currency_usd_rate']" />
+                </div>
+            </div>
         </div>
 
         <div class="space-y-4 border-t pt-6">

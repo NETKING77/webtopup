@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useLocale } from '@/composables/useLocale';
 import AuthBase from '@/layouts/AuthLayout.vue';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
@@ -21,6 +22,7 @@ defineProps<{
 }>();
 
 const page = usePage();
+const { t } = useLocale();
 const googleOAuthEnabled = computed(() =>
     Boolean(page.props.features?.google_oauth),
 );
@@ -32,11 +34,8 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
 </script>
 
 <template>
-    <AuthBase
-        title="Masuk ke akun Anda"
-        description="Masukkan email dan kata sandi Anda di bawah ini untuk masuk"
-    >
-        <Head title="Masuk" />
+    <AuthBase :title="t('auth.loginTitle')" :description="t('auth.loginDesc')">
+        <Head :title="t('auth.loginHead')" />
 
         <div
             v-if="status"
@@ -54,7 +53,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
         >
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="email">Alamat Email</Label>
+                    <Label for="email">{{ t('auth.emailAddress') }}</Label>
                     <Input
                         id="email"
                         type="email"
@@ -63,7 +62,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                         autofocus
                         :tabindex="1"
                         autocomplete="email"
-                        placeholder="email@contoh.com"
+                        :placeholder="t('auth.emailPlaceholder')"
                     />
                     <InputError :message="errors.email" />
                 </div>
@@ -72,14 +71,14 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                     <div
                         class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"
                     >
-                        <Label for="password">Kata Sandi</Label>
+                        <Label for="password">{{ t('auth.password') }}</Label>
                         <TextLink
                             v-if="canResetPassword"
                             :href="request()"
                             class="text-sm"
                             :tabindex="5"
                         >
-                            Lupa kata sandi?
+                            {{ t('auth.forgotPasswordLink') }}
                         </TextLink>
                     </div>
                     <Input
@@ -89,7 +88,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                         required
                         :tabindex="2"
                         autocomplete="current-password"
-                        placeholder="Kata sandi"
+                        :placeholder="t('auth.passwordPlaceholder')"
                     />
                     <InputError :message="errors.password" />
                 </div>
@@ -97,7 +96,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                 <div class="flex items-center justify-between">
                     <Label for="remember" class="flex items-center space-x-3">
                         <Checkbox id="remember" name="remember" :tabindex="3" />
-                        <span>Ingat saya</span>
+                        <span>{{ t('auth.rememberMe') }}</span>
                     </Label>
                 </div>
 
@@ -123,7 +122,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                     data-test="login-button"
                 >
                     <Spinner v-if="processing" />
-                    Masuk
+                    {{ t('auth.loginButton') }}
                 </Button>
 
                 <template v-if="googleOAuthEnabled">
@@ -132,7 +131,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                         <span
                             class="bg-background px-2 text-xs text-muted-foreground uppercase"
                         >
-                            atau
+                            {{ t('auth.or') }}
                         </span>
                         <span class="w-full border-t border-border"></span>
                     </div>
@@ -144,7 +143,7 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                                     d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.74 4.35-5.27 4.35-3.17 0-5.76-2.63-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.78 4.1 14.68 3.2 12.17 3.2 7.11 3.2 3 7.31 3 12.5s4.11 9.3 9.17 9.3c5.29 0 8.8-3.72 8.8-8.95 0-.6-.06-1.15-.16-1.75z"
                                 />
                             </svg>
-                            Lanjutkan dengan Google
+                            {{ t('auth.continueWithGoogle') }}
                         </a>
                     </Button>
                 </template>
@@ -154,8 +153,10 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                 class="text-center text-sm text-muted-foreground"
                 v-if="canRegister"
             >
-                Belum punya akun?
-                <TextLink :href="register()" :tabindex="5">Daftar</TextLink>
+                {{ t('auth.noAccount') }}
+                <TextLink :href="register()" :tabindex="5">{{
+                    t('auth.registerLink')
+                }}</TextLink>
             </div>
         </Form>
     </AuthBase>

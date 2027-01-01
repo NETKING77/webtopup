@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import StatusBadge from '@/components/transaction/StatusBadge.vue';
-import { formatCurrency } from '@/lib/utils';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { OrderDataItem } from '@/types/cms/main';
 
 defineProps<{
     order: OrderDataItem;
     mlAccountNickname?: string;
 }>();
+
+const { t } = useLocale();
+const { isUsd, formatPrice, formatIdr } = useCurrency();
 </script>
 
 <template>
@@ -14,13 +18,15 @@ defineProps<{
         class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
     >
         <h2 class="mb-4 text-base font-bold text-foreground sm:text-lg">
-            Detail Pesanan
+            {{ t('transaction.orderDetailsTitle') }}
         </h2>
 
         <div class="space-y-4">
             <!-- Order Reference -->
             <div>
-                <p class="text-xs text-muted-foreground">Nomor Pesanan</p>
+                <p class="text-xs text-muted-foreground">
+                    {{ t('transaction.orderNumber') }}
+                </p>
                 <p
                     class="font-mono text-sm font-medium break-all text-foreground"
                 >
@@ -44,7 +50,7 @@ defineProps<{
                         {{ order?.product?.name }}
                     </p>
                     <p class="mt-1 text-sm font-bold text-primary">
-                        {{ formatCurrency(order.amount) }}
+                        {{ formatPrice(order.amount) }}
                     </p>
                 </div>
             </div>
@@ -52,19 +58,25 @@ defineProps<{
             <!-- Account Details -->
             <div class="space-y-2 rounded-lg bg-muted/50 p-3">
                 <div>
-                    <p class="text-xs text-muted-foreground">ID Akun</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.accountId') }}
+                    </p>
                     <p class="font-medium break-all text-foreground">
                         {{ order.submited.account_id }}
                     </p>
                 </div>
                 <div v-if="order.submited.server_id">
-                    <p class="text-xs text-muted-foreground">Server</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.server') }}
+                    </p>
                     <p class="font-medium break-words text-foreground">
                         {{ order.submited.server_id }}
                     </p>
                 </div>
                 <div v-if="mlAccountNickname">
-                    <p class="text-xs text-muted-foreground">Username</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.username') }}
+                    </p>
                     <p class="font-medium break-words text-foreground">
                         {{ mlAccountNickname }}
                     </p>
@@ -74,19 +86,25 @@ defineProps<{
             <!-- Contact Info -->
             <div class="space-y-2">
                 <div>
-                    <p class="text-xs text-muted-foreground">Nama</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.name') }}
+                    </p>
                     <p class="text-sm break-words text-foreground">
                         {{ order.name }}
                     </p>
                 </div>
                 <div>
-                    <p class="text-xs text-muted-foreground">No. WhatsApp</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.whatsapp') }}
+                    </p>
                     <p class="text-sm break-all text-foreground">
                         {{ order.phone }}
                     </p>
                 </div>
                 <div v-if="order.email">
-                    <p class="text-xs text-muted-foreground">Email</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.email') }}
+                    </p>
                     <p class="text-sm break-all text-foreground">
                         {{ order.email }}
                     </p>
@@ -96,33 +114,51 @@ defineProps<{
             <!-- Price Breakdown -->
             <div class="space-y-2 border-t border-border/50 pt-3">
                 <div class="flex justify-between text-sm">
-                    <span class="text-muted-foreground">Harga Produk</span>
+                    <span class="text-muted-foreground">{{
+                        t('transaction.productPrice')
+                    }}</span>
                     <span class="text-foreground">
-                        {{ formatCurrency(order.amount) }}
+                        {{ formatPrice(order.amount) }}
                     </span>
                 </div>
                 <div v-if="order.fee > 0" class="flex justify-between text-sm">
-                    <span class="text-muted-foreground">Biaya Admin</span>
+                    <span class="text-muted-foreground">{{
+                        t('transaction.adminFee')
+                    }}</span>
                     <span class="text-foreground">
-                        {{ formatCurrency(order.fee) }}
+                        {{ formatPrice(order.fee) }}
                     </span>
                 </div>
                 <div
                     v-if="order.discount_amount > 0"
                     class="flex justify-between text-sm"
                 >
-                    <span class="text-muted-foreground">Diskon/Voucher</span>
+                    <span class="text-muted-foreground">{{
+                        t('transaction.discountVoucher')
+                    }}</span>
                     <span class="text-foreground">
-                        {{ formatCurrency(order.discount_amount) }}
+                        {{ formatPrice(-order.discount_amount) }}
                     </span>
                 </div>
-                <div
-                    class="flex justify-between border-t border-border/50 pt-2"
-                >
-                    <span class="font-medium text-foreground">Total</span>
-                    <span class="text-lg font-bold text-primary">
-                        {{ formatCurrency(order.total_amount) }}
-                    </span>
+                <div class="space-y-1 border-t border-border/50 pt-2">
+                    <div class="flex justify-between">
+                        <span class="font-medium text-foreground">{{
+                            t('transaction.total')
+                        }}</span>
+                        <span class="text-lg font-bold text-primary">
+                            {{ formatPrice(order.total_amount) }}
+                        </span>
+                    </div>
+                    <p
+                        v-if="isUsd"
+                        class="text-right text-xs text-muted-foreground"
+                    >
+                        {{
+                            t('transaction.actualChargeIdr', {
+                                amount: formatIdr(order.total_amount),
+                            })
+                        }}
+                    </p>
                 </div>
             </div>
 
@@ -130,7 +166,7 @@ defineProps<{
             <div class="space-y-2 border-t border-border/50 pt-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm text-muted-foreground">
-                        Status Pembayaran
+                        {{ t('transaction.paymentStatus') }}
                     </span>
                     <StatusBadge
                         :status="order.payment_status"
@@ -142,7 +178,7 @@ defineProps<{
                     v-if="order.product?.provider === 'digiflazz'"
                 >
                     <span class="text-sm text-muted-foreground">
-                        Status Top Up
+                        {{ t('transaction.topupStatus') }}
                     </span>
                     <StatusBadge :status="order.topup_status" type="topup" />
                 </div>
@@ -151,7 +187,7 @@ defineProps<{
                     v-else
                 >
                     <span class="text-sm text-muted-foreground">
-                        Status Gift / Topup
+                        {{ t('transaction.giftTopupStatus') }}
                     </span>
                     <span
                         class="inline-flex w-fit items-center rounded-md px-2.5 py-1 text-xs font-semibold"
@@ -163,7 +199,9 @@ defineProps<{
                         }"
                     >
                         {{
-                            order.submited.gift_send ? 'Sukses' : 'Dalam Proses'
+                            order.submited.gift_send
+                                ? t('transaction.statusSuccess')
+                                : t('transaction.statusProcessing')
                         }}
                     </span>
                 </div>

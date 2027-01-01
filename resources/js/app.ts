@@ -2,14 +2,17 @@ import '../css/app.css';
 
 import { createInertiaApp, usePage } from '@inertiajs/vue3';
 import { putConfig, renderApp } from '@inertiaui/modal-vue';
-import dayjs from 'dayjs';
+import 'dayjs/locale/en';
 import 'dayjs/locale/id';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp } from 'vue';
 import { initializeTheme } from './composables/useAppearance';
+import { initializeCurrency } from './composables/useCurrency';
+import { initializeLocale } from './composables/useLocale';
 
-dayjs.locale('id');
+initializeLocale();
+initializeCurrency();
 
 const defaultAppName = import.meta.env.VITE_APP_NAME || 'GGStore.Id';
 

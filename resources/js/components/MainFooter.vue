@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppearance } from '@/composables/useAppearance';
 import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
+import { useLocale } from '@/composables/useLocale';
 import { useMainLayoutState } from '@/composables/useMainLayout';
 import { cn } from '@/lib/utils';
 import { home, login, privacyPolicy, terms } from '@/routes';
@@ -28,6 +29,7 @@ import {
 
 const page = usePage();
 const { appearance, updateAppearance } = useAppearance();
+const { t } = useLocale();
 const mainLayoutState = useMainLayoutState();
 
 const footerLogo = computed(
@@ -314,7 +316,7 @@ onUnmounted(() => {
                             <h3
                                 class="text-sm leading-6 font-semibold text-primary"
                             >
-                                Peta Situs
+                                {{ t('footer.sitemap') }}
                             </h3>
                             <ul role="list" class="mt-5 space-y-3.5 text-sm">
                                 <li>
@@ -323,7 +325,7 @@ onUnmounted(() => {
                                         prefetch
                                         class="text-secondary-foreground/85 transition-colors hover:text-primary"
                                     >
-                                        Beranda
+                                        {{ t('footer.home') }}
                                     </Link>
                                 </li>
                                 <li>
@@ -331,7 +333,7 @@ onUnmounted(() => {
                                         :href="login().url"
                                         class="text-secondary-foreground/85 transition-colors hover:text-primary"
                                     >
-                                        Masuk
+                                        {{ t('footer.login') }}
                                     </Link>
                                 </li>
                                 <li>
@@ -340,7 +342,7 @@ onUnmounted(() => {
                                         prefetch
                                         class="text-secondary-foreground/85 transition-colors hover:text-primary"
                                     >
-                                        Cek Transaksi
+                                        {{ t('footer.checkTransaction') }}
                                     </Link>
                                 </li>
                             </ul>
@@ -351,7 +353,7 @@ onUnmounted(() => {
                             <h3
                                 class="text-sm leading-6 font-semibold text-primary"
                             >
-                                Dukungan
+                                {{ t('footer.support') }}
                             </h3>
                             <ul role="list" class="mt-5 space-y-3.5 text-sm">
                                 <li>
@@ -388,7 +390,7 @@ onUnmounted(() => {
                             <h3
                                 class="text-sm leading-6 font-semibold text-primary"
                             >
-                                Legalitas
+                                {{ t('footer.legal') }}
                             </h3>
                             <ul role="list" class="mt-5 space-y-3.5 text-sm">
                                 <li>
@@ -397,7 +399,7 @@ onUnmounted(() => {
                                         prefetch
                                         class="text-secondary-foreground/85 transition-colors hover:text-primary"
                                     >
-                                        Kebijakan Privasi
+                                        {{ t('footer.privacyPolicy') }}
                                     </Link>
                                 </li>
                                 <li>
@@ -406,7 +408,7 @@ onUnmounted(() => {
                                         prefetch
                                         class="text-secondary-foreground/85 transition-colors hover:text-primary"
                                     >
-                                        Syarat & Ketentuan
+                                        {{ t('footer.terms') }}
                                     </Link>
                                 </li>
                             </ul>
@@ -420,15 +422,15 @@ onUnmounted(() => {
                 >
                     <p class="text-xs leading-5 text-muted-foreground">
                         &copy; {{ new Date().getFullYear() }}
-                        {{ page.props.name || 'GGStore.Id' }}. Hak cipta
-                        dilindungi.
+                        {{ page.props.name || 'GGStore.Id' }}.
+                        {{ t('footer.rightsReserved') }}
                     </p>
 
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
-                                aria-label="Ubah tema"
+                                :aria-label="t('footer.changeTheme')"
                                 class="relative inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <Sun
@@ -437,7 +439,9 @@ onUnmounted(() => {
                                 <Moon
                                     class="absolute size-[1.15rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"
                                 />
-                                <span class="sr-only">Ubah tema</span>
+                                <span class="sr-only">{{
+                                    t('footer.changeTheme')
+                                }}</span>
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -450,7 +454,7 @@ onUnmounted(() => {
                                 @click="updateAppearance('light')"
                             >
                                 <Sun class="mr-2 size-4" />
-                                <span>Terang</span>
+                                <span>{{ t('header.themeLight') }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 :class="
@@ -461,7 +465,7 @@ onUnmounted(() => {
                                 @click="updateAppearance('dark')"
                             >
                                 <Moon class="mr-2 size-4" />
-                                <span>Gelap</span>
+                                <span>{{ t('header.themeDark') }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 :class="
@@ -472,7 +476,7 @@ onUnmounted(() => {
                                 @click="updateAppearance('system')"
                             >
                                 <Monitor class="mr-2 size-4" />
-                                <span>Sistem</span>
+                                <span>{{ t('header.themeSystem') }}</span>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -490,7 +494,7 @@ onUnmounted(() => {
                 ref="placeholderTriggerRef"
                 type="button"
                 draggable="false"
-                aria-label="Buka CS"
+                :aria-label="t('footer.openCs')"
                 :style="placeholderBubbleStyle"
                 :class="
                     cn(

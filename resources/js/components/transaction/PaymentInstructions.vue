@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { useCurrency } from '@/composables/useCurrency';
+import { useLocale } from '@/composables/useLocale';
 import { useSwal } from '@/composables/useSwal';
-import { formatCurrency } from '@/lib/utils';
 import { PaymentDataItem } from '@/types/cms/main';
 import { useForm, usePage } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
@@ -19,6 +20,8 @@ const props = defineProps<{
 const page = usePage();
 const setting = page.props.setting;
 const { toast } = useSwal();
+const { locale, t } = useLocale();
+const { isUsd, formatPrice, formatIdr } = useCurrency();
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const uploadForm = useForm({
@@ -30,7 +33,7 @@ const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast.fire({
         icon: 'success',
-        title: 'Berhasil disalin!',
+        title: t('transaction.copiedToast'),
     });
 };
 
@@ -45,7 +48,7 @@ const uploadProof = () => {
     if (!uploadForm.image) {
         toast.fire({
             icon: 'error',
-            title: 'Pilih file terlebih dahulu',
+            title: t('transaction.selectFileFirst'),
         });
         return;
     }
@@ -57,13 +60,13 @@ const uploadProof = () => {
             uploadForm.reset('image');
             toast.fire({
                 icon: 'success',
-                title: 'Bukti transfer berhasil diunggah!',
+                title: t('transaction.proofUploadSuccess'),
             });
         },
         onError: () => {
             toast.fire({
                 icon: 'error',
-                title: 'Gagal mengunggah bukti transfer',
+                title: t('transaction.proofUploadFailed'),
             });
         },
     });
@@ -75,7 +78,7 @@ const uploadProof = () => {
         class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
     >
         <h2 class="mb-4 text-base font-bold text-foreground sm:text-lg">
-            Instruksi Pembayaran
+            {{ t('transaction.paymentInstructionsTitle') }}
         </h2>
 
         <!-- Midtrans Bank Transfer -->
@@ -88,7 +91,7 @@ const uploadProof = () => {
         >
             <div class="space-y-3 rounded-lg bg-muted/50 p-4">
                 <p class="text-sm text-muted-foreground">
-                    Transfer ke Virtual Account:
+                    {{ t('transaction.transferToVa') }}
                 </p>
                 <div
                     v-if="payment.account_code"
@@ -96,7 +99,7 @@ const uploadProof = () => {
                 >
                     <div class="min-w-0">
                         <p class="text-xs text-muted-foreground">
-                            Kode Perusahaan / Biller Code
+                            {{ t('transaction.companyCode') }}
                         </p>
                         <p
                             class="text-lg font-bold break-all text-foreground sm:text-xl"
@@ -109,7 +112,7 @@ const uploadProof = () => {
                         variant="outline"
                         size="sm"
                         class="shrink-0"
-                        aria-label="Salin kode perusahaan"
+                        :aria-label="t('transaction.copyCompanyCode')"
                         @click="copyToClipboard(payment.account_code)"
                     >
                         <Copy aria-hidden="true" class="h-4 w-4" />
@@ -131,7 +134,7 @@ const uploadProof = () => {
                         variant="outline"
                         size="sm"
                         class="shrink-0"
-                        aria-label="Salin nomor Virtual Account"
+                        :aria-label="t('transaction.copyVaNumber')"
                         @click="copyToClipboard(payment.account_number)"
                     >
                         <Copy aria-hidden="true" class="h-4 w-4" />
@@ -140,9 +143,21 @@ const uploadProof = () => {
             </div>
 
             <div class="rounded-lg bg-muted/50 p-4">
-                <p class="mb-2 text-sm text-muted-foreground">Total Bayar:</p>
+                <p class="mb-2 text-sm text-muted-foreground">
+                    {{ t('transaction.totalToPay') }}
+                </p>
                 <p class="text-2xl font-bold text-primary">
-                    {{ formatCurrency(totalAmount) }}
+                    {{ formatPrice(totalAmount) }}
+                </p>
+                <p
+                    v-if="isUsd"
+                    class="mt-1 text-xs font-medium text-muted-foreground"
+                >
+                    {{
+                        t('transaction.actualTransferIdr', {
+                            amount: formatIdr(totalAmount),
+                        })
+                    }}
                 </p>
             </div>
 
@@ -160,12 +175,12 @@ const uploadProof = () => {
                     <p
                         class="text-[11px] font-bold tracking-wider uppercase opacity-80 sm:text-xs"
                     >
-                        Batas Waktu Pembayaran
+                        {{ t('transaction.paymentDeadline') }}
                     </p>
                     <p class="text-base font-black tabular-nums sm:text-xl">
                         {{
                             dayjs(payment.expired_at)
-                                .locale('id')
+                                .locale(locale)
                                 .format('DD MMM YYYY, HH:mm')
                         }}
                     </p>
@@ -189,9 +204,21 @@ const uploadProof = () => {
             </div>
 
             <div class="rounded-lg bg-muted/50 p-4">
-                <p class="mb-2 text-sm text-muted-foreground">Total Bayar:</p>
+                <p class="mb-2 text-sm text-muted-foreground">
+                    {{ t('transaction.totalToPay') }}
+                </p>
                 <p class="text-2xl font-bold text-primary">
-                    {{ formatCurrency(totalAmount) }}
+                    {{ formatPrice(totalAmount) }}
+                </p>
+                <p
+                    v-if="isUsd"
+                    class="mt-1 text-xs font-medium text-muted-foreground"
+                >
+                    {{
+                        t('transaction.actualTransferIdr', {
+                            amount: formatIdr(totalAmount),
+                        })
+                    }}
                 </p>
             </div>
 
@@ -209,12 +236,12 @@ const uploadProof = () => {
                     <p
                         class="text-[11px] font-bold tracking-wider uppercase opacity-80 sm:text-xs"
                     >
-                        Batas Waktu Pembayaran
+                        {{ t('transaction.paymentDeadline') }}
                     </p>
                     <p class="text-base font-black tabular-nums sm:text-xl">
                         {{
                             dayjs(payment.expired_at)
-                                .locale('id')
+                                .locale(locale)
                                 .format('DD MMM YYYY, HH:mm')
                         }}
                     </p>
@@ -222,12 +249,12 @@ const uploadProof = () => {
             </div>
 
             <div class="rounded-lg bg-blue-500/10 p-3 text-xs text-blue-600">
-                <p class="font-medium">Cara Bayar:</p>
+                <p class="font-medium">{{ t('transaction.howToPay') }}</p>
                 <ol class="mt-2 ml-4 list-decimal space-y-1">
-                    <li>Buka aplikasi e-wallet atau mobile banking</li>
-                    <li>Pilih menu Scan QR</li>
-                    <li>Scan QR Code di atas</li>
-                    <li>Konfirmasi pembayaran</li>
+                    <li>{{ t('transaction.qrisStep1') }}</li>
+                    <li>{{ t('transaction.qrisStep2') }}</li>
+                    <li>{{ t('transaction.qrisStep3') }}</li>
+                    <li>{{ t('transaction.qrisStep4') }}</li>
                 </ol>
             </div>
         </div>
@@ -243,7 +270,7 @@ const uploadProof = () => {
                 class="rounded-lg bg-muted/50 p-4"
             >
                 <p class="mb-2 text-sm text-muted-foreground">
-                    Transfer ke Virtual Account (Kasera Pay):
+                    {{ t('transaction.transferToVaKasera') }}
                 </p>
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -261,7 +288,7 @@ const uploadProof = () => {
                         variant="outline"
                         size="sm"
                         class="shrink-0"
-                        aria-label="Salin nomor Virtual Account"
+                        :aria-label="t('transaction.copyVaNumber')"
                         @click="copyToClipboard(payment.account_number)"
                     >
                         <Copy aria-hidden="true" class="h-4 w-4" />
@@ -270,9 +297,21 @@ const uploadProof = () => {
             </div>
 
             <div class="rounded-lg bg-muted/50 p-4">
-                <p class="mb-2 text-sm text-muted-foreground">Total Bayar:</p>
+                <p class="mb-2 text-sm text-muted-foreground">
+                    {{ t('transaction.totalToPay') }}
+                </p>
                 <p class="text-2xl font-bold text-primary">
-                    {{ formatCurrency(totalAmount) }}
+                    {{ formatPrice(totalAmount) }}
+                </p>
+                <p
+                    v-if="isUsd"
+                    class="mt-1 text-xs font-medium text-muted-foreground"
+                >
+                    {{
+                        t('transaction.actualTransferIdr', {
+                            amount: formatIdr(totalAmount),
+                        })
+                    }}
                 </p>
             </div>
 
@@ -286,14 +325,13 @@ const uploadProof = () => {
                         <ExternalLink class="mr-2 h-4 w-4" />
                         {{
                             payment.payment_type === 'qris'
-                                ? 'Buka QRIS & Bayar di Kasera Pay'
-                                : 'Buka Halaman Pembayaran Kasera Pay'
+                                ? t('transaction.openKaseraQris')
+                                : t('transaction.openKaseraPayment')
                         }}
                     </a>
                 </Button>
                 <p class="text-center text-xs text-muted-foreground">
-                    Halaman pembayaran resmi Kasera Pay akan menampilkan QRIS /
-                    instruksi VA lengkap secara real-time.
+                    {{ t('transaction.kaseraHint') }}
                 </p>
             </div>
 
@@ -311,12 +349,12 @@ const uploadProof = () => {
                     <p
                         class="text-[11px] font-bold tracking-wider uppercase opacity-80 sm:text-xs"
                     >
-                        Batas Waktu Pembayaran
+                        {{ t('transaction.paymentDeadline') }}
                     </p>
                     <p class="text-base font-black tabular-nums sm:text-xl">
                         {{
                             dayjs(payment.expired_at)
-                                .locale('id')
+                                .locale(locale)
                                 .format('DD MMM YYYY, HH:mm')
                         }}
                     </p>
@@ -331,11 +369,13 @@ const uploadProof = () => {
                 v-if="setting.manual_transfer_type === 'rekening'"
             >
                 <p class="mb-2 text-sm text-muted-foreground">
-                    Transfer ke Rekening:
+                    {{ t('transaction.transferToAccount') }}
                 </p>
                 <div class="space-y-2">
                     <div>
-                        <p class="text-xs text-muted-foreground">Bank:</p>
+                        <p class="text-xs text-muted-foreground">
+                            {{ t('transaction.bank') }}
+                        </p>
                         <p class="text-lg font-bold text-foreground">
                             {{ payment.channel.toUpperCase() }}
                         </p>
@@ -343,7 +383,7 @@ const uploadProof = () => {
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-xs text-muted-foreground">
-                                Nomor Rekening:
+                                {{ t('transaction.accountNumber') }}
                             </p>
                             <p
                                 class="text-lg font-bold break-all text-foreground sm:text-xl"
@@ -356,14 +396,16 @@ const uploadProof = () => {
                             variant="outline"
                             size="sm"
                             class="shrink-0"
-                            aria-label="Salin nomor rekening"
+                            :aria-label="t('transaction.copyAccountNumber')"
                             @click="copyToClipboard(payment.account_number)"
                         >
                             <Copy aria-hidden="true" class="h-4 w-4" />
                         </Button>
                     </div>
                     <div>
-                        <p class="text-xs text-muted-foreground">Atas Nama:</p>
+                        <p class="text-xs text-muted-foreground">
+                            {{ t('transaction.accountName') }}
+                        </p>
                         <p class="font-medium text-foreground">
                             {{ payment.account_code }}
                         </p>
@@ -376,10 +418,12 @@ const uploadProof = () => {
                 v-else-if="setting.manual_transfer_type === 'qris'"
             >
                 <p class="mb-2 text-sm text-muted-foreground">
-                    Scan QR Code untuk Bayar:
+                    {{ t('transaction.scanQrToPay') }}
                 </p>
                 <div>
-                    <p class="text-xs text-muted-foreground">Atas Nama:</p>
+                    <p class="text-xs text-muted-foreground">
+                        {{ t('transaction.accountName') }}
+                    </p>
                     <p class="font-medium text-foreground">
                         {{ payment.account_code }}
                     </p>
@@ -394,15 +438,29 @@ const uploadProof = () => {
             </div>
 
             <div class="rounded-lg bg-muted/50 p-4">
-                <p class="mb-2 text-sm text-muted-foreground">Total Bayar:</p>
+                <p class="mb-2 text-sm text-muted-foreground">
+                    {{ t('transaction.totalToPay') }}
+                </p>
                 <p class="text-2xl font-bold text-primary">
-                    {{ formatCurrency(totalAmount) }}
+                    {{ formatPrice(totalAmount) }}
+                </p>
+                <p
+                    v-if="isUsd"
+                    class="mt-1 text-xs font-medium text-muted-foreground"
+                >
+                    {{
+                        t('transaction.actualTransferIdr', {
+                            amount: formatIdr(totalAmount),
+                        })
+                    }}
                 </p>
             </div>
 
             <!-- Upload Proof -->
             <div v-if="updateUrl" class="space-y-2">
-                <Label for="payment-proof-upload">Unggah Bukti Transfer</Label>
+                <Label for="payment-proof-upload">{{
+                    t('transaction.uploadProofLabel')
+                }}</Label>
                 <div class="flex flex-col gap-2 sm:flex-row">
                     <input
                         id="payment-proof-upload"
@@ -422,7 +480,7 @@ const uploadProof = () => {
                             {{
                                 uploadForm.image
                                     ? uploadForm.image.name
-                                    : 'Pilih File'
+                                    : t('transaction.chooseFile')
                             }}
                         </span>
                     </Button>
@@ -431,21 +489,21 @@ const uploadProof = () => {
                         :disabled="!uploadForm.image"
                         @click="uploadProof"
                     >
-                        Unggah
+                        {{ t('transaction.upload') }}
                     </Button>
                 </div>
                 <p class="text-xs text-muted-foreground">
-                    Format: JPG, PNG. Maks. 2MB
+                    {{ t('transaction.proofFormatHint') }}
                 </p>
             </div>
 
             <div v-if="payment.image" class="space-y-1">
                 <p class="text-sm text-muted-foreground">
-                    Bukti transfer yang sudah diunggah:
+                    {{ t('transaction.uploadedProof') }}
                 </p>
                 <img
                     :src="payment.image"
-                    alt="Bukti Transfer"
+                    :alt="t('transaction.proofAlt')"
                     class="h-48 w-full rounded-lg border border-border object-cover"
                 />
             </div>
@@ -453,10 +511,11 @@ const uploadProof = () => {
             <div
                 class="rounded-lg bg-yellow-500/10 p-3 text-xs text-yellow-600"
             >
-                <p class="font-medium">⚠️ Penting:</p>
+                <p class="font-medium">
+                    ⚠️ {{ t('transaction.importantTitle') }}
+                </p>
                 <p class="mt-1">
-                    Setelah transfer, unggah bukti transfer untuk mempercepat
-                    proses verifikasi.
+                    {{ t('transaction.manualImportantNote') }}
                 </p>
             </div>
         </div>

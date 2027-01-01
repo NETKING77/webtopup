@@ -4,6 +4,7 @@ import {
     show as showBrand,
 } from '@/actions/App/Http/Controllers/Main/BrandController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/Main/HomeController';
+import LanguageCurrencyModal from '@/components/LanguageCurrencyModal.vue';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/composables/useAppearance';
 import { useInitials } from '@/composables/useInitials';
+import { useLocale } from '@/composables/useLocale';
 import { useSwal } from '@/composables/useSwal';
 import { home, login, logout as logoutRoute } from '@/routes';
 import { dashboard as cmsDashboard } from '@/routes/cms';
@@ -70,6 +72,7 @@ const mobileMenuOpen = ref(false);
 const { confirm } = useSwal();
 const { appearance, updateAppearance } = useAppearance();
 const { getInitials } = useInitials();
+const { t } = useLocale();
 
 const authUser = computed(() => page.props.auth?.user ?? null);
 const userAvatar = computed(() => {
@@ -90,20 +93,29 @@ const isAdmin = computed(() => {
     return roles.includes('superadmin') || roles.includes('admin');
 });
 
+const homePath = home().url;
+const brandPrefix = `${homePath}/brand/`;
+const transactionPath = transactionCheck().url;
+
 const currentPath = computed(() => {
     try {
         return new URL(page.url, 'http://localhost').pathname;
     } catch {
-        return '/';
+        return homePath;
     }
 });
 
 const isHomeActive = computed(
-    () => currentPath.value === '/' || currentPath.value.startsWith('/brand/'),
+    () =>
+        currentPath.value === homePath ||
+        currentPath.value === `${homePath}/` ||
+        currentPath.value.startsWith(brandPrefix),
 );
 
-const isTransactionActive = computed(() =>
-    currentPath.value.startsWith('/transaction'),
+const isTransactionActive = computed(
+    () =>
+        currentPath.value === transactionPath ||
+        currentPath.value.startsWith(`${transactionPath}/`),
 );
 
 // Reactive store branding so persistent layout updates automatically
@@ -134,7 +146,8 @@ const trimmedQuery = computed(() => searchQuery.value.trim());
 const readSearchParamFromUrl = (url: string): string => {
     try {
         const parsed = new URL(url, 'http://localhost');
-        return parsed.pathname === '/'
+        return parsed.pathname === homePath ||
+            parsed.pathname === `${homePath}/`
             ? (parsed.searchParams.get('search') ?? '').trim()
             : '';
     } catch {
@@ -358,11 +371,11 @@ watch(mobileMenuOpen, (open) => {
 const logout = () => {
     closeMobileMenu();
     confirm({
-        title: 'Apakah Anda yakin ingin keluar?',
+        title: t('header.logoutConfirmTitle'),
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, keluar',
-        cancelButtonText: 'Batal',
+        confirmButtonText: t('header.logoutConfirmYes'),
+        cancelButtonText: t('header.logoutConfirmCancel'),
     }).then((result) => {
         if (result.isConfirmed) {
             router.post(logoutRoute.url());
@@ -433,7 +446,7 @@ const logout = () => {
                             :model-value="searchQuery"
                             type="text"
                             role="combobox"
-                            aria-label="Cari game atau voucher"
+                            :aria-label="t('header.searchAriaLabel')"
                             :aria-expanded="
                                 isDropdownOpen && trimmedQuery.length > 0
                             "
@@ -445,7 +458,7 @@ const logout = () => {
                                     : undefined
                             "
                             autocomplete="off"
-                            placeholder="Cari Game atau Voucher"
+                            :placeholder="t('header.searchPlaceholder')"
                             class="h-9 w-full rounded-lg border-border/60 bg-input/80 pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                             @update:model-value="handleSearchInput"
                             @focus="handleSearchFocus"
@@ -459,7 +472,7 @@ const logout = () => {
                         <button
                             v-else-if="searchQuery.length > 0"
                             type="button"
-                            aria-label="Hapus pencarian"
+                            :aria-label="t('header.clearSearch')"
                             class="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                             @click="clearSearch"
                         >
@@ -483,7 +496,7 @@ const logout = () => {
                                 aria-hidden="true"
                                 class="size-4 animate-spin"
                             />
-                            <span>Mencari...</span>
+                            <span>{{ t('header.searching') }}</span>
                         </div>
 
                         <template v-else-if="searchResults.length > 0">
@@ -550,7 +563,11 @@ const logout = () => {
                             >
                                 <Search class="size-3.5" />
                                 <span class="truncate">
-                                    Lihat semua hasil untuk "{{ trimmedQuery }}"
+                                    {{
+                                        t('header.viewAllResults', {
+                                            query: trimmedQuery,
+                                        })
+                                    }}
                                 </span>
                             </button>
                         </template>
@@ -561,8 +578,7 @@ const logout = () => {
                             aria-live="polite"
                             class="px-4 py-3 text-sm text-muted-foreground"
                         >
-                            Gagal memuat hasil pencarian. Tekan Enter untuk
-                            mencari.
+                            {{ t('header.searchError') }}
                         </div>
 
                         <div
@@ -571,7 +587,7 @@ const logout = () => {
                             aria-live="polite"
                             class="px-4 py-4 text-center text-sm text-muted-foreground"
                         >
-                            Game atau produk tidak ditemukan
+                            {{ t('header.searchEmpty') }}
                         </div>
                     </div>
                 </div>
@@ -579,10 +595,18 @@ const logout = () => {
                 <!-- Spacer when search is hidden -->
                 <div v-else class="hidden flex-1 md:order-2 md:block"></div>
 
+                <!-- Desktop Language & Currency Switcher -->
+                <div class="hidden shrink-0 items-center md:order-3 md:flex">
+                    <LanguageCurrencyModal />
+                </div>
+
                 <!-- Mobile Action Buttons -->
                 <div
-                    class="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3 md:hidden"
+                    class="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-4 md:hidden"
                 >
+                    <!-- Mobile Language & Currency Trigger -->
+                    <LanguageCurrencyModal compact />
+
                     <!-- Mobile Search Toggle -->
                     <div v-if="showSearch" ref="mobileSearchTriggerRef">
                         <button
@@ -590,7 +614,7 @@ const logout = () => {
                             class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             :aria-expanded="mobileSearchOpen"
                             aria-controls="navbar-search-form"
-                            aria-label="Cari game atau voucher"
+                            :aria-label="t('header.searchAriaLabel')"
                             @click="toggleMobileSearch"
                         >
                             <X v-if="mobileSearchOpen" class="size-5" />
@@ -603,7 +627,7 @@ const logout = () => {
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
-                                aria-label="Menu akun"
+                                :aria-label="t('header.accountMenu')"
                                 class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/60 transition-all hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                             >
                                 <span
@@ -636,7 +660,7 @@ const logout = () => {
                                 <p
                                     class="text-xs font-medium text-muted-foreground"
                                 >
-                                    Telah masuk sebagai
+                                    {{ t('header.loggedInAs') }}
                                 </p>
                                 <p
                                     class="mt-0.5 truncate text-sm font-semibold text-foreground"
@@ -659,7 +683,7 @@ const logout = () => {
                                         <LayoutGrid
                                             class="size-4 text-primary"
                                         />
-                                        <span>Dashboard</span>
+                                        <span>{{ t('header.dashboard') }}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
@@ -672,7 +696,7 @@ const logout = () => {
                                         class="flex w-full items-center gap-3"
                                     >
                                         <User class="size-4 text-primary" />
-                                        <span>Profil</span>
+                                        <span>{{ t('header.profile') }}</span>
                                     </Link>
                                 </DropdownMenuItem>
                             </DropdownMenuGroup>
@@ -683,7 +707,7 @@ const logout = () => {
                                     @select="logout"
                                 >
                                     <LogOut class="size-4" />
-                                    <span>Keluar</span>
+                                    <span>{{ t('header.logout') }}</span>
                                 </DropdownMenuItem>
                             </div>
                         </DropdownMenuContent>
@@ -695,7 +719,7 @@ const logout = () => {
                             <button
                                 type="button"
                                 class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                aria-label="Buka menu navigasi"
+                                :aria-label="t('header.openNavMenu')"
                             >
                                 <Menu class="size-5" />
                             </button>
@@ -711,7 +735,7 @@ const logout = () => {
                                     {{ appName }}
                                 </SheetTitle>
                                 <SheetDescription class="sr-only">
-                                    Menu navigasi utama
+                                    {{ t('header.mainNavDesc') }}
                                 </SheetDescription>
                                 <Link
                                     :href="home().url"
@@ -756,7 +780,7 @@ const logout = () => {
                                         "
                                         @click="closeMobileMenu"
                                     >
-                                        <span>Topup</span>
+                                        <span>{{ t('header.topup') }}</span>
                                         <ShoppingBag class="size-4 shrink-0" />
                                     </Link>
                                     <Link
@@ -770,7 +794,9 @@ const logout = () => {
                                         "
                                         @click="closeMobileMenu"
                                     >
-                                        <span>Cek Transaksi</span>
+                                        <span>{{
+                                            t('header.checkTransaction')
+                                        }}</span>
                                         <Receipt class="size-4 shrink-0" />
                                     </Link>
                                 </div>
@@ -784,7 +810,7 @@ const logout = () => {
                                             class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
                                             @click="closeMobileMenu"
                                         >
-                                            <span>Masuk</span>
+                                            <span>{{ t('header.login') }}</span>
                                             <LogIn
                                                 class="size-4 shrink-0 text-muted-foreground"
                                             />
@@ -794,7 +820,9 @@ const logout = () => {
                                             class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-primary"
                                             @click="closeMobileMenu"
                                         >
-                                            <span>Daftar</span>
+                                            <span>{{
+                                                t('header.register')
+                                            }}</span>
                                             <UserPlus
                                                 class="size-4 shrink-0 text-muted-foreground"
                                             />
@@ -806,7 +834,7 @@ const logout = () => {
                                         class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
                                         @click="logout"
                                     >
-                                        <span>Keluar</span>
+                                        <span>{{ t('header.logout') }}</span>
                                         <LogOut class="size-4 shrink-0" />
                                     </button>
                                 </div>
@@ -818,7 +846,7 @@ const logout = () => {
                                     <p
                                         class="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                                     >
-                                        Tema Tampilan
+                                        {{ t('header.themeTitle') }}
                                     </p>
                                     <div
                                         class="grid grid-cols-3 gap-1 px-1 sm:gap-1.5"
@@ -834,7 +862,9 @@ const logout = () => {
                                             @click="updateAppearance('light')"
                                         >
                                             <Sun class="size-3.5 shrink-0" />
-                                            <span>Terang</span>
+                                            <span>{{
+                                                t('header.themeLight')
+                                            }}</span>
                                         </button>
                                         <button
                                             type="button"
@@ -847,7 +877,9 @@ const logout = () => {
                                             @click="updateAppearance('dark')"
                                         >
                                             <Moon class="size-3.5 shrink-0" />
-                                            <span>Gelap</span>
+                                            <span>{{
+                                                t('header.themeDark')
+                                            }}</span>
                                         </button>
                                         <button
                                             type="button"
@@ -862,7 +894,9 @@ const logout = () => {
                                             <Monitor
                                                 class="size-3.5 shrink-0"
                                             />
-                                            <span>Sistem</span>
+                                            <span>{{
+                                                t('header.themeSystem')
+                                            }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -875,7 +909,7 @@ const logout = () => {
 
         <!-- Bottom Row: Desktop Navigation Bar -->
         <nav
-            aria-label="Navigasi utama"
+            :aria-label="t('header.mainNavLabel')"
             class="hidden h-10 w-full border-b border-border/40 md:block"
         >
             <div
@@ -893,7 +927,7 @@ const logout = () => {
                         "
                     >
                         <ShoppingBag aria-hidden="true" class="size-4" />
-                        <span>Topup</span>
+                        <span>{{ t('header.topup') }}</span>
                         <span
                             v-if="isHomeActive"
                             class="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
@@ -911,7 +945,7 @@ const logout = () => {
                         "
                     >
                         <Receipt aria-hidden="true" class="size-4" />
-                        <span>Cek Transaksi</span>
+                        <span>{{ t('header.checkTransaction') }}</span>
                         <span
                             v-if="isTransactionActive"
                             class="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
@@ -927,14 +961,14 @@ const logout = () => {
                             class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
                         >
                             <LogIn aria-hidden="true" class="size-4" />
-                            <span>Masuk</span>
+                            <span>{{ t('header.login') }}</span>
                         </Link>
                         <Link
                             href="/register"
                             class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
                         >
                             <UserPlus aria-hidden="true" class="size-4" />
-                            <span>Daftar</span>
+                            <span>{{ t('header.register') }}</span>
                         </Link>
                     </template>
 
@@ -942,7 +976,7 @@ const logout = () => {
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
-                                aria-label="Menu akun"
+                                :aria-label="t('header.accountMenu')"
                                 class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                             >
                                 <span
@@ -978,7 +1012,7 @@ const logout = () => {
                                 <p
                                     class="text-xs font-medium text-muted-foreground"
                                 >
-                                    Telah masuk sebagai
+                                    {{ t('header.loggedInAs') }}
                                 </p>
                                 <p
                                     class="mt-0.5 truncate text-sm font-semibold text-foreground"
@@ -1001,7 +1035,7 @@ const logout = () => {
                                         <LayoutGrid
                                             class="size-4 text-primary"
                                         />
-                                        <span>Dashboard</span>
+                                        <span>{{ t('header.dashboard') }}</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
@@ -1014,7 +1048,7 @@ const logout = () => {
                                         class="flex w-full items-center gap-3"
                                     >
                                         <User class="size-4 text-primary" />
-                                        <span>Profil</span>
+                                        <span>{{ t('header.profile') }}</span>
                                     </Link>
                                 </DropdownMenuItem>
                             </DropdownMenuGroup>
@@ -1025,7 +1059,7 @@ const logout = () => {
                                     @select="logout"
                                 >
                                     <LogOut class="size-4" />
-                                    <span>Keluar</span>
+                                    <span>{{ t('header.logout') }}</span>
                                 </DropdownMenuItem>
                             </div>
                         </DropdownMenuContent>

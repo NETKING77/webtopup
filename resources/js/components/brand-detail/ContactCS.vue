@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import helpHeadsetIcon from '@/assets/icons/help-headset.svg';
+import { useLocale } from '@/composables/useLocale';
 import { sanitizeUrl } from '@/lib/sanitize';
 import { usePage } from '@inertiajs/vue3';
 import { ChevronRight } from 'lucide-vue-next';
 
 const page = usePage();
+const { t } = useLocale();
 const csLink = sanitizeUrl(
     page.props.setting?.cs,
     'https://wa.me/6285642352531',
@@ -28,9 +30,11 @@ const csLink = sanitizeUrl(
             class="size-9 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
         />
         <div class="flex min-w-0 flex-1 flex-col items-start justify-center">
-            <div class="text-sm font-bold text-foreground">Butuh Bantuan?</div>
+            <div class="text-sm font-bold text-foreground">
+                {{ t('brand.needHelp') }}
+            </div>
             <div class="text-xs font-medium text-muted-foreground">
-                Kamu bisa hubungi admin di sini.
+                {{ t('brand.contactAdmin') }}
             </div>
         </div>
         <ChevronRight

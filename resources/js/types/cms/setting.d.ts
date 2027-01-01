@@ -31,6 +31,8 @@ export interface SettingValue {
     maintenance_title?: string;
     maintenance_description?: string;
     maintenance_image?: string;
+    currency_rate_mode?: 'auto' | 'manual';
+    currency_usd_rate?: number;
 }
 
 export interface Setting {

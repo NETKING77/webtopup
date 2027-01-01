@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AuthShowcasePanel from '@/components/auth/AuthShowcasePanel.vue';
 import { Button } from '@/components/ui/button';
+import { useLocale } from '@/composables/useLocale';
 import { home } from '@/routes';
 import { Link } from '@inertiajs/vue3';
 import { X } from 'lucide-vue-next';
@@ -9,6 +10,8 @@ defineProps<{
     title?: string;
     description?: string;
 }>();
+
+const { t } = useLocale();
 </script>
 
 <template>
@@ -26,12 +29,12 @@ defineProps<{
             >
                 <Link
                     :href="home()"
-                    aria-label="Kembali ke beranda"
-                    title="Kembali ke beranda"
+                    :aria-label="t('auth.backToHome')"
+                    :title="t('auth.backToHome')"
                     data-test="auth-close-button"
                 >
                     <X aria-hidden="true" class="size-5" />
-                    <span class="sr-only">Kembali ke beranda</span>
+                    <span class="sr-only">{{ t('auth.backToHome') }}</span>
                 </Link>
             </Button>
 

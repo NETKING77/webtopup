@@ -52,7 +52,7 @@ class StoreTransactionAction
             $voucher = Voucher::where('code', $data['voucher_code'])->lockForUpdate()->first();
 
             if (! $voucher) {
-                throw new \DomainException('Kode voucher tidak ditemukan.');
+                throw new \DomainException(__('storefront.voucher_code_not_found'));
             }
 
             $now = now();
@@ -63,7 +63,7 @@ class StoreTransactionAction
                 && ($voucher->min_purchase_amount === 0 || $data['amount'] >= $voucher->min_purchase_amount);
 
             if (! $isValid) {
-                throw new \DomainException('Voucher tidak valid, sudah kadaluwarsa, atau kuota telah habis.');
+                throw new \DomainException(__('storefront.voucher_invalid_or_exhausted'));
             }
 
             if ($voucher->type === 'FIXED_AMOUNT') {
@@ -152,7 +152,7 @@ class StoreTransactionAction
         // Create automatic gateway transaction (Kasera Pay or Midtrans)
         if ($data['payment_type'] === 'automatic') {
             if ($payment->amount < 1) {
-                throw new \DomainException('Total pembayaran otomatis minimal Rp 1.');
+                throw new \DomainException(__('storefront.min_automatic_payment'));
             }
 
             if ($gateway === 'kasera') {

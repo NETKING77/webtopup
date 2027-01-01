@@ -18,6 +18,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useFilter } from '@/composables/useFilter';
+import { useLocale } from '@/composables/useLocale';
 import { PaginationItem } from '@/types';
 import { useDebounceFn } from '@vueuse/core';
 import {
@@ -46,6 +47,7 @@ const props = withDefaults(
         selectable?: boolean;
         selected?: (string | number)[];
         keyField?: string;
+        localized?: boolean;
     }>(),
     {
         orderBy: 'id',
@@ -55,10 +57,12 @@ const props = withDefaults(
         selectable: false,
         selected: () => [],
         keyField: 'reference',
+        localized: false,
     },
 );
 
 const { updateParams } = useFilter();
+const { t } = useLocale();
 
 const emit = defineEmits<{
     'update:search': [value: string];
@@ -183,8 +187,12 @@ const toggleRow = (
                 />
                 <Input
                     v-model="localSearch"
-                    aria-label="Cari data"
-                    placeholder="Cari..."
+                    :aria-label="
+                        localized ? t('table.searchAria') : 'Cari data'
+                    "
+                    :placeholder="
+                        localized ? t('table.searchPlaceholder') : 'Cari...'
+                    "
                     class="pl-9"
                     @input="
                         handleSearch(($event.target as HTMLInputElement).value)
@@ -194,14 +202,20 @@ const toggleRow = (
             <div class="flex items-center justify-between gap-2 sm:justify-end">
                 <span
                     class="text-xs whitespace-nowrap text-muted-foreground sm:text-sm"
-                    >Baris per halaman</span
+                    >{{
+                        localized ? t('table.rowsPerPage') : 'Baris per halaman'
+                    }}</span
                 >
                 <Select
                     :model-value="String(paginate)"
                     @update:model-value="(v) => handlePaginate(Number(v))"
                 >
                     <SelectTrigger
-                        aria-label="Baris per halaman"
+                        :aria-label="
+                            localized
+                                ? t('table.rowsPerPage')
+                                : 'Baris per halaman'
+                        "
                         class="h-9 w-16 shrink-0"
                     >
                         <SelectValue />
@@ -312,7 +326,11 @@ const toggleRow = (
                             "
                             class="h-24 text-center"
                         >
-                            Data tidak ditemukan.
+                            {{
+                                localized
+                                    ? t('table.noData')
+                                    : 'Data tidak ditemukan.'
+                            }}
                         </TableCell>
                     </TableRow>
                 </TableBody>
@@ -324,8 +342,15 @@ const toggleRow = (
             class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="text-xs text-muted-foreground sm:text-sm">
-                Menampilkan {{ data.from ?? 0 }} sampai {{ data.to ?? 0 }} dari
-                {{ data.total }} data
+                {{
+                    localized
+                        ? t('table.showingSummary', {
+                              from: data.from ?? 0,
+                              to: data.to ?? 0,
+                              total: data.total,
+                          })
+                        : `Menampilkan ${data.from ?? 0} sampai ${data.to ?? 0} dari ${data.total} data`
+                }}
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <Button
@@ -334,7 +359,7 @@ const toggleRow = (
                     :disabled="!data.prev_page_url"
                     @click="onPageClick(data.prev_page_url)"
                 >
-                    Sebelumnya
+                    {{ localized ? t('table.previous') : 'Sebelumnya' }}
                 </Button>
                 <div class="hidden flex-wrap gap-1 lg:flex">
                     <template
@@ -358,7 +383,7 @@ const toggleRow = (
                     :disabled="!data.next_page_url"
                     @click="onPageClick(data.next_page_url)"
                 >
-                    Selanjutnya
+                    {{ localized ? t('table.next') : 'Selanjutnya' }}
                 </Button>
             </div>
         </div>
