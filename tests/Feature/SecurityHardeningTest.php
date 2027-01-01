@@ -313,7 +313,7 @@ it('enforces Gate permissions on CMS support chat endpoints and releases expired
 });
 
 it('attaches defensive security headers on responses', function () {
-    $this->get(route('home'))
+    $response = $this->get(route('home'))
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -321,6 +321,35 @@ it('attaches defensive security headers on responses', function () {
         ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
         ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
         ->assertHeader('Content-Security-Policy');
+
+    $csp = (string) $response->headers->get('Content-Security-Policy');
+    expect($csp)
+        ->toContain("script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com")
+        ->toContain("frame-src 'self' https://challenges.cloudflare.com")
+        ->toContain("child-src 'self' https://challenges.cloudflare.com")
+        ->toContain("worker-src 'self' blob: https://challenges.cloudflare.com")
+        ->toContain("connect-src 'self' https://challenges.cloudflare.com");
+});
+
+it('preloads Turnstile explicit script only on Turnstile pages when enabled', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee('challenges.cloudflare.com/turnstile/v0/api.js', false);
+
+    config([
+        'services.turnstile.site_key' => '0x4SITEKEY',
+        'services.turnstile.secret_key' => '0x4SECRET',
+    ]);
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('rel="preconnect" href="https://challenges.cloudflare.com"', false)
+        ->assertSee('href="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__ggstoreTurnstileOnLoad"', false);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('rel="preconnect" href="https://challenges.cloudflare.com"', false)
+        ->assertDontSee('challenges.cloudflare.com/turnstile/v0/api.js', false);
 });
 
 it('sandboxes manual payment proof responses with strict CSP and MIME checks', function () {

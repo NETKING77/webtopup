@@ -27,6 +27,7 @@ const googleOAuthEnabled = computed(() =>
 const turnstileEnabled = computed(() =>
     Boolean(page.props.turnstile?.site_key),
 );
+const turnstileToken = ref('');
 const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
 </script>
 
@@ -102,7 +103,11 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                     v-if="turnstileEnabled || errors.cf_turnstile_response"
                     class="grid gap-1"
                 >
-                    <TurnstileWidget ref="turnstileRef" action="login" />
+                    <TurnstileWidget
+                        ref="turnstileRef"
+                        v-model="turnstileToken"
+                        action="login"
+                    />
                     <InputError :message="errors.cf_turnstile_response" />
                 </div>
 
@@ -110,7 +115,9 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                     type="submit"
                     class="mt-2 w-full"
                     :tabindex="4"
-                    :disabled="processing"
+                    :disabled="
+                        processing || (turnstileEnabled && !turnstileToken)
+                    "
                     data-test="login-button"
                 >
                     <Spinner v-if="processing" />

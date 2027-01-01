@@ -79,6 +79,8 @@ class SecurityHeaders
             "font-src 'self' data: https://fonts.bunny.net",
             "img-src {$imgSrc}",
             "frame-src 'self' https://challenges.cloudflare.com",
+            "child-src 'self' https://challenges.cloudflare.com",
+            "worker-src 'self' blob: https://challenges.cloudflare.com",
             "connect-src {$connectSrc}",
         ];
 

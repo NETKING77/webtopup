@@ -77,6 +77,17 @@
         <meta name="robots" content="index, follow" />
 
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        @if(filled(config('services.turnstile.site_key')) && filled(config('services.turnstile.secret_key')))
+            <link rel="dns-prefetch" href="https://challenges.cloudflare.com" />
+            <link rel="preconnect" href="https://challenges.cloudflare.com" />
+            @if(in_array($page['component'] ?? '', ['auth/Login', 'auth/Register', 'main/BrandDetail'], true))
+                <link
+                    rel="preload"
+                    as="script"
+                    href="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__ggstoreTurnstileOnLoad"
+                />
+            @endif
+        @endif
         <link
             rel="preload"
             as="style"

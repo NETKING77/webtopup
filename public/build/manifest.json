@@ -251,8 +251,8 @@
       "_cms-shared-RzG4iqAu.js"
     ]
   },
-  "_TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js": {
-    "file": "assets/TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js",
+  "_TurnstileWidget.vue_vue_type_script_setup_true_lang-YS6HDbrg.js": {
+    "file": "assets/TurnstileWidget.vue_vue_type_script_setup_true_lang-YS6HDbrg.js",
     "name": "TurnstileWidget.vue_vue_type_script_setup_true_lang",
     "imports": [
       "_vendor-core-BPPmxZd_.js"
@@ -403,7 +403,7 @@
     "isDynamicEntry": true
   },
   "resources/js/app.ts": {
-    "file": "assets/app-DZLiNVGl.js",
+    "file": "assets/app--YU4o-7w.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
@@ -492,7 +492,7 @@
       "resources/js/pages/settings/TwoFactor.vue"
     ],
     "css": [
-      "assets/app-B5ddXO04.css"
+      "assets/app-CmduMR-R.css"
     ]
   },
   "resources/js/assets/social/facebook.webp": {
@@ -585,14 +585,14 @@
     ]
   },
   "resources/js/pages/auth/Login.vue": {
-    "file": "assets/Login-BSs68eer.js",
+    "file": "assets/Login-B2MLnftl.js",
     "name": "Login",
     "src": "resources/js/pages/auth/Login.vue",
     "isDynamicEntry": true,
     "imports": [
       "_InputError.vue_vue_type_script_setup_true_lang-Bplk_A6N.js",
       "_TextLink.vue_vue_type_script_setup_true_lang-BOnogR6o.js",
-      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js",
+      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-YS6HDbrg.js",
       "_ui-primitives-CPOOtn9J.js",
       "_AuthLayout.vue_vue_type_script_setup_true_lang-DDhZKwuq.js",
       "_cms-shared-RzG4iqAu.js",
@@ -603,14 +603,14 @@
     ]
   },
   "resources/js/pages/auth/Register.vue": {
-    "file": "assets/Register-dpimByly.js",
+    "file": "assets/Register-D7V0dmjF.js",
     "name": "Register",
     "src": "resources/js/pages/auth/Register.vue",
     "isDynamicEntry": true,
     "imports": [
       "_InputError.vue_vue_type_script_setup_true_lang-Bplk_A6N.js",
       "_TextLink.vue_vue_type_script_setup_true_lang-BOnogR6o.js",
-      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js",
+      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-YS6HDbrg.js",
       "_ui-primitives-CPOOtn9J.js",
       "_AuthLayout.vue_vue_type_script_setup_true_lang-DDhZKwuq.js",
       "_cms-shared-RzG4iqAu.js",
@@ -1497,7 +1497,7 @@
     ]
   },
   "resources/js/pages/main/BrandDetail.vue": {
-    "file": "assets/BrandDetail-DmGmdfgc.js",
+    "file": "assets/BrandDetail-CbpXtFT1.js",
     "name": "BrandDetail",
     "src": "resources/js/pages/main/BrandDetail.vue",
     "isDynamicEntry": true,
@@ -1508,7 +1508,7 @@
       "_vendor-core-BPPmxZd_.js",
       "_InputDescription.vue_vue_type_script_setup_true_lang-CajBAeNt.js",
       "_sanitize-COBB1qpS.js",
-      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-CPmBq2m4.js",
+      "_TurnstileWidget.vue_vue_type_script_setup_true_lang-YS6HDbrg.js",
       "_main-shared-DQ7aMwqx.js",
       "_vendor-ui-CwH5peC0.js",
       "_cms-shared-RzG4iqAu.js"
