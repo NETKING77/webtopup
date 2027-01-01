@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Mail\GoogleLoginActivity;
 use App\Models\Spatie\Role;
 use App\Models\User;
 use GuzzleHttp\Client as GuzzleClient;
@@ -11,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
@@ -147,7 +149,151 @@ class GoogleAuthController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
+        $this->sendLoginActivityNotification($user, $request);
+
         return to_route('after-login');
+    }
+
+    /**
+     * Send a login activity notification email after a successful Google sign-in.
+     */
+    protected function sendLoginActivityNotification(User $user, Request $request): void
+    {
+        if (blank($user->email)) {
+            return;
+        }
+
+        $storeName = (string) (getSetting('title') ?: config('app.name', 'GGStore.Id'));
+        $contactEmail = trim((string) (getSetting('email') ?? '')) ?: null;
+        $contactUrl = trim((string) (getSetting('cs') ?? '')) ?: null;
+        $accountUrl = $user->hasAnyRole(['superadmin', 'admin'])
+            ? route('cms.dashboard')
+            : route('main.profile.index');
+
+        try {
+            Mail::to($user->email)->send(new GoogleLoginActivity(
+                userName: $user->name ?: Str::before($user->email, '@'),
+                storeName: $storeName,
+                location: $this->resolveLoginLocation($request),
+                browser: $this->resolveLoginBrowser($request),
+                device: $this->resolveLoginDevice($request),
+                loggedInAt: $this->formatLoginTimestamp(),
+                accountUrl: $accountUrl,
+                contactEmail: $contactEmail,
+                contactUrl: $contactUrl,
+            ));
+        } catch (\Throwable $e) {
+            Log::warning('Failed to send Google login activity email', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Resolve country code (when present via proxy headers) and IP address for the login alert.
+     */
+    protected function resolveLoginLocation(Request $request): string
+    {
+        $ip = trim((string) ($request->ip() ?? ''));
+        $country = '';
+
+        foreach (['CF-IPCountry', 'X-Country-Code', 'GeoIP-Country-Code'] as $header) {
+            $candidate = Str::upper(trim((string) $request->header($header, '')));
+
+            if (preg_match('/^[A-Z]{2}$/', $candidate) === 1 && ! in_array($candidate, ['XX', 'T1'], true)) {
+                $country = $candidate;
+                break;
+            }
+        }
+
+        if ($country !== '' && $ip !== '') {
+            return "{$country} ({$ip})";
+        }
+
+        if ($ip !== '') {
+            return $ip;
+        }
+
+        return $country !== '' ? $country : 'Tidak diketahui';
+    }
+
+    /**
+     * Parse OS and browser names from the request User-Agent header.
+     */
+    protected function resolveLoginBrowser(Request $request): string
+    {
+        $userAgent = trim((string) $request->userAgent());
+
+        if ($userAgent === '') {
+            return 'Tidak diketahui';
+        }
+
+        $os = match (true) {
+            Str::contains($userAgent, ['iPhone', 'iPad', 'iPod'], ignoreCase: true) => 'iOS',
+            Str::contains($userAgent, 'Android', ignoreCase: true) => 'Android',
+            Str::contains($userAgent, 'Windows', ignoreCase: true) => 'Windows',
+            Str::contains($userAgent, ['Macintosh', 'Mac OS X'], ignoreCase: true) => 'macOS',
+            Str::contains($userAgent, ['Linux', 'X11'], ignoreCase: true) => 'Linux',
+            default => 'OS Tidak Diketahui',
+        };
+
+        $browser = match (true) {
+            Str::contains($userAgent, ['Edg/', 'EdgA/', 'EdgiOS/'], ignoreCase: true) => 'Edge',
+            Str::contains($userAgent, ['OPR/', 'Opera'], ignoreCase: true) => 'Opera',
+            Str::contains($userAgent, 'SamsungBrowser/', ignoreCase: true) => 'Samsung Internet',
+            Str::contains($userAgent, ['Firefox/', 'FxiOS/'], ignoreCase: true) => 'Firefox',
+            Str::contains($userAgent, ['Chrome/', 'CriOS/'], ignoreCase: true) => 'Chrome',
+            Str::contains($userAgent, 'Safari/', ignoreCase: true) => 'Safari',
+            default => 'Browser Tidak Diketahui',
+        };
+
+        return "{$os} - {$browser}";
+    }
+
+    /**
+     * Build a readable device category and stable short fingerprint from request headers.
+     */
+    protected function resolveLoginDevice(Request $request): string
+    {
+        $userAgent = trim((string) $request->userAgent());
+
+        if ($userAgent === '') {
+            return 'Tidak diketahui';
+        }
+
+        $deviceType = match (true) {
+            Str::contains($userAgent, ['iPad', 'Tablet'], ignoreCase: true)
+                || (Str::contains($userAgent, 'Android', ignoreCase: true) && ! Str::contains($userAgent, 'Mobile', ignoreCase: true)) => 'Tablet',
+            Str::contains($userAgent, ['Mobile', 'iPhone', 'iPod', 'Android'], ignoreCase: true) => 'Mobile',
+            default => 'Desktop',
+        };
+
+        $fingerprint = substr(
+            hash('sha256', $userAgent.'|'.trim((string) $request->header('Accept-Language', ''))),
+            0,
+            16
+        );
+
+        return "{$deviceType} ({$fingerprint})";
+    }
+
+    /**
+     * Format the login timestamp in the configured display timezone.
+     */
+    protected function formatLoginTimestamp(): string
+    {
+        $timezone = (string) config('app.timezone_display', 'Asia/Jakarta');
+        $timestamp = now()->timezone($timezone);
+
+        $zoneLabel = match ($timezone) {
+            'Asia/Jakarta', 'Asia/Pontianak' => 'WIB',
+            'Asia/Makassar' => 'WITA',
+            'Asia/Jayapura' => 'WIT',
+            default => $timestamp->format('P'),
+        };
+
+        return $timestamp->format('d M Y, H:i:s').' '.$zoneLabel;
     }
 
     /**
