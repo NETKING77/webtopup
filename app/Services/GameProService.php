@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Account\Account;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class GameProService
 {
@@ -33,7 +34,28 @@ class GameProService
     ) {
         try {
             if (! in_array($game, $this->gameList, true)) {
-                throw new \Exception('Unsupported game');
+                return [
+                    'status' => false,
+                    'error_type' => 'invalid_id',
+                    'message' => 'Unsupported game',
+                    'data' => null,
+                ];
+            }
+
+            if (blank($this->apiUrl) || blank($this->merchantId) || blank($this->secretKey)) {
+                Log::warning('GameProService is missing API configuration.', [
+                    'game' => $game,
+                    'has_api_url' => filled($this->apiUrl),
+                    'has_merchant_id' => filled($this->merchantId),
+                    'has_secret_key' => filled($this->secretKey),
+                ]);
+
+                return [
+                    'status' => false,
+                    'error_type' => 'service_unavailable',
+                    'message' => 'Game ID check service is not configured',
+                    'data' => null,
+                ];
             }
 
             $cacheKey = 'gameidpro:'.$game.':'.$server.':'.$uid;
@@ -41,7 +63,7 @@ class GameProService
 
             if (! is_array($cachedData)) {
                 // Check game account
-                $response = Http::timeout(10)->get($this->apiUrl.'/merchant/'.$this->merchantId.'/cek-username/'.$game, [
+                $response = Http::timeout(10)->get(rtrim($this->apiUrl, '/').'/merchant/'.$this->merchantId.'/cek-username/'.$game, [
                     'user_id' => $uid.$server,
                     'signature' => md5($this->merchantId.$this->secretKey),
                 ]);
@@ -49,21 +71,66 @@ class GameProService
                 $data = $response->json();
 
                 if (! $response->successful() || ! is_array($data)) {
-                    throw new \Exception('Failed to verify game ID');
+                    Log::warning('GameProService HTTP verification failed.', [
+                        'game' => $game,
+                        'http_status' => $response->status(),
+                    ]);
+
+                    return [
+                        'status' => false,
+                        'error_type' => 'service_unavailable',
+                        'message' => 'Failed to verify game ID',
+                        'data' => null,
+                    ];
                 }
 
                 // Only cache valid responses so transient API/network failures are not cached for 30 days.
-                if (($data['status'] ?? 0) === 0) {
-                    throw new \Exception($data['message'] ?? 'Invalid game ID');
+                if (empty($data['status'])) {
+                    $errorMessage = (string) ($data['error_msg'] ?? $data['message'] ?? 'Invalid game ID');
+                    $rc = isset($data['rc']) ? (int) $data['rc'] : null;
+                    $isServiceError = $rc === 500
+                        || str_contains(strtolower($errorMessage), 'unauthorized')
+                        || str_contains(strtolower($errorMessage), 'signature');
+
+                    Log::warning('GameProService API returned failure.', [
+                        'game' => $game,
+                        'rc' => $rc,
+                        'error_msg' => $errorMessage,
+                    ]);
+
+                    return [
+                        'status' => false,
+                        'error_type' => $isServiceError ? 'service_unavailable' : 'invalid_id',
+                        'message' => $errorMessage,
+                        'data' => null,
+                    ];
+                }
+
+                $responseData = is_array($data['data'] ?? null) ? $data['data'] : [];
+                $isValidAccount = ($responseData['is_valid'] ?? true) !== false;
+                $username = trim((string) ($responseData['username'] ?? ''));
+
+                if (! $isValidAccount || $username === '') {
+                    return [
+                        'status' => false,
+                        'error_type' => 'invalid_id',
+                        'message' => (string) ($data['error_msg'] ?? $data['message'] ?? 'Invalid game ID'),
+                        'data' => null,
+                    ];
                 }
 
                 $cachedData = $data;
                 Cache::put($cacheKey, $cachedData, now()->addMonth());
             }
 
-            // Raise exception if status is false
-            if (($cachedData['status'] ?? 0) === 0) {
-                throw new \Exception('Invalid game ID');
+            // Reject cached falsy status
+            if (empty($cachedData['status'])) {
+                return [
+                    'status' => false,
+                    'error_type' => 'invalid_id',
+                    'message' => 'Invalid game ID',
+                    'data' => null,
+                ];
             }
 
             return [
@@ -72,8 +139,14 @@ class GameProService
                 'data' => $cachedData['data'] ?? null,
             ];
         } catch (\Exception $e) {
+            Log::warning('GameProService exception during verification.', [
+                'game' => $game,
+                'exception' => $e->getMessage(),
+            ]);
+
             return [
                 'status' => false,
+                'error_type' => 'service_unavailable',
                 'message' => $e->getMessage(),
                 'data' => null,
             ];

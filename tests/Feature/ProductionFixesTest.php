@@ -180,6 +180,31 @@ it('does not cache failed GameProService responses', function () {
         ->and($second['data']['username'])->toBe('PlayerOne');
 });
 
+it('classifies ApiGames Unauthorized error_msg as service_unavailable and does not cache invalid responses', function () {
+    Http::fake([
+        'https://v1.apigames.id/*' => Http::sequence()
+            ->push(['status' => 0, 'rc' => 500, 'error_msg' => 'Unauthorized'], 200)
+            ->push(['status' => 1, 'message' => 'OK', 'data' => ['is_valid' => false, 'username' => '']], 200)
+            ->push(['status' => 1, 'message' => 'OK', 'data' => ['is_valid' => true, 'username' => 'RealPlayer']], 200),
+    ]);
+
+    Cache::flush();
+
+    $service = new GameProService(apiUrl: 'https://v1.apigames.id', secretKey: 'sec', merchantId: 'M1');
+
+    $unauthorized = $service->isIdValid('mobilelegend', '8642', '663800596');
+    $invalidPayload = $service->isIdValid('mobilelegend', '8642', '663800596');
+    $valid = $service->isIdValid('mobilelegend', '8642', '663800596');
+
+    expect($unauthorized['status'])->toBeFalse()
+        ->and($unauthorized['error_type'])->toBe('service_unavailable')
+        ->and($unauthorized['message'])->toBe('Unauthorized')
+        ->and($invalidPayload['status'])->toBeFalse()
+        ->and($invalidPayload['error_type'])->toBe('invalid_id')
+        ->and($valid['status'])->toBeTrue()
+        ->and($valid['data']['username'])->toBe('RealPlayer');
+});
+
 it('hides inactive products and returns 404 for inactive brands on storefront', function () {
     $category = PPOBCategory::create(['name' => 'Games', 'description' => 'Games', 'status' => true]);
     $brand = PPOBBrand::create([

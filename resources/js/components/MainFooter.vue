@@ -109,6 +109,12 @@ const AiSupportWidget = defineAsyncComponent(
     () => import('@/components/AiSupportWidget.vue'),
 );
 
+const showSupportWidget = computed(
+    () =>
+        Boolean(page.props.features?.ai_support) &&
+        page.component === 'main/Home',
+);
+
 const shouldLoadWidget = ref(false);
 const widgetInitialOpen = ref(false);
 const placeholderTriggerRef = ref<HTMLButtonElement | null>(null);
@@ -151,7 +157,7 @@ const openSupportWidget = (event: MouseEvent) => {
 };
 
 onMounted(() => {
-    if (!page.props.features?.ai_support) {
+    if (!showSupportWidget.value) {
         return;
     }
 
@@ -474,7 +480,7 @@ onUnmounted(() => {
             </div>
         </footer>
 
-        <template v-if="page.props.features?.ai_support">
+        <template v-if="showSupportWidget">
             <AiSupportWidget
                 v-if="shouldLoadWidget"
                 :initial-open="widgetInitialOpen"

@@ -16,6 +16,10 @@ class CheckGameAccountController extends Controller
         $result = $action->handle($request->validated());
 
         if (! $result['status']) {
+            if (($result['error_type'] ?? null) === 'service_unavailable') {
+                return $this->responseWithError('Pengecekan ID game sementara tidak tersedia. Silakan coba lagi nanti.', 503);
+            }
+
             return $this->responseWithError('Game ID invalid', 422);
         }
 

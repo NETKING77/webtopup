@@ -73,8 +73,12 @@ class StoreTransactionRequest extends FormRequest
             );
 
             if (! $resolve['status']) {
+                $message = ($resolve['error_type'] ?? null) === 'service_unavailable'
+                    ? 'Pengecekan ID game sementara tidak tersedia. Silakan coba lagi nanti.'
+                    : 'ID game atau server tidak valid.';
+
                 throw ValidationException::withMessages([
-                    'account_id' => 'ID game atau server tidak valid.',
+                    'account_id' => $message,
                 ]);
             }
         }
