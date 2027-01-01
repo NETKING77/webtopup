@@ -23,7 +23,7 @@ class StorePPOBProductRequest extends FormRequest
             'delay' => 'required|boolean',
             'buy_price' => 'required|numeric|min:0',
             'sell_price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|max:2048', // max 2MB
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', // max 2MB
             'status' => 'required|boolean',
         ];
     }

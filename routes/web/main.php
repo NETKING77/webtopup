@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\EmailVerificationOtpController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Main\AiSupportController;
 use App\Http\Controllers\Main\BrandController;
@@ -33,15 +34,24 @@ Route::post('/ai-support/reset', [AiSupportController::class, 'reset'])->name('a
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect')->middleware(['guest', 'throttle:20,1']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback')->middleware(['guest', 'throttle:20,1']);
 
+// Email Verification OTP
+Route::post('/email/verify-otp', [EmailVerificationOtpController::class, 'verify'])->name('verification.otp.verify')->middleware(['auth', 'throttle:6,1']);
+
 Route::get('/profile', [ProfileController::class, 'index'])->name('main.profile.index')->middleware('auth');
 Route::patch('/profile', [ProfileController::class, 'update'])->name('main.profile.update')->middleware(['auth', 'throttle:15,1']);
 Route::patch('/password', [PasswordController::class, 'update'])->name('main.password.update')->middleware(['auth', 'throttle:6,1']);
 
 // After login
 Route::get('/after-login', function () {
-    if (auth()->user()->hasRole(['superadmin', 'admin'])) {
-        return to_route('cms.dashboard');
-    } else {
-        return to_route('home');
+    $user = auth()->user();
+
+    if (! $user->hasVerifiedEmail()) {
+        return to_route('verification.notice');
     }
+
+    if ($user->hasRole(['superadmin', 'admin'])) {
+        return to_route('cms.dashboard');
+    }
+
+    return to_route('home');
 })->name('after-login')->middleware('auth');

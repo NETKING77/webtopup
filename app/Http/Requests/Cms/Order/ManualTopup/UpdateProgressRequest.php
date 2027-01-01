@@ -16,7 +16,7 @@ class UpdateProgressRequest extends FormRequest
     {
         return [
             'gift_send' => 'nullable|boolean',
-            'gift_send_proof' => 'nullable|image|max:2048',
+            'gift_send_proof' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'dispute' => 'nullable|boolean',
             'done' => 'nullable|boolean',
         ];

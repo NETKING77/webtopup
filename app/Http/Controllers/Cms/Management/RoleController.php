@@ -72,7 +72,10 @@ class RoleController extends Controller
     {
         Gate::authorize('create'.$this->resource);
 
-        $action->handle($request->validated());
+        $validated = $request->validated();
+        abort_if(strtolower((string) $validated['name']) === 'superadmin', 403, 'Role superadmin tidak dapat dibuat.');
+
+        $action->handle($validated);
 
         return back();
     }
@@ -91,6 +94,7 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         Gate::authorize('update'.$this->resource);
+        abort_if($role->name === 'superadmin', 403, 'Role superadmin tidak dapat diubah.');
 
         return inertia('cms/management/role/Edit', [
             'role' => $role,
@@ -105,7 +109,15 @@ class RoleController extends Controller
         Gate::authorize('update'.$this->resource);
         abort_if($role->name === 'superadmin', 403, 'Role superadmin tidak dapat diubah.');
 
-        $action->handle($role, $request->validated());
+        $validated = $request->validated();
+        abort_if(strtolower((string) $validated['name']) === 'superadmin', 403, 'Nama role superadmin tidak dapat digunakan.');
+        abort_if(
+            in_array($role->name, ['admin', 'user'], true) && $validated['name'] !== $role->name,
+            403,
+            'Nama role sistem tidak dapat diubah.',
+        );
+
+        $action->handle($role, $validated);
 
         return back();
     }

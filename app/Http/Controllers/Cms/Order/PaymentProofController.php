@@ -21,10 +21,21 @@ class PaymentProofController extends Controller
         $path = $media->getPath();
         abort_unless(is_file($path), 404);
 
-        return response()->file($path, [
-            'Content-Type' => $media->mime_type ?: 'application/octet-stream',
+        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        $detectedMime = (string) ($media->mime_type ?: (@mime_content_type($path) ?: ''));
+        $isSafeImage = in_array($detectedMime, $allowedMimeTypes, true);
+
+        $headers = [
+            'Content-Type' => $isSafeImage ? $detectedMime : 'application/octet-stream',
             'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ];
+
+        if (! $isSafeImage) {
+            $headers['Content-Disposition'] = 'attachment; filename="payment-proof"';
+        }
+
+        return response()->file($path, $headers);
     }
 }

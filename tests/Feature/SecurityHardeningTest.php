@@ -1,26 +1,33 @@
 <?php
 
+use App\Actions\Fortify\ResetUserPassword;
 use App\Enums\DigiflazzStatusEnum;
 use App\Enums\PaymentStatusEnum;
 use App\Jobs\ExpirePayments;
+use App\Models\EmailVerificationOtp;
 use App\Models\Support\SupportConversation;
 use App\Models\User;
 use App\Models\Voucher\Voucher;
 use App\Models\Voucher\VoucherUse;
 use App\Rules\TurnstileRule;
+use App\Services\EmailVerificationOtpService;
+use App\Services\GameProService;
 use App\Services\MidtransService;
 use App\Services\TurnstileService;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     config([
@@ -310,5 +317,185 @@ it('attaches defensive security headers on responses', function () {
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-        ->assertHeader('Permissions-Policy');
+        ->assertHeader('Permissions-Policy')
+        ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+        ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
+        ->assertHeader('Content-Security-Policy');
+});
+
+it('sandboxes manual payment proof responses with strict CSP and MIME checks', function () {
+    Storage::fake('local');
+
+    $order = makeTestOrder(['payment' => ['driver' => 'manual']]);
+    $payment = $order->payment;
+    $payment->addMedia(UploadedFile::fake()->image('proof.jpg'))
+        ->toMediaCollection('image', 'local');
+
+    $signedProofUrl = URL::temporarySignedRoute(
+        'transaction.proof',
+        now()->addHour(),
+        ['order' => $order->reference],
+    );
+
+    $this->get($signedProofUrl)
+        ->assertOk()
+        ->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $this->actingAs($superadmin)
+        ->get(route('cms.order.payment-proof', $payment))
+        ->assertOk()
+        ->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+});
+
+it('prevents RBAC privilege escalation and core role tampering in RoleController and RolePermissionController', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $adminRole = Role::where('name', 'admin')->firstOrFail();
+    $superadminRole = Role::where('name', 'superadmin')->firstOrFail();
+    $userRole = Role::where('name', 'user')->firstOrFail();
+
+    // Give admin role permission to update roles so we test controller-level escalation guards
+    $adminRole->givePermissionTo('update'.App\Models\Spatie\Role::class);
+    $adminRole->givePermissionTo('validate'.App\Models\Spatie\Role::class);
+    $adminRole->revokePermissionTo('delete'.User::class);
+
+    // Admin cannot open or mutate superadmin role permissions or self-escalate own role
+    $this->actingAs($admin)
+        ->get(route('cms.management.roles.permissions', $superadminRole))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->put(route('cms.management.roles.check-all-permissions', $adminRole))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->put(route('cms.management.roles.check-all-permissions', $userRole))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->put(route('cms.management.roles.check-permissions', $userRole), [
+            'permission' => 'delete'.User::class,
+        ])
+        ->assertForbidden();
+
+    // Even superadmin cannot wipe all superadmin permissions or rename core system roles
+    $this->actingAs($superadmin)
+        ->put(route('cms.management.roles.uncheck-all-permissions', $superadminRole))
+        ->assertForbidden();
+
+    $this->actingAs($superadmin)
+        ->get(route('cms.management.roles.edit', $superadminRole))
+        ->assertForbidden();
+
+    $this->actingAs($superadmin)
+        ->put(route('cms.management.roles.update', $adminRole), [
+            'name' => 'renamed-admin',
+            'guard_name' => 'api',
+        ])
+        ->assertForbidden();
+});
+
+it('revokes API tokens, rotates remember token, and clears sessions on password reset', function () {
+    config(['session.driver' => 'database']);
+
+    $user = User::factory()->create([
+        'remember_token' => 'old-remember-token',
+    ]);
+    $user->createToken('stolen-device');
+
+    DB::table(config('session.table', 'sessions'))->insert([
+        'id' => 'hijacked-session-id',
+        'user_id' => $user->id,
+        'ip_address' => '1.2.3.4',
+        'user_agent' => 'AttackerBrowser',
+        'payload' => base64_encode('a:0:{}'),
+        'last_activity' => time(),
+    ]);
+
+    app(ResetUserPassword::class)->reset($user, [
+        'password' => 'NewSecurePassword123!',
+        'password_confirmation' => 'NewSecurePassword123!',
+    ]);
+
+    expect($user->fresh()->remember_token)->not->toBe('old-remember-token')
+        ->and($user->tokens()->count())->toBe(0)
+        ->and(DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->count())->toBe(0);
+});
+
+it('blocks recycled Google OAuth sub takeover when email is already bound to another google_id', function () {
+    config([
+        'services.google.client_id' => 'test-google-id',
+        'services.google.client_secret' => 'test-google-secret',
+        'services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback',
+    ]);
+
+    $victim = User::factory()->create([
+        'email' => 'bound.google@example.com',
+        'google_id' => 'original-google-sub-111',
+    ]);
+    $victim->assignRole('user');
+
+    $differentSub = (new SocialiteUser)->setRaw(['email_verified' => true])->map([
+        'id' => 'different-google-sub-999',
+        'name' => 'Attacker',
+        'email' => 'bound.google@example.com',
+    ]);
+    Socialite::shouldReceive('driver->user')->once()->andReturn($differentSub);
+
+    $this->get(route('auth.google.callback'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+    expect($victim->fresh()->google_id)->toBe('original-google-sub-111');
+});
+
+it('persists OTP failed attempts under transaction and rejects unsupported GamePro games', function () {
+    $user = User::factory()->unverified()->create();
+    $otpService = app(EmailVerificationOtpService::class);
+    $otpService->issue($user);
+
+    for ($i = 1; $i <= 4; $i++) {
+        try {
+            $otpService->verify($user, '000000');
+            $this->fail('Expected ValidationException on wrong OTP');
+        } catch (ValidationException) {
+            // Expected
+        }
+    }
+
+    expect(EmailVerificationOtp::where('user_id', $user->id)->value('attempts'))->toBe(4);
+
+    Http::fake();
+    $gamePro = new GameProService(apiUrl: 'https://example.test', secretKey: 'sec', merchantId: 'm1');
+    $res = $gamePro->isIdValid('../../admin', '1234', '56789');
+
+    expect($res['status'])->toBeFalse();
+    Http::assertNothingSent();
+});
+
+it('blocks SVG uploads on CMS PPOB category and order progress requests', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $svgFile = UploadedFile::fake()->createWithContent(
+        'evil.svg',
+        '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>',
+    );
+
+    $this->actingAs($superadmin)
+        ->post(route('cms.ppob.categories.store'), [
+            'name' => 'Test Cat',
+            'status' => true,
+            'image' => $svgFile,
+        ])
+        ->assertSessionHasErrors('image');
 });

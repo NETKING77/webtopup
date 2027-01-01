@@ -53,6 +53,15 @@ class Order extends Model implements HasMedia
         return 'reference';
     }
 
+    public function registerMediaCollections(): void
+    {
+        foreach (['admin_add_friend_proof', 'user_confirm_friend_proof', 'gift_send_proof'] as $collection) {
+            $this->addMediaCollection($collection)
+                ->singleFile()
+                ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+        }
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

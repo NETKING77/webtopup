@@ -132,11 +132,22 @@ class TransactionController extends Controller
         $path = $media->getPath();
         abort_unless(is_file($path), 404);
 
-        return response()->file($path, [
-            'Content-Type' => $media->mime_type ?: 'application/octet-stream',
+        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        $detectedMime = (string) ($media->mime_type ?: (@mime_content_type($path) ?: ''));
+        $isSafeImage = in_array($detectedMime, $allowedMimeTypes, true);
+
+        $headers = [
+            'Content-Type' => $isSafeImage ? $detectedMime : 'application/octet-stream',
             'Cache-Control' => 'private, no-store, max-age=0',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+        ];
+
+        if (! $isSafeImage) {
+            $headers['Content-Disposition'] = 'attachment; filename="payment-proof"';
+        }
+
+        return response()->file($path, $headers);
     }
 
     /**
@@ -264,14 +275,20 @@ class TransactionController extends Controller
             $request->session()->put('owned_order_references', array_slice(array_values(array_unique($owned)), -20));
 
             return redirect(transactionUrl($order));
+        } catch (\DomainException $e) {
+            return back()->withErrors(['error' => $e->getMessage()])->withInput();
         } catch (QueryException|ConnectionException $e) {
             Log::error('Checkout transaction error', [
                 'error' => $e->getMessage(),
             ]);
 
             return back()->withErrors(['error' => 'Terjadi gangguan saat memproses pesanan. Silakan coba lagi.'])->withInput();
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => $e->getMessage()])->withInput();
+        } catch (\Throwable $e) {
+            Log::error('Checkout transaction unexpected error', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors(['error' => 'Terjadi gangguan saat memproses pesanan. Silakan coba lagi.'])->withInput();
         }
     }
 

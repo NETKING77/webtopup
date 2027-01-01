@@ -95,6 +95,13 @@ class GoogleAuthController extends Controller
                     ]);
                 }
 
+                // Prevent recycled/recreated Google Workspace email takeover when a different google_id is already bound.
+                if (filled($existingByEmail->google_id) && $existingByEmail->google_id !== (string) $googleUser->getId()) {
+                    return to_route('login')->withErrors([
+                        'email' => 'Email ini sudah tertaut dengan akun Google lain.',
+                    ]);
+                }
+
                 $user = $existingByEmail;
             }
         }

@@ -17,6 +17,7 @@ class RolePermissionController extends Controller
     public function index(SpatieRole $role)
     {
         Gate::authorize('validate'.$this->resource);
+        $this->ensureCanManageRole($role);
 
         return inertia('cms/management/role/Permission', [
             'role' => $role,
@@ -64,6 +65,9 @@ class RolePermissionController extends Controller
     public function checkAllPermissions(SpatieRole $role, UpdateRolePermissionsAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageRole($role);
+
+        abort_unless(auth()->user()?->hasRole('superadmin'), 403, 'Hanya superadmin yang dapat memberikan seluruh hak akses.');
 
         $action->assignAll($role);
 
@@ -73,6 +77,9 @@ class RolePermissionController extends Controller
     public function uncheckAllPermissions(SpatieRole $role, UpdateRolePermissionsAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageRole($role);
+
+        abort_if($role->name === 'superadmin', 403, 'Hak akses role superadmin tidak dapat dicabut seluruhnya.');
 
         $action->revokeAll($role);
 
@@ -82,8 +89,16 @@ class RolePermissionController extends Controller
     public function checkPermissions(UpdateRolePermissionRequest $request, SpatieRole $role, UpdateRolePermissionsAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageRole($role);
 
-        $action->assign($role, $request->permission);
+        $permission = (string) $request->validated('permission');
+        abort_if(
+            ! auth()->user()?->hasRole('superadmin') && ! auth()->user()?->can($permission),
+            403,
+            'Anda tidak dapat memberikan hak akses yang tidak Anda miliki.',
+        );
+
+        $action->assign($role, $permission);
 
         return back();
     }
@@ -91,9 +106,26 @@ class RolePermissionController extends Controller
     public function uncheckPermissions(UpdateRolePermissionRequest $request, SpatieRole $role, UpdateRolePermissionsAction $action)
     {
         Gate::authorize('update'.$this->resource);
+        $this->ensureCanManageRole($role);
 
-        $action->revoke($role, $request->permission);
+        abort_if($role->name === 'superadmin', 403, 'Hak akses role superadmin tidak dapat dicabut.');
+
+        $action->revoke($role, (string) $request->validated('permission'));
 
         return back();
+    }
+
+    protected function ensureCanManageRole(SpatieRole $role): void
+    {
+        $actor = auth()->user();
+        $isSuperAdmin = (bool) $actor?->hasRole('superadmin');
+
+        if ($role->name === 'superadmin' && ! $isSuperAdmin) {
+            abort(403, 'Anda tidak memiliki izin untuk mengelola hak akses role superadmin.');
+        }
+
+        if (! $isSuperAdmin && $actor?->hasRole($role->name)) {
+            abort(403, 'Anda tidak dapat mengubah hak akses role Anda sendiri.');
+        }
     }
 }

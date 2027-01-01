@@ -82,6 +82,14 @@ watch(
     },
 );
 
+const formatPaginationLabel = (label: string): string =>
+    label
+        .replace(/&laquo;/g, '«')
+        .replace(/&raquo;/g, '»')
+        .replace(/&hellip;/g, '…')
+        .replace(/<[^>]*>/g, '')
+        .trim();
+
 const handleSort = (key: string) => {
     let newOrder: 'asc' | 'desc' = 'asc';
     if (props.orderBy === key) {
@@ -240,7 +248,7 @@ const toggleRow = (
                             <button
                                 v-if="col.sortable"
                                 type="button"
-                                class="flex items-center gap-1 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                class="flex items-center gap-1 text-left font-medium hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 @click="handleSort(col.key)"
                             >
                                 <span>{{ col.label }}</span>
@@ -335,7 +343,7 @@ const toggleRow = (
                             :disabled="!link.url"
                             @click="onPageClick(link.url)"
                         >
-                            <span v-html="link.label"></span>
+                            <span>{{ formatPaginationLabel(link.label) }}</span>
                         </Button>
                     </template>
                 </div>

@@ -4,6 +4,7 @@ import OrderDetails from '@/components/transaction/OrderDetails.vue';
 import PaymentInstructions from '@/components/transaction/PaymentInstructions.vue';
 import { useMainLayout } from '@/composables/useMainLayout';
 import MainLayout from '@/layouts/MainLayout.vue';
+import { sanitizeUrl } from '@/lib/sanitize';
 import { OrderDataItem } from '@/types/cms/main';
 import { Head, usePage } from '@inertiajs/vue3';
 
@@ -20,7 +21,10 @@ defineProps<{
 }>();
 
 const page = usePage();
-const csLink = page.props.setting?.cs || 'https://wa.me/6285642352531';
+const csLink = sanitizeUrl(
+    page.props.setting?.cs,
+    'https://wa.me/6285642352531',
+);
 </script>
 
 <template>

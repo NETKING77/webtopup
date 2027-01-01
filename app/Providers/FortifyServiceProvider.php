@@ -5,9 +5,13 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
+use App\Services\EmailVerificationOtpService;
 use App\Services\TurnstileService;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +37,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureMailNotifications();
         $this->configureViews();
         $this->configureRateLimiting();
     }
@@ -91,6 +96,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/VerifyEmail', [
             'status' => $request->session()->get('status'),
+            'email' => $request->user()?->email,
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/Register'));
@@ -113,6 +119,66 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
+        });
+    }
+
+    /**
+     * Configure localized and branded email notifications for OTP verification and password reset.
+     */
+    private function configureMailNotifications(): void
+    {
+        VerifyEmail::toMailUsing(function (object $notifiable, string $verificationUrl): MailMessage {
+            $storeName = (string) (getSetting('title') ?: config('app.name', 'GGStore.Id'));
+            $contactEmail = trim((string) (getSetting('email') ?? '')) ?: null;
+            $contactUrl = trim((string) (getSetting('cs') ?? '')) ?: null;
+            $email = method_exists($notifiable, 'getEmailForVerification')
+                ? (string) $notifiable->getEmailForVerification()
+                : (string) ($notifiable->email ?? '');
+            $userName = trim((string) ($notifiable->name ?? '')) ?: Str::before($email, '@');
+
+            $code = $notifiable instanceof User
+                ? app(EmailVerificationOtpService::class)->issue($notifiable)
+                : '';
+
+            return (new MailMessage)
+                ->subject("Kode OTP Verifikasi Akun {$storeName}")
+                ->view('mail.auth.verify-email-otp', [
+                    'userName' => $userName,
+                    'storeName' => $storeName,
+                    'code' => $code,
+                    'expireMinutes' => EmailVerificationOtpService::EXPIRE_MINUTES,
+                    'verificationUrl' => $verificationUrl,
+                    'contactEmail' => $contactEmail,
+                    'contactUrl' => $contactUrl,
+                ]);
+        });
+
+        ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
+            $storeName = (string) (getSetting('title') ?: config('app.name', 'GGStore.Id'));
+            $contactEmail = trim((string) (getSetting('email') ?? '')) ?: null;
+            $contactUrl = trim((string) (getSetting('cs') ?? '')) ?: null;
+            $expireMinutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+
+            $email = method_exists($notifiable, 'getEmailForPasswordReset')
+                ? (string) $notifiable->getEmailForPasswordReset()
+                : (string) ($notifiable->email ?? '');
+            $userName = trim((string) ($notifiable->name ?? '')) ?: Str::before($email, '@');
+
+            $resetUrl = url(route('password.reset', [
+                'token' => $token,
+                'email' => $email,
+            ], false));
+
+            return (new MailMessage)
+                ->subject("Reset Kata Sandi Akun {$storeName}")
+                ->view('mail.auth.reset-password', [
+                    'userName' => $userName,
+                    'storeName' => $storeName,
+                    'resetUrl' => $resetUrl,
+                    'expireMinutes' => $expireMinutes,
+                    'contactEmail' => $contactEmail,
+                    'contactUrl' => $contactUrl,
+                ]);
         });
     }
 }

@@ -17,7 +17,7 @@ class StorePPOBCategoryRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|max:2048', // max 2MB
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', // max 2MB
             'status' => 'required|boolean',
         ];
     }

@@ -203,10 +203,7 @@ const currentAdminName = computed(() => {
 });
 
 const storeName = computed(() => {
-    const setting = page.props.setting as
-        | { title?: string }
-        | null
-        | undefined;
+    const setting = page.props.setting as { title?: string } | null | undefined;
     return setting?.title || 'GGStore.Id';
 });
 
@@ -232,9 +229,19 @@ const lastReplyPreview = computed(() =>
     previewTemplate(templates.value.last_reply),
 );
 
+const escapeXml = (value: string): string =>
+    value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
 const makeAvatarDataUri = (label: string, bg: string, fg = '#ffffff') => {
-    const initial = (label.trim().charAt(0) || 'P').toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="${bg}"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="system-ui,sans-serif" font-size="26" font-weight="700">${initial}</text></svg>`;
+    const initial = escapeXml((label.trim().charAt(0) || 'P').toUpperCase());
+    const safeBg = escapeXml(bg);
+    const safeFg = escapeXml(fg);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="${safeBg}"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="${safeFg}" font-family="system-ui,sans-serif" font-size="26" font-weight="700">${initial}</text></svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
 
@@ -312,7 +319,9 @@ const vacRooms = computed<VacRoom[]>(() =>
                               : conv.latest_message.sender_type === 'admin'
                                 ? 'CS'
                                 : 'AI',
-                      timestamp: formatTimestamp(conv.latest_message.created_at),
+                      timestamp: formatTimestamp(
+                          conv.latest_message.created_at,
+                      ),
                       distributed: true,
                       seen: conv.unread_for_admin === 0,
                       new: conv.unread_for_admin > 0,
@@ -1047,11 +1056,7 @@ onUnmounted(() => {
                     {{ counts.waiting_cs }} Menunggu CS
                 </Badge>
 
-                <Button
-                    variant="outline"
-                    size="sm"
-                    @click="openTemplateModal"
-                >
+                <Button variant="outline" size="sm" @click="openTemplateModal">
                     <FileText class="h-3.5 w-3.5" />
                     Template Balasan
                 </Button>
@@ -1104,7 +1109,9 @@ onUnmounted(() => {
 
             <div class="text-xs text-muted-foreground">
                 Total tersimpan:
-                <span class="font-medium text-foreground">{{ counts.all }}</span>
+                <span class="font-medium text-foreground">{{
+                    counts.all
+                }}</span>
                 chat ·
                 <span class="font-medium text-foreground">{{
                     counts.messages_total
@@ -1459,7 +1466,9 @@ onUnmounted(() => {
                         <div
                             class="rounded-lg border border-border bg-muted/30 p-2.5 text-center"
                         >
-                            <div class="text-base font-semibold text-foreground">
+                            <div
+                                class="text-base font-semibold text-foreground"
+                            >
                                 {{ counts.all }}
                             </div>
                             <div class="text-[11px] text-muted-foreground">
@@ -1469,7 +1478,9 @@ onUnmounted(() => {
                         <div
                             class="rounded-lg border border-border bg-muted/30 p-2.5 text-center"
                         >
-                            <div class="text-base font-semibold text-foreground">
+                            <div
+                                class="text-base font-semibold text-foreground"
+                            >
                                 {{ counts.messages_total }}
                             </div>
                             <div class="text-[11px] text-muted-foreground">
@@ -1479,7 +1490,9 @@ onUnmounted(() => {
                         <div
                             class="rounded-lg border border-border bg-muted/30 p-2.5 text-center"
                         >
-                            <div class="text-base font-semibold text-foreground">
+                            <div
+                                class="text-base font-semibold text-foreground"
+                            >
                                 {{ counts.closed }}
                             </div>
                             <div class="text-[11px] text-muted-foreground">
@@ -1489,7 +1502,9 @@ onUnmounted(() => {
                         <div
                             class="rounded-lg border border-border bg-muted/30 p-2.5 text-center"
                         >
-                            <div class="text-base font-semibold text-foreground">
+                            <div
+                                class="text-base font-semibold text-foreground"
+                            >
                                 {{ counts.ai }}
                             </div>
                             <div class="text-[11px] text-muted-foreground">
@@ -1513,7 +1528,9 @@ onUnmounted(() => {
                             @click="purgeScope = 'closed'"
                         >
                             <div>
-                                <div class="text-sm font-medium text-foreground">
+                                <div
+                                    class="text-sm font-medium text-foreground"
+                                >
                                     Hapus semua chat Selesai
                                 </div>
                                 <div class="text-xs text-muted-foreground">
@@ -1537,7 +1554,9 @@ onUnmounted(() => {
                             @click="purgeScope = 'ai'"
                         >
                             <div>
-                                <div class="text-sm font-medium text-foreground">
+                                <div
+                                    class="text-sm font-medium text-foreground"
+                                >
                                     Hapus semua chat AI
                                 </div>
                                 <div class="text-xs text-muted-foreground">
@@ -1580,7 +1599,9 @@ onUnmounted(() => {
                                 v-if="purgeScope === 'older_than'"
                                 class="mt-3 space-y-2.5 border-t border-border/60 pt-3"
                             >
-                                <div class="flex flex-wrap items-center gap-1.5">
+                                <div
+                                    class="flex flex-wrap items-center gap-1.5"
+                                >
                                     <button
                                         v-for="days in purgeDayPresets"
                                         :key="days"

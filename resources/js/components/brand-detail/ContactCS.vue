@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { sanitizeUrl } from '@/lib/sanitize';
 import { usePage } from '@inertiajs/vue3';
 import { Headphones } from 'lucide-vue-next';
 
 const page = usePage();
-const csLink = page.props.setting?.cs || 'https://wa.me/6285642352531';
+const csLink = sanitizeUrl(
+    page.props.setting?.cs,
+    'https://wa.me/6285642352531',
+);
 </script>
 
 <template>
@@ -23,11 +27,7 @@ const csLink = page.props.setting?.cs || 'https://wa.me/6285642352531';
                     Kamu bisa hubungi admin disini.
                 </p>
                 <Button variant="outline" size="sm" class="w-full" as-child>
-                    <a
-                        :href="csLink"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+                    <a :href="csLink" target="_blank" rel="noopener noreferrer">
                         <Headphones class="mr-2 h-4 w-4" />
                         Hubungi CS
                     </a>

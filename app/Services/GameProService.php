@@ -32,6 +32,10 @@ class GameProService
         string $uid,
     ) {
         try {
+            if (! in_array($game, $this->gameList, true)) {
+                throw new \Exception('Unsupported game');
+            }
+
             $cacheKey = 'gameidpro:'.$game.':'.$server.':'.$uid;
             $cachedData = Cache::get($cacheKey);
 
