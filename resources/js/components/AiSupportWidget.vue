@@ -1052,7 +1052,7 @@ onUnmounted(() => {
                     'ai-support-trigger fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
                     isBubbleDragging
                         ? 'scale-105 cursor-grabbing shadow-[0_14px_32px_-4px_rgba(99,102,241,0.65)]'
-                        : 'cursor-grab hover:scale-105 active:scale-95',
+                        : 'cursor-grab hover:scale-105',
                     isOpen ? 'ai-support-trigger--open hidden sm:flex' : 'flex',
                 )
             "

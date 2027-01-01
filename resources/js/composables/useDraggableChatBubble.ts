@@ -55,6 +55,7 @@ const SAFE_AREA_BASE_STYLE: CSSProperties = {
 const hasCustomPosition = ref(false);
 const isDragging = ref(false);
 const position = ref({ x: 0, y: 0 });
+const settledPosition = ref({ x: 0, y: 0 });
 const normalizedAnchor = ref<NormalizedPosition>({ rx: 1, ry: 1 });
 const viewportMetrics = ref<ViewportMetrics | null>(null);
 
@@ -67,6 +68,8 @@ let lastKnownSafeInsets: SafeAreaInsets = {
     bottom: 0,
     left: 0,
 };
+let lastObservedViewportWidth = 0;
+let lastObservedViewportHeight = 0;
 let rootResizeObserver: ResizeObserver | null = null;
 
 // Active pointer interaction state
@@ -79,6 +82,9 @@ let grabOffsetX = 0;
 let grabOffsetY = 0;
 let hasDraggedInGesture = false;
 let dragMetrics: ViewportMetrics | null = null;
+let pendingFrameX: number | null = null;
+let pendingFrameY: number | null = null;
+let dragRafId: number | null = null;
 let suppressClickUntil = 0;
 let hasLockedBodySelect = false;
 let previousBodyUserSelect = '';
@@ -130,7 +136,9 @@ const computeViewportMetrics = (el: HTMLElement | null): ViewportMetrics => {
     );
 
     const vv = window.visualViewport;
-    const useVisualViewport = Boolean(vv && vv.scale <= 1.05);
+    const useVisualViewport = Boolean(
+        vv && vv.scale >= 0.95 && vv.scale <= 1.05,
+    );
 
     const width =
         useVisualViewport && vv
@@ -248,16 +256,20 @@ const syncPositionToViewport = (): void => {
 
     const metrics = computeViewportMetrics(activeTargetEl);
     viewportMetrics.value = metrics;
+    lastObservedViewportWidth = metrics.width;
+    lastObservedViewportHeight = metrics.height;
 
     if (!hasCustomPosition.value) {
-        position.value = { x: metrics.maxX, y: metrics.maxY };
+        const defaultPos = { x: metrics.maxX, y: metrics.maxY };
+        position.value = defaultPos;
+        settledPosition.value = defaultPos;
         return;
     }
 
     const movableX = Math.max(0, metrics.maxX - metrics.minX);
     const movableY = Math.max(0, metrics.maxY - metrics.minY);
 
-    position.value = {
+    const nextPos = {
         x: Math.round(
             clamp(
                 metrics.minX + normalizedAnchor.value.rx * movableX,
@@ -273,6 +285,9 @@ const syncPositionToViewport = (): void => {
             ),
         ),
     };
+
+    position.value = nextPos;
+    settledPosition.value = nextPos;
 };
 
 const lockBodyUserSelect = (): void => {
@@ -294,6 +309,25 @@ const unlockBodyUserSelect = (): void => {
     hasLockedBodySelect = false;
 };
 
+const cancelPendingDragFrame = (): void => {
+    if (dragRafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(dragRafId);
+        dragRafId = null;
+    }
+
+    if (pendingFrameX !== null && pendingFrameY !== null) {
+        position.value = { x: pendingFrameX, y: pendingFrameY };
+        pendingFrameX = null;
+        pendingFrameY = null;
+    }
+};
+
+const handleActiveTouchMove = (event: TouchEvent): void => {
+    if (hasDraggedInGesture && event.cancelable) {
+        event.preventDefault();
+    }
+};
+
 const detachDragListeners = (): void => {
     if (typeof window === 'undefined') {
         return;
@@ -302,10 +336,13 @@ const detachDragListeners = (): void => {
     window.removeEventListener('pointermove', handleWindowPointerMove);
     window.removeEventListener('pointerup', handleWindowPointerUp);
     window.removeEventListener('pointercancel', handleWindowPointerCancel);
+    window.removeEventListener('touchmove', handleActiveTouchMove);
     window.removeEventListener('blur', handleWindowBlur);
 };
 
 const finishPointerGesture = (shouldCommit: boolean): void => {
+    cancelPendingDragFrame();
+
     const pointerId = activePointerId;
     const pointerEl = activePointerEl;
     const dragged = hasDraggedInGesture;
@@ -356,11 +393,30 @@ const finishPointerGesture = (shouldCommit: boolean): void => {
             };
 
             normalizedAnchor.value = nextAnchor;
+            settledPosition.value = { ...position.value };
             persistNormalizedPosition(nextAnchor);
         }
 
         syncPositionToViewport();
     }
+};
+
+const schedulePositionUpdate = (x: number, y: number): void => {
+    pendingFrameX = x;
+    pendingFrameY = y;
+
+    if (dragRafId !== null) {
+        return;
+    }
+
+    dragRafId = window.requestAnimationFrame(() => {
+        dragRafId = null;
+        if (pendingFrameX !== null && pendingFrameY !== null) {
+            position.value = { x: pendingFrameX, y: pendingFrameY };
+            pendingFrameX = null;
+            pendingFrameY = null;
+        }
+    });
 };
 
 const handleWindowPointerMove = (event: PointerEvent): void => {
@@ -372,12 +428,14 @@ const handleWindowPointerMove = (event: PointerEvent): void => {
     const dy = event.clientY - startClientY;
     const threshold =
         pointerType === 'touch' ? TOUCH_DRAG_THRESHOLD : MOUSE_DRAG_THRESHOLD;
+    let startedNow = false;
 
     if (!hasDraggedInGesture) {
         if (Math.hypot(dx, dy) < threshold) {
             return;
         }
 
+        startedNow = true;
         hasDraggedInGesture = true;
         isDragging.value = true;
         hasCustomPosition.value = true;
@@ -392,21 +450,19 @@ const handleWindowPointerMove = (event: PointerEvent): void => {
         }
     }
 
-    const nextX = clamp(
-        event.clientX - grabOffsetX,
-        dragMetrics.minX,
-        dragMetrics.maxX,
+    const nextX = Math.round(
+        clamp(event.clientX - grabOffsetX, dragMetrics.minX, dragMetrics.maxX),
     );
-    const nextY = clamp(
-        event.clientY - grabOffsetY,
-        dragMetrics.minY,
-        dragMetrics.maxY,
+    const nextY = Math.round(
+        clamp(event.clientY - grabOffsetY, dragMetrics.minY, dragMetrics.maxY),
     );
 
-    position.value = {
-        x: Math.round(nextX),
-        y: Math.round(nextY),
-    };
+    if (startedNow) {
+        position.value = { x: nextX, y: nextY };
+        return;
+    }
+
+    schedulePositionUpdate(nextX, nextY);
 };
 
 const handleWindowPointerUp = (event: PointerEvent): void => {
@@ -464,28 +520,20 @@ const handlePointerDown = (event: PointerEvent): void => {
     dragMetrics = metrics;
     viewportMetrics.value = metrics;
 
-    // Derive scale-invariant top-left coordinates so hover/active scaling never causes a jump.
-    let originLeft: number;
-    let originTop: number;
-
-    if (hasCustomPosition.value) {
-        originLeft = position.value.x;
-        originTop = position.value.y;
-    } else {
-        const rect = el.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        originLeft = clamp(
-            centerX - metrics.bubbleWidth / 2,
-            metrics.minX,
-            metrics.maxX,
-        );
-        originTop = clamp(
-            centerY - metrics.bubbleHeight / 2,
-            metrics.minY,
-            metrics.maxY,
-        );
-    }
+    // Derive unscaled top-left coordinates from the live visual center so drag starts with zero jump.
+    const rect = el.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const originLeft = clamp(
+        centerX - metrics.bubbleWidth / 2,
+        metrics.minX,
+        metrics.maxX,
+    );
+    const originTop = clamp(
+        centerY - metrics.bubbleHeight / 2,
+        metrics.minY,
+        metrics.maxY,
+    );
 
     grabOffsetX = event.clientX - originLeft;
     grabOffsetY = event.clientY - originTop;
@@ -495,6 +543,9 @@ const handlePointerDown = (event: PointerEvent): void => {
     });
     window.addEventListener('pointerup', handleWindowPointerUp);
     window.addEventListener('pointercancel', handleWindowPointerCancel);
+    window.addEventListener('touchmove', handleActiveTouchMove, {
+        passive: false,
+    });
     window.addEventListener('blur', handleWindowBlur);
 };
 
@@ -537,7 +588,23 @@ const attachViewportListeners = (): void => {
 
     if (typeof ResizeObserver !== 'undefined') {
         rootResizeObserver = new ResizeObserver(() => {
-            syncPositionToViewport();
+            if (isDragging.value) {
+                return;
+            }
+
+            const docEl = document.documentElement;
+            const currentWidth = docEl.clientWidth || window.innerWidth;
+            const currentHeight = Math.min(
+                window.innerHeight,
+                docEl.clientHeight || window.innerHeight,
+            );
+
+            if (
+                currentWidth !== lastObservedViewportWidth ||
+                currentHeight !== lastObservedViewportHeight
+            ) {
+                syncPositionToViewport();
+            }
         });
         rootResizeObserver.observe(document.documentElement);
     }
@@ -568,13 +635,14 @@ const bubbleStyle = computed<CSSProperties>(() => {
         return SAFE_AREA_BASE_STYLE;
     }
 
+    // Use left/top (not transform: translate3d) so Tailwind v4 CSS `scale`
+    // scales around the bubble's center without multiplying the translation offset.
     return {
         ...SAFE_AREA_BASE_STYLE,
-        left: '0px',
-        top: '0px',
+        left: `${position.value.x}px`,
+        top: `${position.value.y}px`,
         right: 'auto',
         bottom: 'auto',
-        transform: `translate3d(${position.value.x}px, ${position.value.y}px, 0)`,
     };
 });
 
@@ -607,8 +675,8 @@ const anchoredWindowStyle = computed<CSSProperties>(() => {
     const winW = Math.min(380, availW);
     const gap = 12;
 
-    const bx = position.value.x;
-    const by = position.value.y;
+    const bx = settledPosition.value.x;
+    const by = settledPosition.value.y;
     const bubbleCenterX = bx + bw / 2;
     const bubbleCenterY = by + bh / 2;
     const viewportCenterX = offsetLeft + vw / 2;
