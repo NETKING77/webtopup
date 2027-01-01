@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppearance } from '@/composables/useAppearance';
 import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
+import { useMainLayoutState } from '@/composables/useMainLayout';
 import { cn } from '@/lib/utils';
 import { home, login, privacyPolicy, terms } from '@/routes';
 import { check } from '@/routes/transaction';
@@ -27,6 +28,7 @@ import {
 
 const page = usePage();
 const { appearance, updateAppearance } = useAppearance();
+const mainLayoutState = useMainLayoutState();
 
 const footerLogo = computed(
     () =>
@@ -212,7 +214,12 @@ onUnmounted(() => {
         >
             <h2 id="footer-heading" class="sr-only">Footer</h2>
             <div
-                class="mx-auto max-w-7xl px-3 pt-10 pb-20 sm:px-4 sm:pt-12 sm:pb-12 md:pb-8 lg:px-6"
+                class="mx-auto max-w-7xl px-3 pt-10 sm:px-4 sm:pt-12 lg:px-6 lg:pb-8"
+                :class="
+                    mainLayoutState.hasMobileStickyBar
+                        ? 'pb-40 sm:pb-36'
+                        : 'pb-20 sm:pb-12 md:pb-8'
+                "
             >
                 <div class="lg:grid lg:grid-cols-3 lg:gap-10">
                     <!-- Company Info -->
@@ -481,7 +488,10 @@ onUnmounted(() => {
                 :style="placeholderBubbleStyle"
                 :class="
                     cn(
-                        'fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
+                        'fixed right-[max(1rem,env(safe-area-inset-right))] z-50 flex h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:h-14 sm:w-14',
+                        mainLayoutState.hasMobileStickyBar
+                            ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] lg:bottom-5'
+                            : 'bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-5',
                         isBubbleDragging
                             ? 'scale-105 cursor-grabbing shadow-[0_14px_32px_-4px_rgba(99,102,241,0.65)]'
                             : 'cursor-grab hover:scale-105',

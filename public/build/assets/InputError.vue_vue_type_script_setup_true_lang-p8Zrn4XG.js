@@ -1,0 +1,1 @@
+import{d as s,k as t,X as a,a as r,j as o,i as n,a5 as c}from"./vendor-core-DMPg28ET.js";const i={class:"text-sm text-red-600 dark:text-red-500"},l=s({__name:"InputError",props:{message:{}},setup(e){return(m,d)=>t((r(),o("div",null,[n("p",i,c(e.message),1)],512)),[[a,e.message]])}});export{l as _};

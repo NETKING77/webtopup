@@ -38,11 +38,11 @@ const hasServerDropdown = computed(
 <template>
     <section
         id="step-account"
-        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl md:scroll-mt-[7.5rem]"
+        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 shadow-2xl md:scroll-mt-[7.5rem]"
     >
         <!-- Flush Square Step Header -->
         <div
-            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
+            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
         >
             <div
                 class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
@@ -54,10 +54,14 @@ const hasServerDropdown = computed(
             </h2>
         </div>
 
-        <div class="p-4 sm:p-5">
+        <div class="p-4">
             <div
-                class="grid gap-4"
-                :class="inputType === 'id+server' ? 'sm:grid-cols-2' : ''"
+                class="grid gap-3 sm:gap-4"
+                :class="
+                    inputType === 'id+server'
+                        ? 'grid-cols-1 min-[340px]:grid-cols-2'
+                        : ''
+                "
             >
                 <!-- ID Input -->
                 <div>

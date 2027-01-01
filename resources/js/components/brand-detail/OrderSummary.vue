@@ -5,8 +5,13 @@ import { Input } from '@/components/ui/input';
 import { formatCurrency } from '@/lib/utils';
 import { PPOBProductDataItem } from '@/types/cms/ppob';
 import axios from 'axios';
-import { BadgeCheck, Loader2, TicketPercent } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
+import {
+    ChevronUp,
+    Loader2,
+    ShoppingBag,
+    TicketPercent,
+} from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 import ContactCS from './ContactCS.vue';
 import ReviewRating from './ReviewRating.vue';
 
@@ -29,18 +34,28 @@ interface PaymentMethod {
 const props = withDefaults(
     defineProps<{
         brandName: string;
+        brandImage?: string;
         selectedProduct: PPOBProductDataItem | null;
         selectedPayment: string | null;
         paymentType: 'manual' | 'automatic';
         totalAmount: number;
+        discountAmount?: number;
+        appliedVoucherCode?: string | null;
         manualBank: ManualBank;
         paymentMethods: PaymentMethod[];
         isLoading?: boolean;
         showInfoCards?: boolean;
+        showVoucher?: boolean;
+        mode?: 'desktop' | 'mobile-bar';
     }>(),
     {
+        brandImage: undefined,
+        discountAmount: 0,
+        appliedVoucherCode: null,
         isLoading: false,
-        showInfoCards: true,
+        showInfoCards: false,
+        showVoucher: false,
+        mode: 'desktop',
     },
 );
 
@@ -52,9 +67,54 @@ const emit = defineEmits<{
 
 const voucherCode = ref('');
 const voucherError = ref<string | null>(null);
-const discountAmount = ref(0);
+const localDiscountAmount = ref(0);
 const isCheckingVoucher = ref(false);
-const appliedVoucherCode = ref<string | null>(null);
+const localAppliedVoucherCode = ref<string | null>(null);
+const isMobileExpanded = ref(false);
+
+const effectiveDiscount = computed(() =>
+    props.showVoucher ? localDiscountAmount.value : props.discountAmount,
+);
+
+const effectiveVoucherCode = computed(() =>
+    props.showVoucher
+        ? localAppliedVoucherCode.value
+        : props.appliedVoucherCode,
+);
+
+const paymentName = computed(() => {
+    if (!props.selectedPayment) return null;
+
+    if (props.paymentType === 'manual') {
+        return props.manualBank.name || 'Transfer Manual';
+    }
+
+    return (
+        props.paymentMethods.find((p) => p.id === props.selectedPayment)
+            ?.name ?? null
+    );
+});
+
+const paymentFee = computed(() => {
+    if (
+        !props.selectedProduct ||
+        !props.selectedPayment ||
+        props.paymentType !== 'automatic'
+    ) {
+        return 0;
+    }
+
+    const priceAfterDiscount = Math.max(
+        0,
+        props.selectedProduct.sell_price - effectiveDiscount.value,
+    );
+
+    return Math.max(0, props.totalAmount - priceAfterDiscount);
+});
+
+const summaryThumbnail = computed(
+    () => props.selectedProduct?.image || props.brandImage || null,
+);
 
 const checkVoucher = async () => {
     if (!voucherCode.value) return;
@@ -74,8 +134,8 @@ const checkVoucher = async () => {
         });
 
         if (response.data.data.valid) {
-            discountAmount.value = response.data.data.discount_amount;
-            appliedVoucherCode.value = response.data.data.voucher_code;
+            localDiscountAmount.value = response.data.data.discount_amount;
+            localAppliedVoucherCode.value = response.data.data.voucher_code;
             emit(
                 'voucher-applied',
                 response.data.data.voucher_code,
@@ -85,8 +145,8 @@ const checkVoucher = async () => {
     } catch (error: any) {
         voucherError.value =
             error.response?.data?.message || 'Voucher tidak valid';
-        discountAmount.value = 0;
-        appliedVoucherCode.value = null;
+        localDiscountAmount.value = 0;
+        localAppliedVoucherCode.value = null;
         emit('voucher-removed');
     } finally {
         isCheckingVoucher.value = false;
@@ -95,31 +155,19 @@ const checkVoucher = async () => {
 
 const removeVoucher = () => {
     voucherCode.value = '';
-    discountAmount.value = 0;
-    appliedVoucherCode.value = null;
+    localDiscountAmount.value = 0;
+    localAppliedVoucherCode.value = null;
     voucherError.value = null;
     emit('voucher-removed');
 };
 
-const getPaymentName = () => {
-    if (!props.selectedPayment) return null;
-
-    if (props.paymentType === 'manual') {
-        return props.manualBank.name;
-    } else {
-        return props.paymentMethods.find((p) => p.id === props.selectedPayment)
-            ?.name;
-    }
-};
-
-// Reset voucher if product changes (optional, but safer due to min purchase checks)
 watch(
     () => props.selectedProduct,
-    () => {
-        if (appliedVoucherCode.value) {
-            // Re-check or remove? Better to remove to force re-validation or just re-validate silently?
-            // For simplicity, let's remove and ask user to re-apply or keep it if we want to be fancy.
-            // Let's remove to ensure validity with new price.
+    (nextProduct) => {
+        if (!nextProduct) {
+            isMobileExpanded.value = false;
+        }
+        if (props.showVoucher && localAppliedVoucherCode.value) {
             removeVoucher();
         }
     },
@@ -127,19 +175,136 @@ watch(
 </script>
 
 <template>
-    <div class="space-y-5">
+    <!-- Mobile Sticky Bottom Checkout Bar + Expandable Summary Drawer -->
+    <div
+        v-if="mode === 'mobile-bar'"
+        class="fixed inset-x-0 bottom-0 z-40 block w-full rounded-t-xl border-t border-border/60 bg-secondary/95 px-3.5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.45)] backdrop-blur-md lg:hidden"
+    >
+        <!-- Empty State -->
+        <div
+            v-if="!selectedProduct"
+            class="mb-2.5 flex h-12 items-center justify-center rounded-lg border border-dashed border-border/80 bg-background/40 px-3 text-center text-xs text-muted-foreground"
+        >
+            Belum ada item produk yang dipilih.
+        </div>
+
+        <!-- Selected Product Expandable Summary -->
+        <div v-else class="mb-2.5">
+            <!-- Expanded Breakdown Drawer -->
+            <div
+                v-if="isMobileExpanded"
+                class="mb-2.5 space-y-2 rounded-lg border border-border/60 bg-background/70 p-3 text-xs"
+            >
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted-foreground">Metode Pembayaran</span>
+                    <span class="truncate font-semibold text-foreground">
+                        {{ paymentName || 'Belum dipilih' }}
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted-foreground">Harga</span>
+                    <span class="font-medium text-foreground">
+                        Rp {{ formatCurrency(selectedProduct.sell_price) }}
+                    </span>
+                </div>
+
+                <div
+                    v-if="effectiveVoucherCode && effectiveDiscount > 0"
+                    class="flex items-center justify-between gap-2 text-success"
+                >
+                    <span class="font-medium">Diskon</span>
+                    <span class="font-semibold">
+                        -Rp {{ formatCurrency(effectiveDiscount) }}
+                    </span>
+                </div>
+
+                <div
+                    v-if="paymentFee > 0"
+                    class="flex items-center justify-between gap-2"
+                >
+                    <span class="text-muted-foreground">Biaya</span>
+                    <span class="font-medium text-foreground">
+                        Rp {{ formatCurrency(paymentFee) }}
+                    </span>
+                </div>
+
+                <div
+                    class="flex items-center justify-between border-t border-dashed border-border/70 pt-2 text-sm font-bold"
+                >
+                    <span class="text-foreground">Total Pembayaran</span>
+                    <span class="text-primary">
+                        Rp {{ formatCurrency(totalAmount) }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Compact Tappable Header Bar -->
+            <button
+                type="button"
+                :aria-expanded="isMobileExpanded"
+                class="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-border/60 bg-background/50 px-3 py-2 text-left transition-colors hover:border-primary/60"
+                @click="isMobileExpanded = !isMobileExpanded"
+            >
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <img
+                        v-if="summaryThumbnail"
+                        :src="summaryThumbnail"
+                        :alt="selectedProduct.name"
+                        class="size-9 shrink-0 rounded-md bg-muted object-cover"
+                    />
+                    <div class="min-w-0">
+                        <div
+                            class="truncate text-xs font-semibold text-foreground"
+                        >
+                            {{ selectedProduct.name }}
+                        </div>
+                        <div class="truncate text-[11px] text-muted-foreground">
+                            {{ paymentName || 'Ketuk untuk rincian' }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-1.5">
+                    <span class="text-sm font-bold text-primary">
+                        Rp {{ formatCurrency(totalAmount) }}
+                    </span>
+                    <ChevronUp
+                        aria-hidden="true"
+                        class="size-4 text-muted-foreground transition-transform duration-200"
+                        :class="{ 'rotate-180 text-primary': isMobileExpanded }"
+                    />
+                </div>
+            </button>
+        </div>
+
+        <Button
+            type="button"
+            class="bg-button-gradient h-10 w-full gap-2 rounded-lg border-0 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:brightness-110"
+            :disabled="isLoading"
+            @click="emit('checkout')"
+        >
+            <Loader2 v-if="isLoading" class="size-4 animate-spin" />
+            <ShoppingBag v-else class="size-4" />
+            <span>{{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}</span>
+        </Button>
+    </div>
+
+    <!-- Desktop Sticky Sidebar Summary -->
+    <div v-else class="space-y-4">
         <template v-if="showInfoCards">
             <ReviewRating :rating="4.99" :totalReviews="10521" />
 
             <ContactCS />
         </template>
 
-        <!-- Voucher Section -->
+        <!-- Optional Inline Voucher Section (when not rendered as Step 5) -->
         <div
-            class="overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl"
+            v-if="showVoucher"
+            class="overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 shadow-2xl"
         >
             <div
-                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
+                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
             >
                 <div
                     class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-primary-foreground"
@@ -167,17 +332,16 @@ watch(
                             aria-label="Kode voucher"
                             placeholder="Ketik Kode Promo Kamu"
                             class="h-9 rounded-lg border-border bg-input pl-9 text-xs"
-                            :disabled="!!appliedVoucherCode"
+                            :disabled="!!localAppliedVoucherCode"
                             @keyup.enter="checkVoucher"
                         />
                     </div>
                     <Button
-                        v-if="!appliedVoucherCode"
+                        v-if="!localAppliedVoucherCode"
                         type="button"
-                        variant="secondary"
-                        class="h-9 border border-border/60 text-xs font-semibold"
-                        @click="checkVoucher"
+                        class="bg-button-gradient h-9 border-0 text-xs font-semibold text-primary-foreground"
                         :disabled="isCheckingVoucher || !voucherCode"
+                        @click="checkVoucher"
                     >
                         <Loader2
                             v-if="isCheckingVoucher"
@@ -204,135 +368,105 @@ watch(
                         {{ voucherError }}
                     </p>
                     <p
-                        v-if="appliedVoucherCode"
+                        v-if="localAppliedVoucherCode"
                         class="mt-2 text-xs text-success"
                     >
-                        Voucher berhasil digunakan! Hemat
-                        {{ formatCurrency(discountAmount) }}
+                        Voucher berhasil digunakan! Hemat Rp
+                        {{ formatCurrency(localDiscountAmount) }}
                     </p>
                 </div>
             </div>
         </div>
 
-        <!-- Sticky Order Summary Card -->
+        <!-- Compact Bangjeff-Style Order Summary Box -->
         <div
-            class="overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl"
+            v-if="!selectedProduct"
+            class="rounded-xl border border-dashed border-border/80 bg-secondary text-sm text-secondary-foreground"
         >
             <div
-                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
+                class="flex h-[98px] items-center justify-center px-4 text-center text-muted-foreground"
             >
-                <div
-                    class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-primary-foreground"
-                >
-                    <BadgeCheck aria-hidden="true" class="size-4" />
-                </div>
-                <h3
-                    class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
-                >
-                    Ringkasan Pesanan
-                </h3>
-            </div>
-
-            <div class="p-4">
-                <div
-                    v-if="!selectedProduct"
-                    class="rounded-lg border border-dashed border-border/70 bg-secondary/50 px-4 py-5 text-center text-xs text-muted-foreground"
-                >
-                    Belum ada item produk yang dipilih.
-                </div>
-
-                <div v-else class="space-y-2.5 text-xs sm:text-sm">
-                    <div class="flex justify-between gap-3">
-                        <span class="shrink-0 text-muted-foreground"
-                            >Produk</span
-                        >
-                        <span
-                            class="min-w-0 text-right font-semibold break-words text-foreground"
-                        >
-                            {{ brandName }}
-                        </span>
-                    </div>
-
-                    <div class="flex justify-between gap-3">
-                        <span class="shrink-0 text-muted-foreground">Item</span>
-                        <span
-                            class="min-w-0 text-right font-semibold break-words text-foreground"
-                        >
-                            {{ selectedProduct.name }}
-                        </span>
-                    </div>
-
-                    <div class="flex justify-between gap-3">
-                        <span class="text-muted-foreground">Harga</span>
-                        <span class="font-medium text-foreground">
-                            {{ formatCurrency(selectedProduct.sell_price) }}
-                        </span>
-                    </div>
-
-                    <div
-                        v-if="appliedVoucherCode"
-                        class="flex justify-between gap-3 text-success"
-                    >
-                        <span class="font-medium">Diskon</span>
-                        <span class="font-semibold">
-                            -{{ formatCurrency(discountAmount) }}
-                        </span>
-                    </div>
-
-                    <div
-                        v-if="selectedPayment"
-                        class="flex justify-between gap-3"
-                    >
-                        <span class="text-muted-foreground">Pembayaran</span>
-                        <span class="text-right font-medium text-foreground">
-                            {{ getPaymentName() }}
-                        </span>
-                    </div>
-
-                    <div
-                        v-if="selectedPayment && paymentType === 'automatic'"
-                        class="flex justify-between gap-3"
-                    >
-                        <span class="text-muted-foreground">Biaya</span>
-                        <span class="font-medium text-foreground">
-                            {{
-                                formatCurrency(
-                                    Math.max(
-                                        0,
-                                        totalAmount +
-                                            discountAmount -
-                                            selectedProduct.sell_price,
-                                    ),
-                                )
-                            }}
-                        </span>
-                    </div>
-
-                    <div class="border-t border-dashed border-border/70 pt-3">
-                        <div class="flex justify-between text-base font-bold">
-                            <span class="text-foreground"
-                                >Total Pembayaran</span
-                            >
-                            <span class="text-primary">
-                                {{ formatCurrency(totalAmount) }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <Button
-                    class="bg-button-gradient mt-4 h-10 w-full border-0 font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:brightness-110"
-                    @click="emit('checkout')"
-                    :disabled="isLoading"
-                >
-                    <Loader2
-                        v-if="isLoading"
-                        class="mr-2 size-4 animate-spin"
-                    />
-                    <BadgeCheck v-else class="mr-2 size-4" />
-                    {{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}
-                </Button>
+                Belum ada item produk yang dipilih.
             </div>
         </div>
+
+        <div
+            v-else
+            class="space-y-3 rounded-xl border border-border/50 bg-secondary/90 p-4 text-sm shadow-xl"
+        >
+            <div class="flex items-center gap-3 border-b border-border/50 pb-3">
+                <img
+                    v-if="summaryThumbnail"
+                    :src="summaryThumbnail"
+                    :alt="selectedProduct.name"
+                    class="size-12 shrink-0 rounded-lg bg-muted object-cover ring-1 ring-border/50"
+                />
+                <div class="min-w-0 flex-1">
+                    <div
+                        class="truncate text-xs font-medium text-muted-foreground"
+                    >
+                        {{ brandName }}
+                    </div>
+                    <div
+                        class="line-clamp-2 text-sm font-semibold text-foreground"
+                    >
+                        {{ selectedProduct.name }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div class="flex justify-between gap-3">
+                    <span class="text-muted-foreground">Harga</span>
+                    <span class="font-medium text-foreground">
+                        Rp {{ formatCurrency(selectedProduct.sell_price) }}
+                    </span>
+                </div>
+
+                <div
+                    v-if="effectiveVoucherCode && effectiveDiscount > 0"
+                    class="flex justify-between gap-3 text-success"
+                >
+                    <span class="font-medium">Diskon</span>
+                    <span class="font-semibold">
+                        -Rp {{ formatCurrency(effectiveDiscount) }}
+                    </span>
+                </div>
+
+                <div v-if="paymentName" class="flex justify-between gap-3">
+                    <span class="text-muted-foreground">Metode Pembayaran</span>
+                    <span class="text-right font-medium text-foreground">
+                        {{ paymentName }}
+                    </span>
+                </div>
+
+                <div v-if="paymentFee > 0" class="flex justify-between gap-3">
+                    <span class="text-muted-foreground">Biaya</span>
+                    <span class="font-medium text-foreground">
+                        Rp {{ formatCurrency(paymentFee) }}
+                    </span>
+                </div>
+
+                <div class="border-t border-dashed border-border/70 pt-2.5">
+                    <div class="flex justify-between text-base font-bold">
+                        <span class="text-foreground">Total Pembayaran</span>
+                        <span class="text-primary">
+                            Rp {{ formatCurrency(totalAmount) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <Button
+            type="button"
+            class="bg-button-gradient h-10 w-full gap-2 rounded-lg border-0 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:brightness-110"
+            :disabled="isLoading"
+            @click="emit('checkout')"
+        >
+            <Loader2 v-if="isLoading" class="size-4 animate-spin" />
+            <ShoppingBag v-else class="size-4" />
+            <span>{{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}</span>
+        </Button>
     </div>
 </template>

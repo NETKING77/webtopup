@@ -56,13 +56,13 @@ onUnmounted(() => {
 
 <template>
     <div
-        class="relative overflow-hidden rounded-2xl border border-border/50 bg-muted/70 shadow-xl"
+        class="group/hero relative overflow-hidden rounded-2xl border border-border/40 bg-muted/70 shadow-2xl"
         @mouseenter="stopAutoplay"
         @mouseleave="startAutoplay"
     >
         <!-- Slides -->
         <div
-            class="relative aspect-[16/9] w-full sm:aspect-[21/9] md:aspect-[8/3] lg:aspect-[3/1]"
+            class="relative aspect-[16/9] w-full sm:aspect-[2.3/1] md:aspect-[2.5/1] lg:aspect-[2.65/1]"
         >
             <div
                 v-for="(slide, index) in slides"
@@ -87,12 +87,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide sebelumnya"
-            class="absolute top-1/2 left-2 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-1.5 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4 sm:p-2"
+            class="absolute top-1/2 left-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-md backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4 sm:size-10"
             @click="prevSlide"
         >
             <svg
                 aria-hidden="true"
-                class="size-4 sm:size-5 md:size-6"
+                class="size-4 sm:size-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -110,12 +110,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide berikutnya"
-            class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-1.5 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4 sm:p-2"
+            class="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-md backdrop-blur-sm transition-all duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4 sm:size-10"
             @click="nextSlide"
         >
             <svg
                 aria-hidden="true"
-                class="size-4 sm:size-5 md:size-6"
+                class="size-4 sm:size-5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -132,7 +132,7 @@ onUnmounted(() => {
         <!-- Indicators -->
         <div
             v-if="slides.length > 1"
-            class="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 backdrop-blur-sm sm:bottom-2.5"
+            class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 opacity-80 backdrop-blur-sm transition-opacity duration-200 group-hover/hero:opacity-100 sm:bottom-3"
         >
             <button
                 v-for="(slide, index) in slides"

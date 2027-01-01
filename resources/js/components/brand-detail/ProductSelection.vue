@@ -17,11 +17,11 @@ const emit = defineEmits<{
 <template>
     <section
         id="step-nominal"
-        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl md:scroll-mt-[7.5rem]"
+        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 shadow-2xl md:scroll-mt-[7.5rem]"
     >
         <!-- Flush Square Step Header -->
         <div
-            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
+            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
         >
             <div
                 class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
@@ -33,12 +33,12 @@ const emit = defineEmits<{
             </h2>
         </div>
 
-        <div class="p-3.5 sm:p-5">
+        <div class="p-3.5 sm:p-4">
             <div
                 v-if="products && products.length > 0"
                 role="radiogroup"
                 aria-label="Daftar nominal produk"
-                class="grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2 sm:grid-cols-3 sm:gap-3"
+                class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-2 lg:grid-cols-3"
             >
                 <button
                     v-for="product in products"
@@ -46,14 +46,21 @@ const emit = defineEmits<{
                     type="button"
                     role="radio"
                     :aria-checked="selectedProduct === product.id"
-                    class="group/variant relative flex min-h-[92px] cursor-pointer overflow-hidden rounded-xl bg-order-variant text-left text-order-variant-foreground shadow-sm transition-all duration-300 outline-none"
+                    class="bg-pattern-dots group/variant relative flex min-h-[88px] cursor-pointer overflow-hidden rounded-xl bg-order-variant text-left text-order-variant-foreground shadow-sm transition-all duration-200 outline-none"
                     :class="
                         selectedProduct === product.id
                             ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-                            : 'border border-border/50 hover:ring-2 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background'
+                            : 'border border-border/50 hover:ring-2 hover:ring-primary/80 hover:ring-offset-2 hover:ring-offset-background'
                     "
                     @click="emit('update:selectedProduct', product.id)"
                 >
+                    <!-- Selected Warm Tint Overlay -->
+                    <span
+                        v-if="selectedProduct === product.id"
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 bg-primary/12"
+                    />
+
                     <!-- Selected Check Ribbon -->
                     <span
                         v-if="selectedProduct === product.id"
@@ -64,45 +71,45 @@ const emit = defineEmits<{
                     </span>
 
                     <span
-                        class="relative flex w-full flex-col justify-between divide-y divide-border/40"
+                        class="relative z-[1] flex w-full flex-col justify-between divide-y divide-border/40"
                     >
                         <!-- Variant Top Body -->
                         <div
                             class="flex flex-col justify-start gap-1.5 p-2.5 sm:p-3"
                         >
                             <span
-                                class="block pr-5 text-xs leading-snug font-semibold break-words text-order-variant-foreground"
+                                class="block pr-5 text-[11px] leading-snug font-semibold break-words text-order-variant-foreground min-[380px]:text-xs"
                             >
                                 {{ product.name }}
                             </span>
                             <div
-                                class="flex w-full items-center gap-1.5 sm:gap-2 md:gap-2.5"
+                                class="flex w-full items-center gap-1.5 sm:gap-2"
                             >
                                 <div
                                     v-if="product.image"
-                                    class="flex aspect-square w-6 shrink-0 items-center md:w-8"
+                                    class="flex aspect-square w-6 shrink-0 items-center md:w-7"
                                 >
                                     <img
                                         :src="product.image"
                                         :alt="product.name"
-                                        width="32"
-                                        height="32"
+                                        width="28"
+                                        height="28"
                                         decoding="async"
                                         class="size-full object-contain transition-transform duration-300 group-hover/variant:scale-110 group-hover/variant:rotate-12"
                                         loading="lazy"
                                     />
                                 </div>
                                 <span
-                                    class="flex min-w-0 items-center text-[13px] font-semibold break-words text-primary min-[380px]:text-[14px] md:text-[16px]"
+                                    class="flex min-w-0 items-center text-xs font-bold break-words text-primary min-[380px]:text-[13px] md:text-[15px]"
                                 >
-                                    {{ formatCurrency(product.sell_price) }}
+                                    Rp {{ formatCurrency(product.sell_price) }}
                                 </span>
                             </div>
                         </div>
 
                         <!-- Variant Bottom Strip -->
                         <div
-                            class="flex w-full items-center justify-between gap-2 rounded-b-xl bg-gradient-to-b from-muted to-muted/40 px-2.5 py-1.5"
+                            class="flex w-full items-center justify-between gap-1.5 rounded-b-xl bg-gradient-to-b from-muted/85 to-muted/40 px-2.5 py-1.5"
                         >
                             <span
                                 v-if="product.description"
@@ -120,11 +127,11 @@ const emit = defineEmits<{
                             </span>
                             <span
                                 v-else
-                                class="inline-flex shrink-0 items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-[#285346]"
+                                class="inline-flex shrink-0 items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[9px] font-bold tracking-tight text-[#285346] min-[380px]:text-[10px]"
                             >
                                 <Zap
                                     aria-hidden="true"
-                                    class="size-3 fill-[#285346] text-[#285346]"
+                                    class="size-2.5 fill-[#285346] text-[#285346] min-[380px]:size-3"
                                 />
                                 <span>INSTAN</span>
                             </span>

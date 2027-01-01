@@ -8,7 +8,14 @@ import { PaginationItem } from '@/types';
 import { PPOBBrandDataItem, PPOBCategoryDataItem } from '@/types/cms/ppob';
 import { SliderDataItem } from '@/types/cms/web';
 import { Head, InfiniteScroll, Link, usePage } from '@inertiajs/vue3';
-import { computed, defineAsyncComponent } from 'vue';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-vue-next';
+import {
+    computed,
+    defineAsyncComponent,
+    onMounted,
+    onUnmounted,
+    ref,
+} from 'vue';
 
 defineOptions({
     layout: MainLayout,
@@ -42,6 +49,49 @@ const activeCategory = computed(() => {
     } catch {
         return '';
     }
+});
+
+const categoryScrollRef = ref<HTMLElement | null>(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+let categoryResizeObserver: ResizeObserver | null = null;
+
+const updateCategoryScrollState = () => {
+    const el = categoryScrollRef.value;
+    if (!el) {
+        canScrollLeft.value = false;
+        canScrollRight.value = false;
+        return;
+    }
+
+    canScrollLeft.value = el.scrollLeft > 4;
+    canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+};
+
+const scrollCategories = (direction: 'left' | 'right') => {
+    const el = categoryScrollRef.value;
+    if (!el) {
+        return;
+    }
+
+    const delta = Math.max(160, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({
+        left: direction === 'left' ? -delta : delta,
+        behavior: 'smooth',
+    });
+};
+
+onMounted(() => {
+    updateCategoryScrollState();
+    if (typeof ResizeObserver !== 'undefined' && categoryScrollRef.value) {
+        categoryResizeObserver = new ResizeObserver(updateCategoryScrollState);
+        categoryResizeObserver.observe(categoryScrollRef.value);
+    }
+});
+
+onUnmounted(() => {
+    categoryResizeObserver?.disconnect();
+    categoryResizeObserver = null;
 });
 </script>
 
@@ -80,11 +130,15 @@ const activeCategory = computed(() => {
             <!-- Hero Backdrop Section -->
             <section
                 v-if="!activeSearch && sliders.length > 0"
-                class="relative flex items-center overflow-hidden border-b border-border/30 bg-secondary/60 py-3 sm:py-5 lg:py-8"
+                class="relative flex items-center overflow-hidden border-b border-border/30 bg-secondary/50 py-4 sm:py-6 lg:min-h-[420px] lg:py-8 xl:min-h-[460px]"
             >
                 <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.14),transparent_65%)]"
+                    class="bg-hero-sparkles pointer-events-none absolute inset-0 opacity-75"
+                />
+                <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.16),transparent_65%)]"
                 />
                 <svg
                     aria-hidden="true"
@@ -92,7 +146,7 @@ const activeCategory = computed(() => {
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                     preserveAspectRatio="none"
-                    class="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full text-background/60 lg:h-28"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full text-background/70 lg:h-32"
                 >
                     <path
                         d="M0 160V118H56V84H98V118H134V62H190V118H236V96H294V44H342V118H402V78H466V118H518V54H574V118H640V88H704V36H768V118H824V72H884V118H938V50H1002V118H1058V86H1126V42H1188V118H1244V76H1308V118H1364V64H1440V160H0Z"
@@ -113,24 +167,22 @@ const activeCategory = computed(() => {
 
             <!-- Storefront Sections -->
             <div
-                class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-y-6 px-3 pt-5 pb-4 sm:gap-y-8 sm:px-4 sm:pt-7 lg:px-6 lg:pt-8"
+                class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-y-7 px-3 pt-6 pb-6 sm:gap-y-8 sm:px-4 sm:pt-8 lg:px-6 lg:pt-8"
             >
-                <!-- Trending / Produk Unggulan Section -->
+                <!-- Trending Section -->
                 <section v-if="!activeSearch && featured_brands.length > 0">
                     <div class="mb-4 text-foreground sm:mb-5">
                         <h2
                             class="text-base leading-relaxed font-semibold tracking-wider uppercase sm:text-lg"
                         >
-                            🔥 Produk Unggulan
+                            🔥 TRENDING
                         </h2>
-                        <p class="text-xs text-muted-foreground sm:pl-6">
+                        <p class="pl-6 text-xs text-muted-foreground">
                             Berikut adalah beberapa produk yang paling populer
                             saat ini.
                         </p>
                     </div>
-                    <div
-                        class="grid grid-cols-1 gap-2.5 min-[350px]:grid-cols-2 sm:gap-4 md:grid-cols-3"
-                    >
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
                         <BrandCard
                             v-for="(brand, idx) in featured_brands"
                             :key="brand.id"
@@ -167,10 +219,22 @@ const activeCategory = computed(() => {
                         role="tablist"
                         aria-orientation="horizontal"
                         aria-label="Kategori produk"
-                        class="mb-6"
+                        class="mb-6 flex items-center gap-2"
                     >
+                        <button
+                            v-if="canScrollLeft"
+                            type="button"
+                            aria-label="Geser kategori ke kiri"
+                            class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
+                            @click="scrollCategories('left')"
+                        >
+                            <ChevronLeft aria-hidden="true" class="size-4" />
+                        </button>
+
                         <div
-                            class="hide-scrollbar flex items-center gap-2.5 overflow-x-auto pb-1"
+                            ref="categoryScrollRef"
+                            class="hide-scrollbar flex flex-1 items-center gap-2.5 overflow-x-auto pb-1 sm:gap-3"
+                            @scroll.passive="updateCategoryScrollState"
                         >
                             <Link
                                 :href="index().url"
@@ -178,7 +242,7 @@ const activeCategory = computed(() => {
                                 preserve-scroll
                                 role="tab"
                                 :aria-selected="!activeCategory"
-                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-sm"
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:text-sm"
                                 :class="
                                     !activeCategory
                                         ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
@@ -198,7 +262,7 @@ const activeCategory = computed(() => {
                                 :aria-selected="
                                     activeCategory === category.slug
                                 "
-                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-sm"
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:text-sm"
                                 :class="
                                     activeCategory === category.slug
                                         ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
@@ -218,6 +282,16 @@ const activeCategory = computed(() => {
                                 <span>{{ category.name }}</span>
                             </Link>
                         </div>
+
+                        <button
+                            v-if="canScrollRight"
+                            type="button"
+                            aria-label="Geser kategori ke kanan"
+                            class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
+                            @click="scrollCategories('right')"
+                        >
+                            <ChevronRight aria-hidden="true" class="size-4" />
+                        </button>
                     </div>
 
                     <!-- Empty Search / Category State -->
@@ -247,9 +321,9 @@ const activeCategory = computed(() => {
                     </div>
 
                     <!-- Product Poster Grid -->
-                    <InfiniteScroll v-else data="brands">
+                    <InfiniteScroll v-else data="brands" manual>
                         <div
-                            class="my-2 grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6"
+                            class="my-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-5 xl:grid-cols-6"
                         >
                             <BrandCard
                                 v-for="(brand, idx) in brands?.data"
@@ -264,6 +338,33 @@ const activeCategory = computed(() => {
                                 "
                             />
                         </div>
+
+                        <template #next="{ loading, fetch, hasMore }">
+                            <div
+                                v-if="hasMore"
+                                class="mt-7 flex justify-center"
+                            >
+                                <button
+                                    type="button"
+                                    :disabled="loading"
+                                    class="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border/60 bg-secondary px-5 text-sm font-medium text-secondary-foreground shadow-sm transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+                                    @click="fetch"
+                                >
+                                    <Loader2
+                                        v-if="loading"
+                                        aria-hidden="true"
+                                        class="size-4 animate-spin"
+                                    />
+                                    <span>
+                                        {{
+                                            loading
+                                                ? 'Memuat...'
+                                                : 'Tampilkan Lainnya...'
+                                        }}
+                                    </span>
+                                </button>
+                            </div>
+                        </template>
                     </InfiniteScroll>
                 </section>
             </div>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { store } from '@/actions/App/Http/Controllers/Main/TransactionController';
+import {
+    checkVoucher as checkVoucherRoute,
+    store,
+} from '@/actions/App/Http/Controllers/Main/TransactionController';
 import AccountDataForm from '@/components/brand-detail/AccountDataForm.vue';
 import BrandBanner from '@/components/brand-detail/BrandBanner.vue';
 import ContactCS from '@/components/brand-detail/ContactCS.vue';
@@ -9,21 +12,24 @@ import PaymentMethodSelection from '@/components/brand-detail/PaymentMethodSelec
 import ProductSelection from '@/components/brand-detail/ProductSelection.vue';
 import ReviewRating from '@/components/brand-detail/ReviewRating.vue';
 import TurnstileWidget from '@/components/TurnstileWidget.vue';
+import { Button } from '@/components/ui/button';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { Input } from '@/components/ui/input';
 import { useMainLayout } from '@/composables/useMainLayout';
 import { useSwal } from '@/composables/useSwal';
-import { sanitizeHtml } from '@/lib/sanitize';
 import MainLayout from '@/layouts/MainLayout.vue';
+import { sanitizeHtml } from '@/lib/sanitize';
+import { formatCurrency } from '@/lib/utils';
 import { PPOBBrandDataItem, PPOBProductDataItem } from '@/types/cms/ppob';
 import { FaqDataItem } from '@/types/cms/web';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
-import { ChevronDown } from 'lucide-vue-next';
+import { ChevronDown, FileText, Loader2, TicketPercent } from 'lucide-vue-next';
 import {
     computed,
     defineAsyncComponent,
@@ -36,8 +42,6 @@ defineOptions({
     layout: MainLayout,
 });
 
-useMainLayout({ showBackButton: true });
-
 const Maintenance = defineAsyncComponent(
     () => import('@/pages/main/Maintenance.vue'),
 );
@@ -49,6 +53,14 @@ const props = defineProps<{
 const page = usePage();
 const user = page.props.auth.user;
 const setting = page.props.setting;
+const activeMobileTab = ref<'transaction' | 'details'>('transaction');
+
+useMainLayout(() => ({
+    showBackButton: true,
+    hasMobileStickyBar:
+        setting?.maintenance_status !== 'active' &&
+        activeMobileTab.value === 'transaction',
+}));
 
 // Form data using Inertia's useForm
 const form = useForm({
@@ -71,7 +83,10 @@ const resolvedUsername = ref<string | null>(null);
 const checkError = ref<string | null>(null);
 const isLoadingCheck = ref(false);
 const discountAmount = ref(0);
-const activeMobileTab = ref<'transaction' | 'details'>('transaction');
+const voucherInput = ref('');
+const voucherError = ref<string | null>(null);
+const isCheckingVoucher = ref(false);
+const isDescriptionExpanded = ref(false);
 
 const abortController = ref<AbortController | null>(null);
 let isUnmounted = false;
@@ -220,31 +235,38 @@ const paymentMethods = [
     },
 ];
 
+// Price after voucher discount (used to show live fee-inclusive totals per payment channel)
+const priceAfterDiscount = computed(() => {
+    if (!selectedProductData.value) return null;
+
+    return Math.max(
+        0,
+        selectedProductData.value.sell_price - discountAmount.value,
+    );
+});
+
 // Calculate total with fee
 const totalAmount = computed(() => {
-    if (!selectedProductData.value) return 0;
-
-    const basePrice = selectedProductData.value.sell_price;
-    const priceAfterDiscount = Math.max(0, basePrice - discountAmount.value);
+    if (priceAfterDiscount.value === null) return 0;
 
     // Manual payment has no fee
     if (form.payment_type === 'manual') {
-        return priceAfterDiscount;
+        return priceAfterDiscount.value;
     }
 
     // Automatic payment - calculate fee
-    if (!form.payment_method) return priceAfterDiscount;
+    if (!form.payment_method) return priceAfterDiscount.value;
 
     const method = paymentMethods.find((m) => m.id === form.payment_method);
-    if (!method) return priceAfterDiscount;
+    if (!method) return priceAfterDiscount.value;
 
     if (method.action === 'multiply') {
         // Multiply: price * fee, then add to base price
-        const feeAmount = priceAfterDiscount * method.fee;
-        return priceAfterDiscount + feeAmount;
+        const feeAmount = priceAfterDiscount.value * method.fee;
+        return priceAfterDiscount.value + feeAmount;
     } else {
         // Add: flat fee
-        return priceAfterDiscount + method.fee;
+        return priceAfterDiscount.value + method.fee;
     }
 });
 
@@ -256,9 +278,54 @@ const handleVoucherApplied = (code: string, discount: number) => {
 };
 
 const handleVoucherRemoved = () => {
+    voucherInput.value = '';
+    voucherError.value = null;
     form.voucher_code = null;
     discountAmount.value = 0;
 };
+
+const checkVoucher = async () => {
+    if (!voucherInput.value.trim()) return;
+
+    if (!selectedProductData.value) {
+        voucherError.value = 'Pilih nominal produk terlebih dahulu';
+        return;
+    }
+
+    isCheckingVoucher.value = true;
+    voucherError.value = null;
+
+    try {
+        const response = await axios.post(checkVoucherRoute().url, {
+            voucher_code: voucherInput.value.trim(),
+            amount: selectedProductData.value.sell_price,
+        });
+
+        if (response.data.data.valid) {
+            handleVoucherApplied(
+                response.data.data.voucher_code,
+                response.data.data.discount_amount,
+            );
+        }
+    } catch (error: any) {
+        voucherError.value =
+            error.response?.data?.message || 'Kode promo tidak valid';
+        form.voucher_code = null;
+        discountAmount.value = 0;
+    } finally {
+        isCheckingVoucher.value = false;
+    }
+};
+
+watch(selectedProductData, () => {
+    if (form.voucher_code) {
+        handleVoucherRemoved();
+    }
+});
+
+const hasLongDescription = computed(
+    () => (props.brand.description?.length ?? 0) > 360,
+);
 
 const handleCheckout = () => {
     // Validation
@@ -286,7 +353,7 @@ const handleCheckout = () => {
         return;
     }
 
-    if (!form.name || !form.phone) {
+    if (!form.name || !form.phone || !form.email) {
         toast.fire({
             icon: 'error',
             title: 'Mohon lengkapi data kontak',
@@ -418,7 +485,10 @@ const handleCheckout = () => {
 
             <!-- Main Order + Info Grid -->
             <div
-                class="mx-auto mt-4 max-w-7xl px-3 pb-8 sm:px-4 lg:mt-8 lg:px-6"
+                class="mx-auto mt-4 max-w-7xl px-3 sm:px-4 lg:mt-8 lg:px-6"
+                :class="
+                    activeMobileTab === 'transaction' ? 'pb-6 lg:pb-8' : 'pb-6'
+                "
             >
                 <div class="grid grid-cols-3 gap-4 md:gap-8">
                     <!-- Main Left 2 Columns: Order Steps -->
@@ -450,26 +520,115 @@ const handleCheckout = () => {
                             v-model:selected-product="form.product_id"
                         />
 
-                        <!-- Step 3: Contact Details -->
-                        <ContactDetailsForm
-                            v-model:email="form.email"
-                            v-model:name="form.name"
-                            v-model:phone="form.phone"
-                            :form-errors="form.errors"
-                        />
-
-                        <!-- Step 4: Payment Method -->
+                        <!-- Step 3: Payment Method -->
                         <PaymentMethodSelection
                             v-model:payment-type="form.payment_type"
                             v-model:selected-payment="form.payment_method"
                             :manual-bank="manualBank"
                             :payment-methods="paymentMethods"
+                            :base-price="priceAfterDiscount"
+                            :step-number="3"
                         />
+
+                        <!-- Step 4: Contact Details -->
+                        <ContactDetailsForm
+                            v-model:email="form.email"
+                            v-model:name="form.name"
+                            v-model:phone="form.phone"
+                            :form-errors="form.errors"
+                            :step-number="4"
+                        />
+
+                        <!-- Step 5: Kode Promo -->
+                        <section
+                            id="step-promo"
+                            class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 shadow-2xl md:scroll-mt-[7.5rem]"
+                        >
+                            <div
+                                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
+                            >
+                                <div
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
+                                >
+                                    5
+                                </div>
+                                <h2
+                                    class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
+                                >
+                                    Kode Promo
+                                </h2>
+                            </div>
+
+                            <div class="p-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1">
+                                        <TicketPercent
+                                            aria-hidden="true"
+                                            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                        />
+                                        <Input
+                                            v-model="voucherInput"
+                                            aria-label="Kode promo"
+                                            placeholder="Ketik Kode Promo Kamu"
+                                            class="h-9 rounded-lg border-border bg-input pl-9 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
+                                            :disabled="!!form.voucher_code"
+                                            @keyup.enter="checkVoucher"
+                                        />
+                                    </div>
+                                    <Button
+                                        v-if="!form.voucher_code"
+                                        type="button"
+                                        class="bg-button-gradient h-9 shrink-0 rounded-lg border-0 px-4 text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:brightness-110"
+                                        :disabled="
+                                            isCheckingVoucher ||
+                                            !voucherInput.trim()
+                                        "
+                                        @click="checkVoucher"
+                                    >
+                                        <Loader2
+                                            v-if="isCheckingVoucher"
+                                            aria-hidden="true"
+                                            class="size-4 animate-spin"
+                                        />
+                                        <span v-else>Gunakan</span>
+                                    </Button>
+                                    <Button
+                                        v-else
+                                        type="button"
+                                        variant="destructive"
+                                        class="h-9 shrink-0 rounded-lg px-4 text-xs font-semibold"
+                                        @click="handleVoucherRemoved"
+                                    >
+                                        Hapus
+                                    </Button>
+                                </div>
+
+                                <div role="status" aria-live="polite">
+                                    <p
+                                        v-if="voucherError"
+                                        class="mt-2 text-xs text-destructive"
+                                    >
+                                        {{ voucherError }}
+                                    </p>
+                                    <p
+                                        v-if="form.voucher_code"
+                                        class="mt-2 text-xs font-medium text-success"
+                                    >
+                                        Kode promo
+                                        <span class="font-semibold">{{
+                                            form.voucher_code
+                                        }}</span>
+                                        berhasil digunakan! Hemat Rp
+                                        {{ formatCurrency(discountAmount) }}
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
 
                         <!-- Cloudflare Turnstile Verification -->
                         <div
                             v-if="page.props.turnstile?.site_key"
-                            class="rounded-xl border border-border/50 bg-card/60 p-4 shadow-xl"
+                            class="rounded-xl border border-border/40 bg-storefront-card/50 p-4 shadow-2xl"
                         >
                             <TurnstileWidget
                                 ref="turnstileRef"
@@ -484,95 +643,143 @@ const handleCheckout = () => {
                             </p>
                         </div>
 
-                        <!-- Desktop Brand Description -->
-                        <div
-                            v-if="brand.description"
-                            class="hidden overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-xl lg:block"
-                        >
-                            <div
-                                class="border-b border-border/50 bg-card px-4 py-2.5"
-                            >
-                                <h2
-                                    class="text-sm/6 font-semibold text-card-foreground"
-                                >
-                                    Deskripsi
-                                </h2>
-                            </div>
-                            <div
-                                v-html="sanitizeHtml(brand.description)"
-                                class="overflow-x-auto p-4 text-sm leading-relaxed break-words text-muted-foreground [&_img]:h-auto [&_img]:max-w-full"
-                            ></div>
+                        <!-- Mobile Inline Help Card (Below Final Step, matching reference) -->
+                        <div class="lg:hidden">
+                            <ContactCS />
                         </div>
                     </div>
 
-                    <!-- Right Column: Review, CS, Voucher & Sticky Order Summary -->
+                    <!-- Right Column: Review, CS & Sticky Order Summary -->
                     <div class="col-span-3 min-w-0 lg:col-span-1">
-                        <div class="flex flex-col gap-5 lg:sticky lg:top-28">
-                            <!-- Info Cards (Desktop sidebar + Mobile Keterangan tab) -->
+                        <div
+                            class="flex flex-col gap-4 lg:sticky lg:top-[118px]"
+                        >
+                            <!-- Desktop Sidebar Rating + Mobile Keterangan Tab Rating -->
                             <div
-                                class="flex-col gap-5"
                                 :class="
                                     activeMobileTab === 'details'
-                                        ? 'flex'
-                                        : 'hidden lg:flex'
+                                        ? 'block'
+                                        : 'hidden lg:block'
                                 "
                             >
                                 <ReviewRating
                                     :rating="4.99"
                                     :totalReviews="10521"
                                 />
-
-                                <ContactCS />
-
-                                <!-- Mobile Brand Description -->
-                                <div
-                                    v-if="brand.description"
-                                    class="overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-xl lg:hidden"
-                                >
-                                    <div
-                                        class="border-b border-border/50 bg-card px-4 py-2.5"
-                                    >
-                                        <h2
-                                            class="text-sm/6 font-semibold text-card-foreground"
-                                        >
-                                            Deskripsi
-                                        </h2>
-                                    </div>
-                                    <div
-                                        v-html="sanitizeHtml(brand.description)"
-                                        class="overflow-x-auto p-4 text-sm leading-relaxed break-words text-muted-foreground [&_img]:h-auto [&_img]:max-w-full"
-                                    ></div>
-                                </div>
                             </div>
 
-                            <!-- Voucher & Summary (Desktop sidebar + Mobile Transaksi tab) -->
-                            <div
-                                :class="
-                                    activeMobileTab === 'transaction'
-                                        ? 'block'
-                                        : 'hidden lg:block'
-                                "
-                            >
+                            <!-- Desktop Sidebar Help Card -->
+                            <div class="hidden lg:block">
+                                <ContactCS />
+                            </div>
+
+                            <!-- Desktop Sticky Order Summary & CTA -->
+                            <div class="hidden lg:block">
                                 <OrderSummary
+                                    mode="desktop"
                                     :brand-name="brand.name"
+                                    :brand-image="brand.image"
                                     :selected-product="
                                         selectedProductData as PPOBProductDataItem
                                     "
                                     :selected-payment="form.payment_method"
                                     :payment-type="form.payment_type"
                                     :total-amount="totalAmount"
+                                    :discount-amount="discountAmount"
+                                    :applied-voucher-code="form.voucher_code"
                                     :manual-bank="manualBank"
                                     :payment-methods="paymentMethods"
                                     :is-loading="form.processing"
-                                    :show-info-cards="false"
                                     @checkout="handleCheckout"
-                                    @voucher-applied="handleVoucherApplied"
-                                    @voucher-removed="handleVoucherRemoved"
                                 />
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Mobile Sticky Bottom Checkout Bar + Expandable Summary Drawer -->
+            <OrderSummary
+                v-if="activeMobileTab === 'transaction'"
+                mode="mobile-bar"
+                :brand-name="brand.name"
+                :brand-image="brand.image"
+                :selected-product="selectedProductData as PPOBProductDataItem"
+                :selected-payment="form.payment_method"
+                :payment-type="form.payment_type"
+                :total-amount="totalAmount"
+                :discount-amount="discountAmount"
+                :applied-voucher-code="form.voucher_code"
+                :manual-bank="manualBank"
+                :payment-methods="paymentMethods"
+                :is-loading="form.processing"
+                @checkout="handleCheckout"
+            />
+
+            <!-- Brand Description Card (Desktop below form + Mobile Keterangan tab) -->
+            <div
+                v-if="brand.description"
+                class="mx-auto mb-6 max-w-7xl px-3 sm:px-4 lg:mt-4 lg:mb-8 lg:px-6"
+                :class="
+                    activeMobileTab === 'details' ? 'block' : 'hidden lg:block'
+                "
+            >
+                <section
+                    class="relative overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 text-card-foreground shadow-2xl"
+                >
+                    <div
+                        class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
+                    >
+                        <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-primary-foreground"
+                        >
+                            <FileText aria-hidden="true" class="size-4" />
+                        </div>
+                        <h2
+                            class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
+                        >
+                            Deskripsi {{ brand.name }}
+                        </h2>
+                    </div>
+
+                    <div class="p-4">
+                        <div
+                            class="relative"
+                            :class="
+                                hasLongDescription && !isDescriptionExpanded
+                                    ? 'max-h-40 overflow-hidden'
+                                    : ''
+                            "
+                        >
+                            <div
+                                v-html="sanitizeHtml(brand.description)"
+                                class="overflow-x-auto text-sm leading-relaxed break-words text-card-foreground/90 [&_img]:h-auto [&_img]:max-w-full"
+                            ></div>
+                            <div
+                                v-if="
+                                    hasLongDescription && !isDescriptionExpanded
+                                "
+                                aria-hidden="true"
+                                class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent"
+                            />
+                        </div>
+
+                        <button
+                            v-if="hasLongDescription"
+                            type="button"
+                            class="mt-3 h-8 w-full cursor-pointer text-sm font-medium text-primary transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                            @click="
+                                isDescriptionExpanded = !isDescriptionExpanded
+                            "
+                        >
+                            {{
+                                isDescriptionExpanded
+                                    ? 'Sembunyikan'
+                                    : 'Baca Selengkapnya'
+                            }}
+                        </button>
+                    </div>
+                </section>
             </div>
 
             <!-- FAQ Section (Desktop always visible + Mobile Keterangan tab) -->
@@ -583,32 +790,30 @@ const handleCheckout = () => {
                     activeMobileTab === 'details' ? 'block' : 'hidden lg:block'
                 "
             >
-                <h2
-                    class="mb-4 text-base font-semibold tracking-wider text-foreground uppercase sm:text-lg"
-                >
-                    Pertanyaan Umum
+                <h2 class="pb-4 text-base font-semibold text-foreground">
+                    Kamu Punya Pertanyaan?
                 </h2>
-                <div class="space-y-2.5">
+                <div class="space-y-2">
                     <Collapsible
                         v-for="faq in faqs"
                         :key="faq.id"
                         v-slot="{ open }"
-                        class="overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-sm"
+                        class="overflow-hidden rounded-lg border border-border/50 bg-muted/50 text-card-foreground"
                     >
                         <CollapsibleTrigger
-                            class="flex w-full items-center justify-between gap-3 p-3.5 text-left text-sm font-semibold transition-colors hover:bg-accent/40 sm:p-4"
+                            class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm/6 font-semibold transition-colors hover:bg-accent/40"
                         >
                             <span
                                 class="min-w-0 break-words"
                                 v-html="sanitizeHtml(faq.question)"
                             ></span>
                             <ChevronDown
-                                class="size-4 shrink-0 text-primary transition-transform duration-200"
-                                :class="{ 'rotate-180': open }"
+                                class="size-4 shrink-0 text-muted-foreground transition-transform duration-200"
+                                :class="{ 'rotate-180 text-primary': open }"
                             />
                         </CollapsibleTrigger>
                         <CollapsibleContent
-                            class="border-t border-border/40 p-3.5 text-sm break-words text-muted-foreground sm:p-4"
+                            class="border-t border-border/40 px-4 py-3 text-sm break-words text-muted-foreground"
                         >
                             <div v-html="sanitizeHtml(faq.answer)"></div>
                         </CollapsibleContent>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useDraggableChatBubble } from '@/composables/useDraggableChatBubble';
+import { useMainLayoutState } from '@/composables/useMainLayout';
 import { cn } from '@/lib/utils';
 import {
     chat as aiSupportChat,
@@ -68,6 +69,7 @@ const isEscalating = ref(false);
 const csOfferMessageId = ref<number | null>(null);
 const scrollContainer = ref<HTMLElement | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
+const mainLayoutState = useMainLayoutState();
 const triggerRef = ref<HTMLButtonElement | null>(null);
 const conversation = ref<SupportConversation | null>(null);
 const messages = ref<SupportMessageItem[]>([]);
@@ -1049,7 +1051,10 @@ onUnmounted(() => {
             :style="bubbleStyle"
             :class="
                 cn(
-                    'ai-support-trigger fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:bottom-5 sm:h-14 sm:w-14',
+                    'ai-support-trigger fixed right-[max(1rem,env(safe-area-inset-right))] z-50 h-12 w-12 touch-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_8px_24px_-4px_rgba(99,102,241,0.5)] transition-[scale,box-shadow] duration-150 select-none sm:right-5 sm:h-14 sm:w-14',
+                    mainLayoutState.hasMobileStickyBar
+                        ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] lg:bottom-5'
+                        : 'bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-5',
                     isBubbleDragging
                         ? 'scale-105 cursor-grabbing shadow-[0_14px_32px_-4px_rgba(99,102,241,0.65)]'
                         : 'cursor-grab hover:scale-105',

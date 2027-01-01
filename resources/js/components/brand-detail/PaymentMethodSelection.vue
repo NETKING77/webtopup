@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatCurrency } from '@/lib/utils';
-import { Check } from 'lucide-vue-next';
+import { Check, ChevronDown } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
 interface ManualBank {
     id?: string;
@@ -18,191 +19,362 @@ interface PaymentMethod {
     img: string;
 }
 
-defineProps<{
-    paymentType: 'manual' | 'automatic';
-    selectedPayment: string | null;
-    manualBank: ManualBank;
-    paymentMethods: PaymentMethod[];
-}>();
+const props = withDefaults(
+    defineProps<{
+        paymentType: 'manual' | 'automatic';
+        selectedPayment: string | null;
+        manualBank: ManualBank;
+        paymentMethods: PaymentMethod[];
+        basePrice?: number | null;
+        stepNumber?: number;
+    }>(),
+    {
+        basePrice: null,
+        stepNumber: 3,
+    },
+);
 
 const emit = defineEmits<{
     'update:paymentType': [value: 'manual' | 'automatic'];
     'update:selectedPayment': [value: string | null];
 }>();
 
-const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
-    emit('update:paymentType', type);
-    emit('update:selectedPayment', null);
+const hasManualBank = computed(() =>
+    Boolean(props.manualBank?.id || props.manualBank?.name),
+);
+
+const qrisMethod = computed(
+    () => props.paymentMethods.find((m) => m.id === 'qris') ?? null,
+);
+
+const virtualAccountMethods = computed(() =>
+    props.paymentMethods.filter((m) => m.id !== 'qris'),
+);
+
+const isVaSelected = computed(
+    () =>
+        props.paymentType === 'automatic' &&
+        virtualAccountMethods.value.some((m) => m.id === props.selectedPayment),
+);
+
+const isVaOpen = ref(false);
+
+watch(
+    isVaSelected,
+    (selected) => {
+        if (selected) {
+            isVaOpen.value = true;
+        }
+    },
+    { immediate: true },
+);
+
+const hasPrice = computed(
+    () => props.basePrice !== null && props.basePrice > 0,
+);
+
+const calculateAutomaticTotal = (method: PaymentMethod): number | null => {
+    if (!hasPrice.value || props.basePrice === null) {
+        return null;
+    }
+
+    if (method.action === 'multiply') {
+        return props.basePrice + props.basePrice * method.fee;
+    }
+
+    return props.basePrice + method.fee;
+};
+
+const selectManualPayment = () => {
+    const manualId = props.manualBank.id ?? props.manualBank.name ?? null;
+    emit('update:paymentType', 'manual');
+    emit('update:selectedPayment', manualId);
+};
+
+const selectAutomaticPayment = (methodId: string) => {
+    emit('update:paymentType', 'automatic');
+    emit('update:selectedPayment', methodId);
 };
 </script>
 
 <template>
     <section
         id="step-payment"
-        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl md:scroll-mt-[7.5rem]"
+        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/40 bg-storefront-card/50 shadow-2xl md:scroll-mt-[7.5rem]"
     >
         <!-- Flush Square Step Header -->
         <div
-            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
+            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/40 bg-storefront-card-header"
         >
             <div
                 class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
             >
-                4
+                {{ stepNumber }}
             </div>
             <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
                 Pilih Pembayaran
             </h2>
         </div>
 
-        <div class="p-4 sm:p-5">
-            <!-- Payment Type Selector -->
-            <div
-                class="mb-4 grid grid-cols-1 gap-1.5 rounded-xl border border-border/60 bg-secondary p-1 min-[380px]:grid-cols-2 sm:gap-2"
+        <div class="space-y-3 p-4">
+            <!-- Featured Direct Channel: QRIS Otomatis -->
+            <button
+                v-if="qrisMethod"
+                type="button"
+                :aria-pressed="
+                    paymentType === 'automatic' &&
+                    selectedPayment === qrisMethod.id
+                "
+                class="relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl bg-payment-category px-3.5 py-3 text-left text-payment-category-foreground transition-all duration-200 sm:px-4 sm:py-3.5"
+                :class="
+                    paymentType === 'automatic' &&
+                    selectedPayment === qrisMethod.id
+                        ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                        : 'border border-border/50 hover:ring-2 hover:ring-primary/70'
+                "
+                @click="selectAutomaticPayment(qrisMethod.id)"
             >
-                <button
-                    type="button"
-                    :aria-pressed="paymentType === 'automatic'"
-                    class="rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm"
-                    :class="
-                        paymentType === 'automatic'
-                            ? 'bg-button-gradient text-primary-foreground shadow-sm'
-                            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
+                <span
+                    v-if="
+                        paymentType === 'automatic' &&
+                        selectedPayment === qrisMethod.id
                     "
-                    @click="handlePaymentTypeChange('automatic')"
-                >
-                    Otomatis
-                </button>
-                <button
-                    type="button"
-                    :aria-pressed="paymentType === 'manual'"
-                    class="rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm"
-                    :class="
-                        paymentType === 'manual'
-                            ? 'bg-button-gradient text-primary-foreground shadow-sm'
-                            : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-                    "
-                    @click="handlePaymentTypeChange('manual')"
-                >
-                    Manual (Transfer Bank / QRIS)
-                </button>
-            </div>
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 bg-primary/10"
+                />
 
-            <!-- Layered Payment Category Panel -->
-            <div
-                class="overflow-hidden rounded-xl border border-border/60 bg-payment-category text-payment-category-foreground"
-            >
+                <div class="relative z-[1] flex min-w-0 items-center gap-3">
+                    <div
+                        class="flex h-9 w-16 shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1 shadow-xs"
+                    >
+                        <img
+                            :src="qrisMethod.img"
+                            :alt="qrisMethod.name"
+                            class="max-h-full max-w-full object-contain"
+                            loading="lazy"
+                        />
+                    </div>
+                    <div class="min-w-0">
+                        <div
+                            class="truncate text-xs font-semibold text-payment-category-foreground sm:text-sm"
+                        >
+                            {{ qrisMethod.name }} (All Payment)
+                        </div>
+                        <div
+                            class="truncate text-[11px] text-muted-foreground dark:text-zinc-300"
+                        >
+                            Konfirmasi otomatis 24 jam
+                        </div>
+                    </div>
+                </div>
+
                 <div
-                    class="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/50 bg-payment-category-header px-3 py-2.5 sm:px-4"
+                    class="relative z-[1] flex shrink-0 flex-col items-end text-right"
                 >
                     <span
-                        class="text-xs font-semibold tracking-wider text-foreground uppercase"
+                        v-if="calculateAutomaticTotal(qrisMethod) !== null"
+                        class="text-xs font-bold text-payment-category-foreground sm:text-sm"
                     >
+                        Rp
                         {{
-                            paymentType === 'manual'
-                                ? 'Transfer Manual / QRIS'
-                                : 'Virtual Account & QRIS Otomatis'
+                            formatCurrency(calculateAutomaticTotal(qrisMethod))
                         }}
                     </span>
-                    <span class="text-[11px] text-muted-foreground">
-                        {{
-                            paymentType === 'manual'
-                                ? 'Verifikasi Admin'
-                                : 'Dicek Otomatis'
-                        }}
+                    <span v-else class="text-xs font-semibold text-primary">
+                        +{{ (qrisMethod.fee * 100).toFixed(1) }}%
+                    </span>
+                    <span
+                        class="text-[10px] text-muted-foreground dark:text-zinc-300"
+                    >
+                        Otomatis
                     </span>
                 </div>
 
-                <!-- Manual Payment - Bank Accounts -->
-                <div v-if="paymentType === 'manual'" class="p-2.5 sm:p-3">
-                    <button
-                        :key="manualBank.id"
-                        type="button"
-                        :aria-pressed="selectedPayment === manualBank.id"
-                        class="relative flex w-full flex-wrap items-center gap-2.5 rounded-xl bg-payment-card p-3 text-left text-payment-card-foreground transition-all duration-200 sm:flex-nowrap sm:gap-3.5 sm:p-3.5"
-                        :class="
-                            selectedPayment === manualBank.id
-                                ? 'shadow-sm ring-2 ring-primary ring-offset-2 ring-offset-payment-category'
-                                : 'border border-border/40 hover:ring-2 hover:ring-primary/70'
-                        "
-                        @click="
-                            emit('update:selectedPayment', manualBank.id as any)
-                        "
-                    >
-                        <span
-                            v-if="selectedPayment === manualBank.id"
-                            aria-hidden="true"
-                            class="absolute top-0 right-0 flex size-6 items-center justify-center rounded-tr-xl rounded-bl-lg bg-primary text-primary-foreground"
-                        >
-                            <Check class="size-3.5 stroke-[3]" />
-                        </span>
+                <span
+                    v-if="
+                        paymentType === 'automatic' &&
+                        selectedPayment === qrisMethod.id
+                    "
+                    aria-hidden="true"
+                    class="absolute top-0 right-0 z-10 flex size-5 items-center justify-center rounded-bl-lg bg-primary text-primary-foreground"
+                >
+                    <Check class="size-3 stroke-[3]" />
+                </span>
+            </button>
 
-                        <div
-                            class="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs sm:h-10 sm:w-16 sm:p-1.5"
-                        >
-                            <img
-                                :src="manualBank.img"
-                                :alt="manualBank.name"
-                                class="max-h-full max-w-full object-contain"
-                                loading="lazy"
-                            />
-                        </div>
-                        <div class="min-w-[110px] flex-1 pr-4">
-                            <div
-                                class="text-sm font-semibold text-payment-card-foreground"
-                            >
-                                {{ manualBank.name }}
-                            </div>
-                            <div
-                                class="truncate text-xs text-muted-foreground dark:text-zinc-300"
-                            >
-                                {{
-                                    manualBank.account_number
-                                        ? manualBank.account_number + ' - '
-                                        : ''
-                                }}
-                                {{ manualBank.account_name }}
-                            </div>
-                        </div>
-                        <span
-                            class="ml-auto shrink-0 rounded-md bg-success/15 px-2 py-1 text-xs font-semibold text-success"
-                        >
-                            Biaya Rp 0
-                        </span>
-                    </button>
-                </div>
+            <!-- Featured Direct Channel: Transfer Manual (BEST PRICE / Rp 0 Fee) -->
+            <button
+                v-if="hasManualBank"
+                type="button"
+                :aria-pressed="
+                    paymentType === 'manual' &&
+                    selectedPayment === (manualBank.id ?? manualBank.name)
+                "
+                class="relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl bg-payment-category px-3.5 py-3 text-left text-payment-category-foreground transition-all duration-200 sm:px-4 sm:py-3.5"
+                :class="
+                    paymentType === 'manual' &&
+                    selectedPayment === (manualBank.id ?? manualBank.name)
+                        ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                        : 'border border-border/50 hover:ring-2 hover:ring-primary/70'
+                "
+                @click="selectManualPayment"
+            >
+                <span
+                    v-if="
+                        paymentType === 'manual' &&
+                        selectedPayment === (manualBank.id ?? manualBank.name)
+                    "
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 bg-primary/10"
+                />
 
-                <!-- Automatic Payment Methods -->
+                <!-- Diagonal BEST PRICE Corner Ribbon -->
+                <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute top-[11px] -right-[26px] z-10 rotate-45 bg-primary px-7 py-0.5 text-[8px] font-bold tracking-wider text-primary-foreground uppercase shadow-xs"
+                >
+                    BEST PRICE
+                </span>
+
                 <div
-                    v-else
-                    class="grid grid-cols-1 gap-2.5 p-2.5 sm:grid-cols-2 sm:p-3"
+                    class="relative z-[1] flex min-w-0 items-center gap-3 pr-2"
+                >
+                    <div
+                        class="flex h-9 w-16 shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1 shadow-xs"
+                    >
+                        <img
+                            v-if="manualBank.img"
+                            :src="manualBank.img"
+                            :alt="manualBank.name || 'Transfer Manual'"
+                            class="max-h-full max-w-full object-contain"
+                            loading="lazy"
+                        />
+                        <span
+                            v-else
+                            class="text-[10px] font-bold text-zinc-800"
+                        >
+                            MANUAL
+                        </span>
+                    </div>
+                    <div class="min-w-0">
+                        <div
+                            class="truncate text-xs font-semibold text-payment-category-foreground sm:text-sm"
+                        >
+                            {{ manualBank.name }} (Transfer Manual)
+                        </div>
+                        <div
+                            class="truncate text-[11px] text-muted-foreground dark:text-zinc-300"
+                        >
+                            {{
+                                manualBank.account_number
+                                    ? `${manualBank.account_number} - `
+                                    : ''
+                            }}{{
+                                manualBank.account_name || 'Verifikasi Admin'
+                            }}
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="relative z-[1] flex shrink-0 flex-col items-end pr-5 text-right"
+                >
+                    <span
+                        v-if="hasPrice && basePrice !== null"
+                        class="text-xs font-bold text-payment-category-foreground sm:text-sm"
+                    >
+                        Rp {{ formatCurrency(basePrice) }}
+                    </span>
+                    <span
+                        v-else
+                        class="rounded bg-success/15 px-1.5 py-0.5 text-[11px] font-semibold text-success"
+                    >
+                        Biaya Rp 0
+                    </span>
+                    <span class="text-[10px] text-success">
+                        Tanpa Biaya Admin
+                    </span>
+                </div>
+            </button>
+
+            <!-- Collapsible Two-Tier Accordion: Virtual Account -->
+            <div
+                v-if="virtualAccountMethods.length > 0"
+                class="overflow-hidden rounded-xl border border-border/50 bg-payment-category text-payment-category-foreground"
+            >
+                <button
+                    type="button"
+                    :aria-expanded="isVaOpen"
+                    class="flex w-full cursor-pointer items-center justify-between gap-2 bg-payment-category-header px-4 py-3 text-left transition-colors hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    @click="isVaOpen = !isVaOpen"
+                >
+                    <div class="flex items-center gap-2">
+                        <span
+                            class="text-xs font-semibold tracking-wide text-foreground sm:text-sm"
+                        >
+                            Virtual Account
+                        </span>
+                        <span
+                            v-if="isVaSelected"
+                            class="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary"
+                        >
+                            Dipilih
+                        </span>
+                    </div>
+                    <ChevronDown
+                        aria-hidden="true"
+                        class="size-4 shrink-0 text-muted-foreground transition-transform duration-200"
+                        :class="{ 'rotate-180 text-primary': isVaOpen }"
+                    />
+                </button>
+
+                <!-- Expanded 2-Column Payment Tile Grid -->
+                <div
+                    v-if="isVaOpen"
+                    class="grid grid-cols-2 gap-2.5 border-t border-border/40 p-3 sm:gap-3"
                 >
                     <button
-                        v-for="method in paymentMethods"
+                        v-for="method in virtualAccountMethods"
                         :key="method.id"
                         type="button"
-                        :aria-pressed="selectedPayment === method.id"
-                        class="relative flex flex-col justify-between gap-2.5 rounded-xl bg-payment-card p-3.5 text-left text-payment-card-foreground transition-all duration-200"
+                        :aria-pressed="
+                            paymentType === 'automatic' &&
+                            selectedPayment === method.id
+                        "
+                        class="relative flex cursor-pointer flex-col justify-between gap-2.5 overflow-hidden rounded-xl bg-payment-card p-3 text-left text-payment-card-foreground transition-all duration-200 sm:p-3.5"
                         :class="
+                            paymentType === 'automatic' &&
                             selectedPayment === method.id
                                 ? 'shadow-sm ring-2 ring-primary ring-offset-2 ring-offset-payment-category'
                                 : 'border border-border/40 hover:ring-2 hover:ring-primary/70'
                         "
-                        @click="emit('update:selectedPayment', method.id)"
+                        @click="selectAutomaticPayment(method.id)"
                     >
                         <span
-                            v-if="selectedPayment === method.id"
+                            v-if="
+                                paymentType === 'automatic' &&
+                                selectedPayment === method.id
+                            "
                             aria-hidden="true"
-                            class="absolute top-0 right-0 flex size-6 items-center justify-center rounded-tr-xl rounded-bl-lg bg-primary text-primary-foreground"
+                            class="pointer-events-none absolute inset-0 bg-primary/12"
+                        />
+
+                        <span
+                            v-if="
+                                paymentType === 'automatic' &&
+                                selectedPayment === method.id
+                            "
+                            aria-hidden="true"
+                            class="absolute top-0 right-0 z-10 flex size-5 items-center justify-center rounded-bl-lg bg-primary text-primary-foreground"
                         >
-                            <Check class="size-3.5 stroke-[3]" />
+                            <Check class="size-3 stroke-[3]" />
                         </span>
 
                         <div
-                            class="flex flex-wrap items-center justify-between gap-2"
+                            class="relative z-[1] flex flex-wrap items-center justify-between gap-1.5"
                         >
                             <div
-                                class="flex h-8 w-16 shrink-0 items-center justify-center rounded-md bg-white px-2 py-1 shadow-xs"
+                                class="flex h-7 w-14 shrink-0 items-center justify-center rounded-md bg-white px-1.5 py-1 shadow-xs sm:h-8 sm:w-16"
                             >
                                 <img
                                     :src="method.img"
@@ -212,35 +384,67 @@ const handlePaymentTypeChange = (type: 'manual' | 'automatic') => {
                                 />
                             </div>
                             <span
-                                class="pr-4 text-xs font-semibold text-primary"
+                                v-if="calculateAutomaticTotal(method) !== null"
+                                class="pr-3 text-[11px] font-bold text-payment-card-foreground sm:text-xs"
                             >
-                                +{{
-                                    method.action === 'multiply'
-                                        ? `${(method.fee * 100).toFixed(1)}%`
-                                        : formatCurrency(method.fee)
+                                Rp
+                                {{
+                                    formatCurrency(
+                                        calculateAutomaticTotal(method),
+                                    )
                                 }}
+                            </span>
+                            <span
+                                v-else
+                                class="pr-3 text-[11px] font-semibold text-primary"
+                            >
+                                +Rp {{ formatCurrency(method.fee) }}
                             </span>
                         </div>
 
                         <div
-                            class="border-t border-border/40 pt-2 text-xs font-semibold text-payment-card-foreground"
+                            class="relative z-[1] border-t border-border/40 pt-2"
                         >
-                            {{ method.name }}
+                            <div
+                                class="truncate text-[11px] font-semibold text-payment-card-foreground sm:text-xs"
+                            >
+                                {{ method.name }}
+                            </div>
+                            <div
+                                class="mt-0.5 text-[10px] text-muted-foreground dark:text-zinc-300"
+                            >
+                                Dicek Otomatis
+                            </div>
                         </div>
                     </button>
                 </div>
 
-                <!-- Payment Category Footer Strip -->
+                <!-- Collapsed Preview Logo Strip / Footer Bar -->
+                <button
+                    v-if="!isVaOpen"
+                    type="button"
+                    aria-label="Buka pilihan Virtual Account"
+                    class="flex w-full cursor-pointer items-center justify-end gap-1.5 border-t border-border/40 bg-payment-category-footer px-3.5 py-2.5 transition-colors hover:brightness-105"
+                    @click="isVaOpen = true"
+                >
+                    <span
+                        v-for="method in virtualAccountMethods"
+                        :key="`chip-${method.id}`"
+                        class="flex h-6 w-11 items-center justify-center rounded bg-white px-1.5 py-0.5 shadow-xs"
+                    >
+                        <img
+                            :src="method.img"
+                            :alt="method.name"
+                            class="max-h-full max-w-full object-contain"
+                            loading="lazy"
+                        />
+                    </span>
+                </button>
                 <div
+                    v-else
                     class="flex items-center justify-between border-t border-border/40 bg-payment-category-footer px-4 py-2 text-[11px] text-muted-foreground dark:text-zinc-300"
                 >
-                    <span>
-                        {{
-                            paymentType === 'manual'
-                                ? 'Tanpa biaya admin tambahan'
-                                : 'Konfirmasi pembayaran otomatis 24 jam'
-                        }}
-                    </span>
+                    <span>Konfirmasi pembayaran otomatis 24 jam</span>
                 </div>
             </div>
         </div>

@@ -8,24 +8,23 @@ defineProps<{
 </script>
 
 <template>
-    <div class="rounded-xl border border-border/50 bg-card/60 p-4 shadow-xl">
-        <h3 class="mb-2.5 text-sm font-semibold text-foreground">
-            Ulasan dan rating
-        </h3>
-
-        <div class="flex items-center gap-3">
-            <div class="text-3xl font-bold text-foreground sm:text-4xl">
+    <div
+        class="flex flex-col items-start justify-center gap-1.5 rounded-xl border border-border/40 bg-storefront-card/50 p-4 text-card-foreground shadow-2xl"
+    >
+        <div class="text-sm font-semibold tracking-wide">Ulasan dan rating</div>
+        <div class="flex items-baseline gap-3.5">
+            <div class="text-[40px] leading-none font-bold xl:text-[46px]">
                 {{ rating.toFixed(2) }}
             </div>
-            <div class="flex-1">
-                <div class="mb-1 flex gap-1">
+            <div class="min-w-0">
+                <div class="flex items-center gap-0.5">
                     <Star
                         v-for="i in 5"
                         :key="i"
-                        class="size-4 fill-warning text-warning sm:size-5"
+                        class="size-5 fill-warning text-warning xl:size-6"
                     />
                 </div>
-                <p class="text-xs text-muted-foreground">
+                <p class="mt-1 text-xs font-medium text-muted-foreground">
                     Berdasarkan total {{ totalReviews.toLocaleString('id-ID') }}
                     rating
                 </p>

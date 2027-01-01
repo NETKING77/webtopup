@@ -70,6 +70,9 @@
     --color-payment-card: var(--payment-card-background);
     --color-payment-card-foreground: var(--payment-card-foreground);
 
+    --color-storefront-card: var(--storefront-card);
+    --color-storefront-card-header: var(--storefront-card-header);
+
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
@@ -124,6 +127,75 @@
     .bg-button-gradient {
         background-image: var(--button-gradient-theme);
     }
+
+    .bg-pattern-dots {
+        background-image:
+            radial-gradient(
+                circle at 1px 1px,
+                color-mix(in oklab, var(--foreground) 8%, transparent) 1px,
+                transparent 0
+            ),
+            linear-gradient(
+                135deg,
+                color-mix(in oklab, var(--foreground) 3%, transparent) 0%,
+                transparent 60%
+            );
+        background-size:
+            12px 12px,
+            100% 100%;
+    }
+
+    .bg-title-product {
+        background-image:
+            repeating-linear-gradient(
+                -28deg,
+                transparent 0px,
+                transparent 38px,
+                color-mix(in oklab, var(--foreground) 4.5%, transparent) 38px,
+                color-mix(in oklab, var(--foreground) 4.5%, transparent) 39px
+            ),
+            repeating-linear-gradient(
+                28deg,
+                transparent 0px,
+                transparent 52px,
+                color-mix(in oklab, var(--foreground) 3.5%, transparent) 52px,
+                color-mix(in oklab, var(--foreground) 3.5%, transparent) 53px
+            );
+    }
+
+    .bg-hero-sparkles {
+        background-image:
+            radial-gradient(
+                1.5px 1.5px at 12% 24%,
+                color-mix(in oklab, var(--primary) 55%, white) 50%,
+                transparent 100%
+            ),
+            radial-gradient(
+                1px 1px at 28% 62%,
+                color-mix(in oklab, white 45%, transparent) 50%,
+                transparent 100%
+            ),
+            radial-gradient(
+                1.5px 1.5px at 46% 18%,
+                color-mix(in oklab, var(--primary) 45%, white) 50%,
+                transparent 100%
+            ),
+            radial-gradient(
+                1px 1px at 64% 48%,
+                color-mix(in oklab, white 40%, transparent) 50%,
+                transparent 100%
+            ),
+            radial-gradient(
+                1.5px 1.5px at 82% 28%,
+                color-mix(in oklab, var(--primary) 50%, white) 50%,
+                transparent 100%
+            ),
+            radial-gradient(
+                1px 1px at 91% 66%,
+                color-mix(in oklab, white 40%, transparent) 50%,
+                transparent 100%
+            );
+    }
 }
 
 /* Light theme (active when user switches to Terang) */
@@ -166,6 +238,8 @@
     --payment-category-footer: hsl(240 5% 93%);
     --payment-card-background: hsl(0 0% 100%);
     --payment-card-foreground: hsl(240 6% 10%);
+    --storefront-card: hsl(0 0% 100%);
+    --storefront-card-header: hsl(240 5% 93%);
     --button-gradient-theme: linear-gradient(
         to top,
         #c2570c 0%,
@@ -229,6 +303,8 @@
     --payment-category-footer: hsl(0 0% 25.1%);
     --payment-card-background: hsl(0 0% 32.16%);
     --payment-card-foreground: hsl(60 9.09% 97.84%);
+    --storefront-card: hsl(0 0% 25.1%);
+    --storefront-card-header: hsl(0 0% 25.1%);
     --button-gradient-theme: linear-gradient(
         to top,
         #351b08 0%,

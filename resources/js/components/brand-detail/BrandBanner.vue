@@ -11,7 +11,7 @@ defineProps<{
     <div>
         <!-- Full-Width Top Banner -->
         <div
-            class="relative h-36 overflow-hidden bg-muted min-[380px]:h-44 sm:h-60 lg:h-72"
+            class="relative h-40 overflow-hidden bg-muted min-[380px]:h-48 sm:h-60 lg:h-72 xl:h-80"
         >
             <img
                 v-if="brand.banner"
@@ -34,7 +34,11 @@ defineProps<{
 
             <div
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent"
+                class="bg-hero-sparkles pointer-events-none absolute inset-0 opacity-75"
+            />
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/85 via-background/20 to-transparent"
             />
 
             <!-- Subtle Skyline Silhouette Along Banner Bottom -->
@@ -44,7 +48,7 @@ defineProps<{
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="none"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-secondary/90 lg:h-24"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-secondary/95 lg:h-28"
             >
                 <path
                     d="M0 160V118H56V84H98V118H134V62H190V118H236V96H294V44H342V118H402V78H466V118H518V54H574V118H640V88H704V36H768V118H824V72H884V118H938V50H1002V118H1058V86H1126V42H1188V118H1244V76H1308V118H1364V64H1440V160H0Z"
@@ -56,24 +60,24 @@ defineProps<{
         <!-- Overlapping Product Thumbnail + Title & Trust Bar -->
         <section
             aria-labelledby="main-title"
-            class="relative flex min-h-32 w-full items-center border-b border-border/60 bg-secondary/75 lg:min-h-[160px]"
+            class="bg-title-product relative flex min-h-32 w-full items-center border-b border-border/50 bg-secondary/80 lg:min-h-[160px]"
         >
             <div class="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6">
-                <div class="flex items-center gap-3 sm:gap-4 md:gap-6">
-                    <!-- Floating Square Thumbnail Overlapping Banner -->
+                <div class="flex items-center gap-3.5 sm:gap-5 md:gap-7">
+                    <!-- Floating Tilted Square Thumbnail Overlapping Banner -->
                     <div class="flex shrink-0 items-start">
                         <div
-                            class="relative -top-8 min-[380px]:-top-12 md:-top-24"
+                            class="relative -top-10 min-[380px]:-top-14 md:-top-24"
                         >
                             <div
-                                class="relative z-20 -mb-6 aspect-square w-20 overflow-hidden rounded-2xl border-2 border-border/70 bg-card shadow-2xl ring-2 ring-background min-[380px]:-mb-10 min-[380px]:w-28 sm:w-36 md:-mb-20 md:w-48 lg:w-56"
+                                class="relative z-20 -mb-8 aspect-square w-24 -rotate-3 overflow-hidden rounded-2xl border-2 border-border/70 bg-card shadow-2xl ring-2 ring-background transition-transform duration-300 hover:rotate-0 min-[380px]:-mb-12 min-[380px]:w-32 sm:w-40 md:-mb-20 md:w-52 md:-rotate-[4deg] lg:w-60"
                             >
                                 <img
                                     v-if="brand.image"
                                     :src="brand.image"
                                     :alt="brand.name"
-                                    width="224"
-                                    height="224"
+                                    width="240"
+                                    height="240"
                                     class="h-full w-full object-cover"
                                     loading="eager"
                                     :fetchpriority="
@@ -95,13 +99,13 @@ defineProps<{
                     <div class="min-w-0 flex-1 py-4 sm:py-5">
                         <h1
                             id="main-title"
-                            class="truncate text-sm leading-7 font-bold tracking-wider text-foreground uppercase sm:text-xl"
+                            class="truncate text-sm leading-7 font-bold tracking-wider text-foreground uppercase sm:text-lg lg:text-xl"
                         >
                             {{ brand.name }}
                         </h1>
                         <p
                             v-if="brand.category?.name"
-                            class="truncate text-xs font-medium text-muted-foreground sm:text-sm"
+                            class="truncate text-xs font-medium text-muted-foreground sm:text-base/6"
                         >
                             {{ brand.category.name }}
                         </p>
@@ -127,7 +131,7 @@ defineProps<{
                             </div>
                             <div class="flex items-center gap-2">
                                 <span
-                                    class="flex size-7 items-center justify-center rounded-lg bg-primary/15 text-primary"
+                                    class="flex size-7 items-center justify-center rounded-lg bg-info/15 text-info"
                                 >
                                     <Headphones
                                         aria-hidden="true"
@@ -142,7 +146,7 @@ defineProps<{
                             </div>
                             <div class="flex items-center gap-2">
                                 <span
-                                    class="flex size-7 items-center justify-center rounded-lg bg-success/15 text-success"
+                                    class="flex size-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400"
                                 >
                                     <ShieldCheck
                                         aria-hidden="true"
@@ -161,32 +165,38 @@ defineProps<{
 
                 <!-- Mobile Trust Strip -->
                 <div
-                    class="flex w-full flex-wrap items-center justify-evenly gap-x-3 gap-y-1.5 border-t border-border/40 py-2.5 md:hidden"
+                    class="flex w-full items-center justify-evenly gap-2 border-t border-border/40 py-2.5 md:hidden"
                 >
                     <div class="flex items-center gap-1.5">
                         <Zap
                             aria-hidden="true"
                             class="size-4 shrink-0 fill-warning text-warning"
                         />
-                        <span class="text-[11px] font-medium text-foreground">
+                        <span
+                            class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
+                        >
                             Proses Cepat
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <Headphones
                             aria-hidden="true"
-                            class="size-4 shrink-0 text-primary"
+                            class="size-4 shrink-0 text-info"
                         />
-                        <span class="text-[11px] font-medium text-foreground">
+                        <span
+                            class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
+                        >
                             Layanan Chat 24/7
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <ShieldCheck
                             aria-hidden="true"
-                            class="size-4 shrink-0 text-success"
+                            class="size-4 shrink-0 text-sky-400"
                         />
-                        <span class="text-[11px] font-medium text-foreground">
+                        <span
+                            class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
+                        >
                             Pembayaran Aman!
                         </span>
                     </div>
