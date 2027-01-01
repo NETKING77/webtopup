@@ -33,21 +33,21 @@ const csLink = sanitizeUrl(
 
         <!-- Main Content -->
         <main class="flex-1">
-            <div class="mx-auto max-w-5xl px-4 py-8">
+            <div class="mx-auto max-w-5xl px-3 py-5 sm:px-4 sm:py-8 lg:px-6">
                 <!-- Page Title -->
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-foreground">
+                <div class="mb-5 sm:mb-6">
+                    <h1 class="text-xl font-bold text-foreground sm:text-2xl">
                         Detail Transaksi
                     </h1>
-                    <p class="text-sm text-muted-foreground">
+                    <p class="text-xs text-muted-foreground sm:text-sm">
                         Informasi lengkap pesanan Anda
                     </p>
                 </div>
 
                 <!-- Content Grid -->
-                <div class="grid gap-6 lg:grid-cols-2">
+                <div class="grid gap-4 sm:gap-6 lg:grid-cols-2">
                     <!-- Left Column - Order Details -->
-                    <div>
+                    <div class="min-w-0">
                         <OrderDetails
                             :order="order"
                             :ml-account-nickname="mlAccountNickname"
@@ -55,7 +55,7 @@ const csLink = sanitizeUrl(
                     </div>
 
                     <!-- Right Column - Payment Instructions -->
-                    <div>
+                    <div class="min-w-0">
                         <PaymentInstructions
                             v-if="order.payment"
                             :payment="order.payment"

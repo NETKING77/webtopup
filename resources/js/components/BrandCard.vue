@@ -22,7 +22,7 @@ const props = withDefaults(
         v-if="variant === 'trending'"
         :href="show({ brand: brand.slug }).url"
         prefetch
-        class="group relative flex h-[88px] items-center gap-3 overflow-hidden rounded-xl border border-border/60 bg-popular p-2.5 text-popular-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md hover:ring-1 hover:shadow-primary/10 hover:ring-primary/50 sm:h-[96px] sm:gap-3.5 sm:p-3"
+        class="group relative flex h-[76px] items-center gap-2.5 overflow-hidden rounded-xl border border-border/60 bg-popular p-2 text-popular-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md hover:ring-1 hover:shadow-primary/10 hover:ring-primary/50 sm:h-[92px] sm:gap-3.5 sm:p-3"
     >
         <div
             aria-hidden="true"
@@ -31,7 +31,7 @@ const props = withDefaults(
 
         <!-- Square Thumbnail -->
         <div
-            class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border/50 sm:size-[72px]"
+            class="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted ring-1 ring-border/50 min-[400px]:size-14 sm:size-[72px]"
         >
             <img
                 v-if="brand.image"
@@ -94,15 +94,15 @@ const props = withDefaults(
             class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent transition-opacity duration-300"
         />
 
-        <div class="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+        <div class="absolute inset-x-0 bottom-0 p-2 sm:p-3">
             <h3
-                class="line-clamp-2 text-xs leading-snug font-semibold text-white transition-colors group-hover:text-primary sm:text-sm"
+                class="line-clamp-2 text-[11px] leading-snug font-semibold text-white transition-colors group-hover:text-primary min-[380px]:text-xs sm:text-sm"
             >
                 {{ brand.name }}
             </h3>
             <p
                 v-if="brand.category?.name"
-                class="mt-0.5 truncate text-[11px] text-zinc-300"
+                class="mt-0.5 truncate text-[10px] text-zinc-300 sm:text-[11px]"
             >
                 {{ brand.category.name }}
             </p>

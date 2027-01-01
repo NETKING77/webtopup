@@ -44,7 +44,7 @@ usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-5 rounded-xl sm:gap-6">
         <Head :title="title" />
         <Heading :title="title" :description="description" />
 
@@ -61,8 +61,12 @@ usePageBreadcrumbs(breadcrumbItems);
             v-slot="{ errors, processing }"
         >
             <!-- Tabs Header with Save Button -->
-            <div class="flex items-center justify-between border-b bg-card">
-                <div class="flex w-full gap-6 overflow-x-auto px-6 md:w-auto">
+            <div
+                class="flex items-center justify-between gap-2 overflow-hidden rounded-lg border bg-card"
+            >
+                <div
+                    class="hide-scrollbar flex min-w-0 flex-1 gap-4 overflow-x-auto px-4 sm:gap-6 sm:px-6"
+                >
                     <Button
                         type="button"
                         variant="ghost"
@@ -154,7 +158,7 @@ usePageBreadcrumbs(breadcrumbItems);
                     </Button>
                 </div>
 
-                <div class="hidden px-6 py-2 md:block">
+                <div class="hidden shrink-0 px-4 py-2 lg:block lg:px-6">
                     <Button :disabled="processing" size="default">
                         Simpan Pengaturan
                     </Button>
@@ -162,7 +166,7 @@ usePageBreadcrumbs(breadcrumbItems);
             </div>
 
             <!-- Tab Content -->
-            <div class="rounded-lg border bg-card p-6">
+            <div class="rounded-lg border bg-card p-4 sm:p-6">
                 <GeneralInformationTab
                     v-if="activeTab === 'general'"
                     :setting="settingRecord?.value"

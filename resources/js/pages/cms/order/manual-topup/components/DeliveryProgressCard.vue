@@ -182,9 +182,9 @@ const sendGiftCompletionNotification = () => {
                     @click="sendGiftCompletionNotification"
                     variant="outline"
                     size="sm"
-                    class="mt-2 w-full"
+                    class="mt-2 h-auto min-h-8 w-full py-1.5 text-center whitespace-normal"
                 >
-                    <Send class="mr-2 h-4 w-4" />
+                    <Send class="mr-2 h-4 w-4 shrink-0" />
                     Kirim Notifikasi: Pesanan Selesai
                 </Button>
             </div>

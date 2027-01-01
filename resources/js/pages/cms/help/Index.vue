@@ -264,7 +264,7 @@ const resetFilters = () => {
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-5 rounded-xl sm:gap-6">
         <Head title="Pusat Bantuan" />
 
         <div
@@ -404,7 +404,9 @@ const resetFilters = () => {
 
                     <!-- Kontak Layanan Toko dari CMS Settings -->
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
                             <p
                                 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                             >
@@ -416,7 +418,7 @@ const resetFilters = () => {
                             <Link
                                 v-if="isSuperadmin"
                                 :href="settingIndex().url"
-                                class="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                                class="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline"
                             >
                                 Ubah di Pengaturan
                             </Link>
@@ -424,24 +426,26 @@ const resetFilters = () => {
 
                         <div class="space-y-2 text-sm">
                             <div
-                                class="flex items-center justify-between gap-2"
+                                class="flex flex-wrap items-center justify-between gap-2"
                             >
                                 <span class="text-muted-foreground"
                                     >Telepon</span
                                 >
-                                <span class="font-medium text-foreground">
+                                <span
+                                    class="font-medium break-all text-foreground"
+                                >
                                     {{ storeSupport.phone || 'Belum diatur' }}
                                 </span>
                             </div>
 
                             <div
-                                class="flex items-center justify-between gap-2"
+                                class="flex flex-wrap items-center justify-between gap-2"
                             >
                                 <span class="text-muted-foreground">Email</span>
                                 <a
                                     v-if="storeSupport.email"
                                     :href="`mailto:${storeSupport.email}`"
-                                    class="font-medium text-foreground underline-offset-4 hover:underline"
+                                    class="min-w-0 font-medium break-all text-foreground underline-offset-4 hover:underline"
                                 >
                                     {{ storeSupport.email }}
                                 </a>
@@ -451,7 +455,7 @@ const resetFilters = () => {
                             </div>
 
                             <div
-                                class="flex items-center justify-between gap-2 pt-1"
+                                class="flex flex-wrap items-center justify-between gap-2 pt-1"
                             >
                                 <span class="text-muted-foreground"
                                     >Link CS Publik</span

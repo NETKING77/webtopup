@@ -105,9 +105,7 @@ const deleteServer = (index: number) => {
 
                     <div class="grid gap-2">
                         <Label for="name">Nama</Label>
-                        <InputDescription>
-                            Nama Brand PPOB.
-                        </InputDescription>
+                        <InputDescription> Nama Brand PPOB. </InputDescription>
                         <Input
                             id="name"
                             name="name"
@@ -209,8 +207,8 @@ const deleteServer = (index: number) => {
                         >Gambar Produk Default</Label
                     >
                     <InputDescription>
-                        Unggah gambar produk default untuk Brand PPOB ini
-                        (Maks. 2MB).
+                        Unggah gambar produk default untuk Brand PPOB ini (Maks.
+                        2MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="default_product_image"
@@ -352,7 +350,7 @@ const deleteServer = (index: number) => {
                     </div>
 
                     <!-- Server List Table -->
-                    <div class="rounded-md border">
+                    <div class="overflow-x-auto rounded-md border">
                         <table class="w-full">
                             <thead>
                                 <tr class="border-b bg-muted/50">
@@ -418,9 +416,7 @@ const deleteServer = (index: number) => {
 
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
-                    <InputDescription>
-                        Pilih status brand.
-                    </InputDescription>
+                    <InputDescription> Pilih status brand. </InputDescription>
                     <Select name="status" :default-value="String(brand.status)">
                         <SelectTrigger id="status" class="mt-1 w-full">
                             <SelectValue placeholder="Pilih status" />

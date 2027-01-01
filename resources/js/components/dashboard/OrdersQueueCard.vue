@@ -171,9 +171,9 @@ function paymentStatusLabel(status: number): string {
     <section aria-label="Antrean pesanan aktif" class="space-y-3">
         <!-- Controls row: Sliding Segmented Tabs + Pill Search -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="max-w-full overflow-x-auto">
+            <div class="hide-scrollbar max-w-full overflow-x-auto pb-0.5">
                 <div
-                    class="seg-control text-xs"
+                    class="seg-control min-w-max text-xs"
                     role="tablist"
                     aria-label="Antrean pesanan"
                 >
@@ -196,7 +196,7 @@ function paymentStatusLabel(status: number): string {
                         type="button"
                         role="tab"
                         :aria-selected="activeTab === tab.id"
-                        class="relative z-[1] inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 px-3.5 text-xs font-semibold whitespace-nowrap transition-colors"
+                        class="relative z-[1] inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-3.5"
                         :class="
                             activeTab === tab.id
                                 ? 'text-foreground'
@@ -242,7 +242,7 @@ function paymentStatusLabel(status: number): string {
                 <!-- Tab 1: Tinjauan Pembayaran -->
                 <table
                     v-if="activeTab === 'review'"
-                    class="w-full border-collapse text-left"
+                    class="w-full min-w-[580px] border-collapse text-left"
                 >
                     <thead>
                         <tr
@@ -352,7 +352,7 @@ function paymentStatusLabel(status: number): string {
                 <!-- Tab 2: Sedang Diproses (Menunggu 7 Hari) -->
                 <table
                     v-else-if="activeTab === 'waiting'"
-                    class="w-full border-collapse text-left"
+                    class="w-full min-w-[560px] border-collapse text-left"
                 >
                     <thead>
                         <tr
@@ -518,7 +518,10 @@ function paymentStatusLabel(status: number): string {
                 </table>
 
                 <!-- Tab 3: Belum Diproses -->
-                <table v-else class="w-full border-collapse text-left">
+                <table
+                    v-else
+                    class="w-full min-w-[520px] border-collapse text-left"
+                >
                     <thead>
                         <tr
                             class="bg-background/70 text-xs text-muted-foreground"

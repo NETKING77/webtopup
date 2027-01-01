@@ -25,10 +25,13 @@ const highlights = [
 
 <template>
     <aside
-        class="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-[#09090b] p-10 text-white select-none lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start xl:p-12"
+        class="relative hidden flex-col justify-between overflow-x-hidden overflow-y-auto border-r border-white/10 bg-[#09090b] p-8 text-white select-none lg:sticky lg:top-0 lg:flex lg:max-h-dvh lg:min-h-dvh lg:self-start xl:p-12"
     >
         <!-- Layer 1: Dark monochrome gaming hero backdrop (desktop only to avoid wasted mobile bandwidth) -->
-        <picture aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <picture
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0"
+        >
             <source
                 media="(min-width: 1024px)"
                 srcset="/images/auth-hero-bg.webp"
@@ -109,22 +112,22 @@ const highlights = [
 
         <!-- Centerpiece luminous brand emblem -->
         <div
-            class="relative z-20 my-auto flex flex-col items-center justify-center py-6"
+            class="relative z-20 my-auto flex flex-col items-center justify-center py-4 xl:py-6"
         >
             <div class="relative flex items-center justify-center">
                 <!-- Soft ambient radial aura behind emblem -->
                 <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute h-64 w-64 rounded-full bg-white/[0.07] blur-3xl"
+                    class="pointer-events-none absolute h-52 w-52 rounded-full bg-white/[0.07] blur-3xl xl:h-64 xl:w-64"
                 />
                 <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute h-36 w-36 rounded-full bg-white/[0.11] blur-2xl"
+                    class="pointer-events-none absolute h-32 w-32 rounded-full bg-white/[0.11] blur-2xl xl:h-36 xl:w-36"
                 />
 
                 <AuthBrandEmblem
                     glow
-                    class="relative h-56 w-56 text-white xl:h-64 xl:w-64"
+                    class="relative h-44 w-44 text-white xl:h-56 xl:w-56 2xl:h-64 2xl:w-64"
                 />
             </div>
         </div>

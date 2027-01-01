@@ -46,7 +46,7 @@ defineProps<{
 
                 <div class="my-6 flex items-center justify-start">
                     <Button
-                        class="w-full"
+                        class="h-auto min-h-9 w-full py-2 text-center whitespace-normal"
                         :disabled="processing"
                         data-test="email-password-reset-link-button"
                     >

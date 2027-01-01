@@ -363,7 +363,7 @@ watch(
                     />
                 </div>
 
-                <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
                     <!-- Admin Sent Friend Request -->
                     <div
                         class="rounded-lg border p-4"
@@ -549,21 +549,23 @@ watch(
                     </div>
                 </div>
 
-                <div class="mt-3 grid gap-2 md:grid-cols-2">
+                <div class="mt-3 grid grid-cols-1 gap-2 xl:grid-cols-2">
                     <Button
                         @click="sendFriendRequestNotification"
                         variant="outline"
                         size="sm"
+                        class="h-auto min-h-8 py-1.5 text-center whitespace-normal"
                     >
-                        <Send class="mr-2 h-4 w-4" />
+                        <Send class="mr-2 h-4 w-4 shrink-0" />
                         Kirim Notifikasi: Permintaan Pertemanan
                     </Button>
                     <Button
                         @click="sendWaitNotification"
                         variant="outline"
                         size="sm"
+                        class="h-auto min-h-8 py-1.5 text-center whitespace-normal"
                     >
-                        <Clock class="mr-2 h-4 w-4" />
+                        <Clock class="mr-2 h-4 w-4 shrink-0" />
                         Kirim Notifikasi: Tunggu 7 Hari
                     </Button>
                 </div>
@@ -581,16 +583,18 @@ watch(
                         : 'border-orange-500/50 bg-orange-500/10'
                 "
             >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <Clock class="h-5 w-5" />
-                        <span class="font-semibold">Hitung Mundur Masa Tunggu</span>
+                        <Clock class="h-5 w-5 shrink-0" />
+                        <span class="font-semibold"
+                            >Hitung Mundur Masa Tunggu</span
+                        >
                     </div>
                     <span
-                        class="font-mono text-lg font-bold"
+                        class="font-mono text-base font-bold sm:text-lg"
                         :class="
                             countdownRemaining === 'SIAP DIKIRIM'
-                                ? 'animate-pulse text-xl text-red-500'
+                                ? 'animate-pulse text-lg text-red-500 sm:text-xl'
                                 : 'text-orange-500'
                         "
                     >
@@ -598,7 +602,7 @@ watch(
                     </span>
                 </div>
                 <div class="mt-2 text-xs text-muted-foreground">
-                    <div class="flex justify-between">
+                    <div class="flex flex-wrap justify-between gap-1">
                         <span
                             >Mulai:
                             {{

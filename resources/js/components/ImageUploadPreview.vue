@@ -161,7 +161,7 @@ watch(
             tabindex="0"
             :aria-label="`Unggah ${label}`"
             :class="[
-                'relative cursor-pointer rounded border-2 border-dashed p-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                'relative cursor-pointer rounded border-2 border-dashed p-4 text-center transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:p-6',
                 isDragging
                     ? 'border-primary bg-primary/5'
                     : 'border-muted-foreground/30 hover:border-primary/50',

@@ -10,31 +10,37 @@ defineProps<{
 </script>
 
 <template>
-    <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-4 text-lg font-bold text-foreground">Detail Pesanan</h2>
+    <div
+        class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
+    >
+        <h2 class="mb-4 text-base font-bold text-foreground sm:text-lg">
+            Detail Pesanan
+        </h2>
 
         <div class="space-y-4">
             <!-- Order Reference -->
             <div>
                 <p class="text-xs text-muted-foreground">Nomor Pesanan</p>
-                <p class="font-mono text-sm font-medium text-foreground">
+                <p
+                    class="font-mono text-sm font-medium break-all text-foreground"
+                >
                     {{ order.reference }}
                 </p>
             </div>
 
             <!-- Product Info -->
-            <div class="flex gap-3 rounded-lg bg-muted/50 p-3">
+            <div class="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
                 <img
                     v-if="order?.product?.image"
                     :src="order.product.image"
                     :alt="order.product.name"
-                    class="h-16 w-16 rounded-lg object-cover"
+                    class="h-14 w-14 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16"
                 />
-                <div class="flex-1">
-                    <p class="text-xs text-muted-foreground">
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-xs text-muted-foreground">
                         {{ order?.brand?.name }}
                     </p>
-                    <p class="font-medium text-foreground">
+                    <p class="font-medium break-words text-foreground">
                         {{ order?.product?.name }}
                     </p>
                     <p class="mt-1 text-sm font-bold text-primary">
@@ -47,19 +53,19 @@ defineProps<{
             <div class="space-y-2 rounded-lg bg-muted/50 p-3">
                 <div>
                     <p class="text-xs text-muted-foreground">ID Akun</p>
-                    <p class="font-medium text-foreground">
+                    <p class="font-medium break-all text-foreground">
                         {{ order.submited.account_id }}
                     </p>
                 </div>
                 <div v-if="order.submited.server_id">
                     <p class="text-xs text-muted-foreground">Server</p>
-                    <p class="font-medium text-foreground">
+                    <p class="font-medium break-words text-foreground">
                         {{ order.submited.server_id }}
                     </p>
                 </div>
                 <div v-if="mlAccountNickname">
                     <p class="text-xs text-muted-foreground">Username</p>
-                    <p class="font-medium text-foreground">
+                    <p class="font-medium break-words text-foreground">
                         {{ mlAccountNickname }}
                     </p>
                 </div>
@@ -69,15 +75,21 @@ defineProps<{
             <div class="space-y-2">
                 <div>
                     <p class="text-xs text-muted-foreground">Nama</p>
-                    <p class="text-sm text-foreground">{{ order.name }}</p>
+                    <p class="text-sm break-words text-foreground">
+                        {{ order.name }}
+                    </p>
                 </div>
                 <div>
                     <p class="text-xs text-muted-foreground">No. WhatsApp</p>
-                    <p class="text-sm text-foreground">{{ order.phone }}</p>
+                    <p class="text-sm break-all text-foreground">
+                        {{ order.phone }}
+                    </p>
                 </div>
                 <div v-if="order.email">
                     <p class="text-xs text-muted-foreground">Email</p>
-                    <p class="text-sm text-foreground">{{ order.email }}</p>
+                    <p class="text-sm break-all text-foreground">
+                        {{ order.email }}
+                    </p>
                 </div>
             </div>
 
@@ -116,7 +128,7 @@ defineProps<{
 
             <!-- Status -->
             <div class="space-y-2 border-t border-border/50 pt-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm text-muted-foreground">
                         Status Pembayaran
                     </span>
@@ -126,7 +138,7 @@ defineProps<{
                     />
                 </div>
                 <div
-                    class="flex items-center justify-between"
+                    class="flex flex-wrap items-center justify-between gap-2"
                     v-if="order.product?.provider === 'digiflazz'"
                 >
                     <span class="text-sm text-muted-foreground">
@@ -134,7 +146,10 @@ defineProps<{
                     </span>
                     <StatusBadge :status="order.topup_status" type="topup" />
                 </div>
-                <div class="flex items-center justify-between" v-else>
+                <div
+                    class="flex flex-wrap items-center justify-between gap-2"
+                    v-else
+                >
                     <span class="text-sm text-muted-foreground">
                         Status Gift / Topup
                     </span>

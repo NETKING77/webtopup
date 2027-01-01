@@ -9,8 +9,10 @@ defineProps<{
 </script>
 
 <template>
-    <Card class="sticky top-6 p-6">
-        <h2 class="mb-4 text-lg font-semibold">Notifikasi Pesanan</h2>
+    <Card class="p-4 sm:p-6 xl:sticky xl:top-6">
+        <h2 class="mb-4 text-base font-semibold sm:text-lg">
+            Notifikasi Pesanan
+        </h2>
 
         <div
             v-if="order.notifications && order.notifications.length > 0"
@@ -26,7 +28,7 @@ defineProps<{
                         : 'border-green-500/50 bg-green-500/10'
                 "
             >
-                <div class="flex items-start justify-between">
+                <div class="flex flex-wrap items-start justify-between gap-2">
                     <span
                         class="inline-block rounded px-2 py-1 text-xs font-semibold uppercase"
                         :class="

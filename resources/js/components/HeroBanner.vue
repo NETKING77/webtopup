@@ -61,7 +61,9 @@ onUnmounted(() => {
         @mouseleave="startAutoplay"
     >
         <!-- Slides -->
-        <div class="relative aspect-[3/1] w-full">
+        <div
+            class="relative aspect-[16/9] w-full sm:aspect-[21/9] md:aspect-[8/3] lg:aspect-[3/1]"
+        >
             <div
                 v-for="(slide, index) in slides"
                 :key="slide.id"
@@ -85,12 +87,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide sebelumnya"
-            class="absolute top-1/2 left-3 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-2 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4"
+            class="absolute top-1/2 left-2 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-1.5 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:left-4 sm:p-2"
             @click="prevSlide"
         >
             <svg
                 aria-hidden="true"
-                class="size-5 sm:size-6"
+                class="size-4 sm:size-5 md:size-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -108,12 +110,12 @@ onUnmounted(() => {
             v-if="slides.length > 1"
             type="button"
             aria-label="Slide berikutnya"
-            class="absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-2 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4"
+            class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full border border-border/50 bg-background/70 p-1.5 text-foreground shadow-md backdrop-blur-sm transition-colors duration-200 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:right-4 sm:p-2"
             @click="nextSlide"
         >
             <svg
                 aria-hidden="true"
-                class="size-5 sm:size-6"
+                class="size-4 sm:size-5 md:size-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -130,7 +132,7 @@ onUnmounted(() => {
         <!-- Indicators -->
         <div
             v-if="slides.length > 1"
-            class="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 backdrop-blur-sm"
+            class="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/35 px-2 py-0.5 backdrop-blur-sm sm:bottom-2.5"
         >
             <button
                 v-for="(slide, index) in slides"

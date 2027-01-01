@@ -62,7 +62,7 @@ const arcMetrics = computed(() => {
 <template>
     <section
         aria-label="Rasio penyelesaian pesanan"
-        class="gauge-card flex flex-col justify-between rounded-[20px] p-5"
+        class="gauge-card flex flex-col justify-between rounded-[20px] p-4 sm:p-5"
     >
         <div class="mb-2 flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-foreground">
@@ -146,7 +146,7 @@ const arcMetrics = computed(() => {
 
             <div class="absolute inset-x-0 bottom-0 grid justify-items-center">
                 <b
-                    class="text-[32px] leading-none font-semibold tracking-tight text-foreground tabular-nums"
+                    class="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums sm:text-[32px]"
                 >
                     {{ completionScore }}%
                 </b>
@@ -157,7 +157,7 @@ const arcMetrics = computed(() => {
         </div>
 
         <div
-            class="mt-4 grid grid-cols-2 gap-2.5 border-t border-border/70 pt-3.5"
+            class="mt-4 grid grid-cols-1 gap-2 border-t border-border/70 pt-3.5 min-[320px]:grid-cols-2 sm:gap-2.5"
         >
             <div
                 class="rounded-xl border border-border/70 bg-background/60 p-2.5"

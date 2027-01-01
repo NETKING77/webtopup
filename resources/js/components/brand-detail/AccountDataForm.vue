@@ -8,7 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { CircleAlert, Loader2 } from 'lucide-vue-next';
+import { Info, Loader2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import InputError from '../InputError.vue';
 
@@ -37,43 +37,47 @@ const hasServerDropdown = computed(
 
 <template>
     <section
-        class="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
+        id="step-account"
+        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl md:scroll-mt-[7.5rem]"
     >
+        <!-- Flush Square Step Header -->
         <div
-            class="flex items-center gap-3 border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
         >
-            <span
-                class="bg-button-gradient flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-primary-foreground shadow-sm"
-                >1</span
+            <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
             >
-            <h2 class="text-base font-bold tracking-wide text-foreground">
+                1
+            </div>
+            <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
                 Masukkan Data Akun
             </h2>
         </div>
 
-        <div class="p-5 sm:p-6">
-            <p
-                class="mb-5 flex items-center gap-2 rounded-lg border border-border/50 bg-secondary px-3.5 py-2.5 text-xs text-muted-foreground sm:text-sm"
-            >
-                <CircleAlert
-                    aria-hidden="true"
-                    class="size-4 shrink-0 text-primary"
-                />
-                Pastikan data akun yang kamu masukkan benar.
-            </p>
-
+        <div class="p-4 sm:p-5">
             <div
                 class="grid gap-4"
                 :class="inputType === 'id+server' ? 'sm:grid-cols-2' : ''"
             >
                 <!-- ID Input -->
                 <div>
-                    <Label :for="'account-id'">{{ labelId }}</Label>
+                    <div class="flex items-center gap-1.5 pb-2">
+                        <Label
+                            :for="'account-id'"
+                            class="text-xs font-medium text-foreground"
+                        >
+                            {{ labelId }}
+                        </Label>
+                        <Info
+                            aria-hidden="true"
+                            class="size-3.5 text-muted-foreground"
+                        />
+                    </div>
                     <Input
                         id="account-id"
                         :model-value="accountId"
                         :placeholder="`Masukkan ${labelId}`"
-                        class="mt-1.5 bg-input/70"
+                        class="h-9 rounded-lg border-border bg-input px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                         :disabled="isLoadingCheck"
                         @update:model-value="
                             emit('update:accountId', String($event))
@@ -84,7 +88,18 @@ const hasServerDropdown = computed(
 
                 <!-- Server Input/Dropdown (conditional) -->
                 <div v-if="inputType === 'id+server'">
-                    <Label :for="'server-id'">{{ labelServer }}</Label>
+                    <div class="flex items-center gap-1.5 pb-2">
+                        <Label
+                            :for="'server-id'"
+                            class="text-xs font-medium text-foreground"
+                        >
+                            {{ labelServer }}
+                        </Label>
+                        <Info
+                            aria-hidden="true"
+                            class="size-3.5 text-muted-foreground"
+                        />
+                    </div>
 
                     <!-- Dropdown if servers available -->
                     <Select
@@ -96,7 +111,7 @@ const hasServerDropdown = computed(
                     >
                         <SelectTrigger
                             id="server-id"
-                            class="mt-1.5 bg-input/70"
+                            class="h-9 rounded-lg border-border bg-input text-xs"
                             :disabled="isLoadingCheck"
                         >
                             <SelectValue
@@ -121,7 +136,7 @@ const hasServerDropdown = computed(
                         :disabled="isLoadingCheck"
                         :model-value="serverId"
                         :placeholder="`Masukkan ${labelServer}`"
-                        class="mt-1.5 bg-input/70"
+                        class="h-9 rounded-lg border-border bg-input px-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
                         @update:model-value="
                             emit('update:serverId', String($event))
                         "
@@ -130,11 +145,12 @@ const hasServerDropdown = computed(
                 </div>
             </div>
 
+            <!-- Account Check Status -->
             <div
                 v-if="isLoadingCheck || resolvedUsername || checkError"
                 role="status"
                 aria-live="polite"
-                class="mt-4 flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/70 p-3 text-sm"
+                class="mt-4 flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/70 px-3 py-2 text-xs sm:text-sm"
             >
                 <Loader2
                     v-if="isLoadingCheck"
@@ -153,6 +169,17 @@ const hasServerDropdown = computed(
                 <div v-else-if="isLoadingCheck" class="text-muted-foreground">
                     Mengecek ID...
                 </div>
+            </div>
+
+            <!-- Warm Orange Info Notice Banner -->
+            <div
+                class="mt-4 flex w-full items-center gap-2 rounded-lg border border-primary/40 bg-primary/15 px-3 py-2 text-[11px] text-foreground italic sm:text-xs"
+            >
+                <Info
+                    aria-hidden="true"
+                    class="size-3.5 shrink-0 text-primary"
+                />
+                <span>Pastikan data akun yang kamu masukkan sudah benar.</span>
             </div>
         </div>
     </section>

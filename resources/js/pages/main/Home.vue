@@ -80,7 +80,7 @@ const activeCategory = computed(() => {
             <!-- Hero Backdrop Section -->
             <section
                 v-if="!activeSearch && sliders.length > 0"
-                class="relative flex items-center overflow-hidden border-b border-border/30 bg-secondary/60 py-4 lg:py-8"
+                class="relative flex items-center overflow-hidden border-b border-border/30 bg-secondary/60 py-3 sm:py-5 lg:py-8"
             >
                 <div
                     aria-hidden="true"
@@ -100,7 +100,9 @@ const activeCategory = computed(() => {
                     />
                 </svg>
 
-                <div class="relative z-10 mx-auto w-full max-w-7xl px-4">
+                <div
+                    class="relative z-10 mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6"
+                >
                     <HeroBanner
                         :slides="sliders"
                         :autoplay="true"
@@ -111,22 +113,24 @@ const activeCategory = computed(() => {
 
             <!-- Storefront Sections -->
             <div
-                class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-y-8 px-4 pt-8 pb-4"
+                class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-y-6 px-3 pt-5 pb-4 sm:gap-y-8 sm:px-4 sm:pt-7 lg:px-6 lg:pt-8"
             >
                 <!-- Trending / Produk Unggulan Section -->
                 <section v-if="!activeSearch && featured_brands.length > 0">
-                    <div class="mb-5 text-foreground">
+                    <div class="mb-4 text-foreground sm:mb-5">
                         <h2
-                            class="text-lg leading-relaxed font-semibold tracking-wider uppercase"
+                            class="text-base leading-relaxed font-semibold tracking-wider uppercase sm:text-lg"
                         >
                             🔥 Produk Unggulan
                         </h2>
-                        <p class="pl-6 text-xs text-muted-foreground">
+                        <p class="text-xs text-muted-foreground sm:pl-6">
                             Berikut adalah beberapa produk yang paling populer
                             saat ini.
                         </p>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+                    <div
+                        class="grid grid-cols-1 gap-2.5 min-[350px]:grid-cols-2 sm:gap-4 md:grid-cols-3"
+                    >
                         <BrandCard
                             v-for="(brand, idx) in featured_brands"
                             :key="brand.id"
@@ -174,7 +178,7 @@ const activeCategory = computed(() => {
                                 preserve-scroll
                                 role="tab"
                                 :aria-selected="!activeCategory"
-                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-all"
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-sm"
                                 :class="
                                     !activeCategory
                                         ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
@@ -194,7 +198,7 @@ const activeCategory = computed(() => {
                                 :aria-selected="
                                     activeCategory === category.slug
                                 "
-                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-all"
+                                class="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-sm"
                                 :class="
                                     activeCategory === category.slug
                                         ? 'bg-button-gradient text-primary-foreground shadow-sm shadow-primary/25'
@@ -245,7 +249,7 @@ const activeCategory = computed(() => {
                     <!-- Product Poster Grid -->
                     <InfiniteScroll v-else data="brands">
                         <div
-                            class="my-2 grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-5 xl:grid-cols-6"
+                            class="my-2 grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-5 lg:gap-5 xl:grid-cols-6"
                         >
                             <BrandCard
                                 v-for="(brand, idx) in brands?.data"

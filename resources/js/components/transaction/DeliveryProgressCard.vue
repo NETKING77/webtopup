@@ -55,9 +55,11 @@ const giftSent = computed(() => props.order.submited?.gift_send);
 </script>
 
 <template>
-    <Card class="p-6">
-        <h2 class="mb-6 flex items-center text-lg font-bold">
-            <Gift class="mr-2 h-5 w-5" />
+    <Card class="p-4 sm:p-6">
+        <h2
+            class="mb-4 flex items-center text-base font-bold sm:mb-6 sm:text-lg"
+        >
+            <Gift class="mr-2 h-5 w-5 shrink-0" />
             Status Pengiriman
         </h2>
 
@@ -210,15 +212,17 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                             : 'border-orange-500/50 bg-orange-500/10'
                     "
                 >
-                    <div class="flex items-center justify-between">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
                         <div class="flex items-center gap-2">
-                            <Clock class="h-5 w-5" />
+                            <Clock class="h-5 w-5 shrink-0" />
                             <span class="font-semibold"
                                 >Hitung Mundur Pembatasan</span
                             >
                         </div>
                         <span
-                            class="font-mono text-lg font-bold"
+                            class="font-mono text-base font-bold sm:text-lg"
                             :class="
                                 countdownRemaining === 'SIAP DIKIRIM'
                                     ? 'text-green-600'
@@ -229,7 +233,7 @@ const giftSent = computed(() => props.order.submited?.gift_send);
                         </span>
                     </div>
                     <div class="mt-2 text-xs text-muted-foreground">
-                        <div class="flex justify-between">
+                        <div class="flex flex-wrap justify-between gap-1">
                             <span
                                 >Dimulai:
                                 {{

@@ -35,18 +35,22 @@ const activeTab = ref<Tab>('profile');
 
         <!-- Main Content -->
         <main class="flex-1">
-            <div class="mx-auto max-w-7xl px-4 py-8">
-                <h1 class="mb-6 text-2xl font-bold text-foreground">
+            <div class="mx-auto max-w-7xl px-3 py-5 sm:px-4 sm:py-8 lg:px-6">
+                <h1
+                    class="mb-5 text-xl font-bold text-foreground sm:mb-6 sm:text-2xl"
+                >
                     Profil Saya
                 </h1>
 
-                <div class="grid gap-6 lg:grid-cols-4">
+                <div class="grid gap-4 sm:gap-6 md:grid-cols-4">
                     <!-- Sidebar Tabs -->
-                    <div class="lg:col-span-1">
+                    <div class="min-w-0 md:col-span-1">
                         <div
-                            class="rounded-lg border border-border/50 bg-card p-4 shadow-sm"
+                            class="rounded-lg border border-border/50 bg-card p-2 shadow-sm sm:p-3 md:p-4"
                         >
-                            <nav class="space-y-1">
+                            <nav
+                                class="hide-scrollbar flex gap-1.5 overflow-x-auto md:flex-col md:gap-0 md:space-y-1"
+                            >
                                 <button
                                     type="button"
                                     :aria-current="
@@ -54,7 +58,7 @@ const activeTab = ref<Tab>('profile');
                                             ? 'page'
                                             : undefined
                                     "
-                                    class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
+                                    class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap transition-colors sm:text-sm md:w-full md:gap-3 md:px-4 md:py-3"
                                     :class="
                                         activeTab === 'profile'
                                             ? 'bg-primary text-white'
@@ -62,7 +66,10 @@ const activeTab = ref<Tab>('profile');
                                     "
                                     @click="activeTab = 'profile'"
                                 >
-                                    <User aria-hidden="true" class="h-5 w-5" />
+                                    <User
+                                        aria-hidden="true"
+                                        class="h-4 w-4 shrink-0 md:h-5 md:w-5"
+                                    />
                                     Profil
                                 </button>
 
@@ -73,7 +80,7 @@ const activeTab = ref<Tab>('profile');
                                             ? 'page'
                                             : undefined
                                     "
-                                    class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
+                                    class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap transition-colors sm:text-sm md:w-full md:gap-3 md:px-4 md:py-3"
                                     :class="
                                         activeTab === 'password'
                                             ? 'bg-primary text-white'
@@ -81,7 +88,10 @@ const activeTab = ref<Tab>('profile');
                                     "
                                     @click="activeTab = 'password'"
                                 >
-                                    <Lock aria-hidden="true" class="h-5 w-5" />
+                                    <Lock
+                                        aria-hidden="true"
+                                        class="h-4 w-4 shrink-0 md:h-5 md:w-5"
+                                    />
                                     Kata Sandi
                                 </button>
 
@@ -92,7 +102,7 @@ const activeTab = ref<Tab>('profile');
                                             ? 'page'
                                             : undefined
                                     "
-                                    class="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-colors"
+                                    class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap transition-colors sm:text-sm md:w-full md:gap-3 md:px-4 md:py-3"
                                     :class="
                                         activeTab === 'transactions'
                                             ? 'bg-primary text-white'
@@ -102,7 +112,7 @@ const activeTab = ref<Tab>('profile');
                                 >
                                     <Receipt
                                         aria-hidden="true"
-                                        class="h-5 w-5"
+                                        class="h-4 w-4 shrink-0 md:h-5 md:w-5"
                                     />
                                     Transaksi
                                 </button>
@@ -124,7 +134,7 @@ const activeTab = ref<Tab>('profile');
                     </div>
 
                     <!-- Content Area -->
-                    <div class="lg:col-span-3">
+                    <div class="min-w-0 md:col-span-3">
                         <ProfileTab
                             v-if="activeTab === 'profile'"
                             :must-verify-email="mustVerifyEmail"

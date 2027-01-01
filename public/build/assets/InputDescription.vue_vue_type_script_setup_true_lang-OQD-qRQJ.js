@@ -1,0 +1,1 @@
+import{d as s,a,j as o,b as r,a4 as n,a5 as c}from"./vendor-core-vPOSLRX1.js";const p={class:"line-clamp-3 text-[0.8rem] break-words text-muted-foreground"},d=s({__name:"InputDescription",props:{message:{}},setup(e){return(t,m)=>(a(),o("p",p,[r(t.$slots,"default",{},()=>[n(c(e.message),1)])]))}});export{d as _};

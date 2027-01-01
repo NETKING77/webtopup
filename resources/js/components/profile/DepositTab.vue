@@ -34,15 +34,21 @@ const handleDeposit = () => {
 </script>
 
 <template>
-    <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-bold text-foreground">Saldo Deposit</h2>
+    <div
+        class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
+    >
+        <h2 class="mb-5 text-base font-bold text-foreground sm:mb-6 sm:text-lg">
+            Saldo Deposit
+        </h2>
 
         <!-- Current Balance -->
         <div
-            class="mb-6 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-6 text-white"
+            class="mb-6 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-4 text-white sm:p-6"
         >
             <p class="mb-2 text-sm opacity-90">Saldo Saat Ini</p>
-            <p class="text-3xl font-bold">{{ formatCurrency(balance) }}</p>
+            <p class="text-2xl font-bold break-words sm:text-3xl">
+                {{ formatCurrency(balance) }}
+            </p>
         </div>
 
         <!-- Deposit Form -->
@@ -65,7 +71,7 @@ const handleDeposit = () => {
                         v-for="method in paymentMethods"
                         :key="method.id"
                         type="button"
-                        class="flex w-full items-center justify-between rounded-lg border-2 p-4 transition-all"
+                        class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border-2 p-3 transition-all sm:p-4"
                         :class="
                             selectedPayment === method.id
                                 ? 'border-primary bg-primary/5'

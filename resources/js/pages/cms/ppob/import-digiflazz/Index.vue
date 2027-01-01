@@ -71,9 +71,9 @@ usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl">
         <Head :title="title" />
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <Heading :title="title" :description="description" />
             <Button :disabled="form.processing" @click="submit">
                 <Save class="mr-2 h-4 w-4" />
@@ -105,7 +105,9 @@ usePageBreadcrumbs(breadcrumbItems);
                 </div>
 
                 <CollapsibleContent>
-                    <div class="ml-6 space-y-2 border-l pr-4 pb-4 pl-4">
+                    <div
+                        class="ml-2 space-y-2 border-l pr-2.5 pb-3 pl-2.5 sm:ml-6 sm:pr-4 sm:pb-4 sm:pl-4"
+                    >
                         <Collapsible
                             v-for="brand in category.brands"
                             :key="brand.name"
@@ -126,11 +128,11 @@ usePageBreadcrumbs(breadcrumbItems);
                                         }"
                                     />
                                 </CollapsibleTrigger>
-                                <span class="font-medium">{{
+                                <span class="min-w-0 truncate font-medium">{{
                                     brand.name
                                 }}</span>
                                 <span
-                                    class="ml-auto text-sm text-muted-foreground"
+                                    class="ml-auto shrink-0 text-xs text-muted-foreground sm:text-sm"
                                 >
                                     {{ brand.products.length }} Produk
                                 </span>
@@ -138,7 +140,7 @@ usePageBreadcrumbs(breadcrumbItems);
 
                             <CollapsibleContent>
                                 <div
-                                    class="ml-6 grid grid-cols-1 gap-2 border-l pt-2 pl-4 md:grid-cols-2 lg:grid-cols-3"
+                                    class="ml-2 grid grid-cols-1 gap-2 border-l pt-2 pr-2.5 pb-3 pl-2.5 sm:ml-6 sm:grid-cols-2 sm:pr-4 sm:pb-4 sm:pl-4 xl:grid-cols-3"
                                 >
                                     <div
                                         v-for="product in brand.products"

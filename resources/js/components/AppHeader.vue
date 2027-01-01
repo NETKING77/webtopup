@@ -100,7 +100,10 @@ const rightNavItems: NavItem[] = [
                                 <Menu class="h-5 w-5" />
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="left" class="w-[300px] p-6">
+                        <SheetContent
+                            side="left"
+                            class="w-[min(85vw,300px)] p-5 sm:p-6"
+                        >
                             <SheetTitle class="sr-only"
                                 >Menu Navigasi</SheetTitle
                             >

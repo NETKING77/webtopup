@@ -272,8 +272,8 @@ const selectedRoomId = computed(() =>
 
 const chatWorkspaceHeight = computed(() =>
     selectedConversation.value
-        ? 'calc(100vh - 19.5rem)'
-        : 'calc(100vh - 16.5rem)',
+        ? 'clamp(420px, calc(100dvh - 19.5rem), 760px)'
+        : 'clamp(440px, calc(100dvh - 16.5rem), 760px)',
 );
 
 const formatTimestamp = (iso: string | null): string => {
@@ -1039,7 +1039,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-3 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-3 rounded-xl">
         <Head title="Live Chat CS" />
 
         <!-- Header & Global Tools -->
@@ -1261,7 +1261,7 @@ onUnmounted(() => {
             />
             <div
                 v-else
-                class="flex h-[calc(100vh-16.5rem)] items-center justify-center gap-2 bg-[#16191f] text-sm text-muted-foreground"
+                class="flex h-[clamp(440px,calc(100dvh-16.5rem),760px)] items-center justify-center gap-2 bg-[#16191f] text-sm text-muted-foreground"
             >
                 <RefreshCw class="h-4 w-4 animate-spin" />
                 <span>Memuat ruang obrolan...</span>

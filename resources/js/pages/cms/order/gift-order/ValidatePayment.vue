@@ -101,21 +101,27 @@ const rejectPayment = async (close: () => void) => {
             <div class="space-y-6">
                 <!-- Product & Customer Info -->
                 <div class="rounded-lg border bg-muted/30 p-4">
-                    <div class="mb-4 flex items-start gap-4">
+                    <div
+                        class="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:gap-4"
+                    >
                         <img
                             v-if="order?.product?.image"
                             :src="order.product.image"
                             :alt="order.product.name"
-                            class="h-20 w-20 rounded-lg object-cover"
+                            class="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20"
                         />
-                        <div class="flex-1">
+                        <div class="min-w-0 flex-1">
                             <p class="text-xs text-muted-foreground uppercase">
                                 {{ order?.brand?.name }}
                             </p>
-                            <h3 class="text-lg font-bold">
+                            <h3
+                                class="text-base font-bold break-words sm:text-lg"
+                            >
                                 {{ order?.product?.name }}
                             </h3>
-                            <p class="mt-1 text-xl font-bold text-primary">
+                            <p
+                                class="mt-1 text-lg font-bold text-primary sm:text-xl"
+                            >
                                 {{ formatCurrency(order.total_amount) }}
                             </p>
                             <div v-if="order.discount_amount > 0" class="mt-1">
@@ -135,15 +141,17 @@ const rejectPayment = async (close: () => void) => {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4 border-t pt-4">
-                        <div>
+                    <div
+                        class="grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2 sm:gap-4"
+                    >
+                        <div class="min-w-0">
                             <p class="text-xs text-muted-foreground">
                                 ID Akun
                                 {{
                                     order.submited?.server_id ? '/ Server' : ''
                                 }}
                             </p>
-                            <p class="font-mono font-medium">
+                            <p class="font-mono font-medium break-all">
                                 {{ order.submited?.account_id || '-' }}
                                 {{
                                     order.submited?.server_id
@@ -152,12 +160,14 @@ const rejectPayment = async (close: () => void) => {
                                 }}
                             </p>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-xs text-muted-foreground">
                                 Pelanggan
                             </p>
-                            <p class="font-medium">{{ order.name }}</p>
-                            <p class="text-sm text-muted-foreground">
+                            <p class="font-medium break-words">
+                                {{ order.name }}
+                            </p>
+                            <p class="text-sm break-all text-muted-foreground">
                                 {{ order.phone }}
                             </p>
                         </div>
@@ -168,7 +178,7 @@ const rejectPayment = async (close: () => void) => {
                 <div v-if="order.payment" class="space-y-4">
                     <h3 class="font-semibold">Detail Pembayaran</h3>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                         <div class="rounded-lg border bg-card p-3">
                             <p class="mb-1 text-xs text-muted-foreground">
                                 Metode
@@ -208,13 +218,16 @@ const rejectPayment = async (close: () => void) => {
                             <img
                                 :src="order.payment.account_number"
                                 alt="QR Code"
-                                class="h-48 w-48 rounded-lg"
+                                class="aspect-square h-auto w-full max-w-48 rounded-lg object-contain"
                             />
                         </div>
 
                         <!-- Regular Account Number -->
-                        <div v-else class="flex items-center justify-between">
-                            <div>
+                        <div
+                            v-else
+                            class="flex items-center justify-between gap-2"
+                        >
+                            <div class="min-w-0">
                                 <p class="mb-1 text-xs text-muted-foreground">
                                     {{
                                         order.payment.driver === 'manual'
@@ -222,12 +235,14 @@ const rejectPayment = async (close: () => void) => {
                                             : 'Nomor Akun'
                                     }}
                                 </p>
-                                <p class="font-mono text-lg font-bold">
+                                <p
+                                    class="font-mono text-base font-bold break-all sm:text-lg"
+                                >
                                     {{ order.payment.account_number }}
                                 </p>
                                 <p
                                     v-if="order.payment.account_code"
-                                    class="mt-1 text-sm text-muted-foreground"
+                                    class="mt-1 text-sm break-words text-muted-foreground"
                                 >
                                     a/n {{ order.payment.account_code }}
                                 </p>
@@ -236,6 +251,7 @@ const rejectPayment = async (close: () => void) => {
                                 type="button"
                                 variant="outline"
                                 size="icon"
+                                class="shrink-0"
                                 aria-label="Salin nomor rekening atau VA"
                                 @click="
                                     copyToClipboard(
@@ -249,12 +265,12 @@ const rejectPayment = async (close: () => void) => {
                     </div>
 
                     <!-- Status & Expiry -->
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                         <div class="rounded-lg border bg-card p-3">
                             <p class="mb-2 text-xs text-muted-foreground">
                                 Status
                             </p>
-                            <div class="flex gap-2">
+                            <div class="flex flex-wrap gap-2">
                                 <StatusBadge
                                     :status="order.payment_status"
                                     type="payment"

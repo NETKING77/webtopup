@@ -8,8 +8,10 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="mb-8 space-y-0.5">
-        <h1 class="text-xl font-semibold tracking-tight">{{ title }}</h1>
+    <div class="mb-4 space-y-0.5 sm:mb-6">
+        <h1 class="text-lg font-semibold tracking-tight sm:text-xl">
+            {{ title }}
+        </h1>
         <p v-if="description" class="text-sm text-muted-foreground">
             {{ description }}
         </p>

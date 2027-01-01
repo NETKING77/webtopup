@@ -53,7 +53,7 @@ putConfig({
         closeButton: true,
         closeExplicitly: false,
         maxWidth: '2xl',
-        paddingClasses: 'p-4 sm:p-6',
+        paddingClasses: 'p-2.5 sm:p-5',
         panelClasses: 'bg-(--background) rounded-xl border border-(--border)',
         position: 'center',
     },
@@ -61,7 +61,7 @@ putConfig({
         closeButton: true,
         closeExplicitly: false,
         maxWidth: '2xl',
-        paddingClasses: 'p-4 sm:p-6',
+        paddingClasses: 'p-2.5 sm:p-5',
         panelClasses:
             'bg-(--background) min-h-screen border-l border-(--border)',
         position: 'right',

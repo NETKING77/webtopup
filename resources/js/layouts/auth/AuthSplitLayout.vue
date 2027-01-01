@@ -16,12 +16,12 @@ defineProps<{
         <AuthShowcasePanel />
 
         <div
-            class="relative flex items-center justify-center px-6 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-12 lg:px-8 lg:py-16"
+            class="relative flex items-center justify-center px-4 pt-16 pb-8 sm:px-8 sm:pt-20 sm:pb-12 lg:px-8 lg:py-16"
         >
             <Button
                 variant="outline"
                 size="icon-lg"
-                class="absolute top-4 right-4 z-20 rounded-full text-muted-foreground hover:text-foreground sm:top-6 sm:right-6 lg:top-8 lg:right-8"
+                class="absolute top-3 right-3 z-20 rounded-full text-muted-foreground hover:text-foreground sm:top-6 sm:right-6 lg:top-8 lg:right-8"
                 as-child
             >
                 <Link
@@ -36,7 +36,7 @@ defineProps<{
             </Button>
 
             <div
-                class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]"
+                class="mx-auto flex w-full max-w-[380px] flex-col justify-center space-y-6 sm:w-[360px]"
             >
                 <div class="flex flex-col space-y-2 text-center">
                     <h1 class="text-xl font-medium tracking-tight" v-if="title">

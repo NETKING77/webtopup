@@ -62,34 +62,40 @@ const handleSearch = () => {
         </Head>
 
         <!-- Main Content -->
-        <main class="mx-auto w-full max-w-4xl px-4 py-16">
+        <main
+            class="mx-auto w-full max-w-4xl px-3 py-8 sm:px-4 sm:py-12 md:py-16"
+        >
             <div class="text-center">
-                <h1 class="mb-2 text-3xl font-bold text-foreground">
+                <h1
+                    class="mb-2 text-xl font-bold text-foreground sm:text-2xl md:text-3xl"
+                >
                     Cek Invoice Kamu dengan Mudah dan Cepat
                 </h1>
-                <p class="mb-8 text-muted-foreground">
+                <p
+                    class="mb-6 text-sm text-muted-foreground sm:mb-8 sm:text-base"
+                >
                     Lihat detail pembelian kamu menggunakan nomor Invoice.
                 </p>
 
                 <!-- Search Form -->
                 <div
-                    class="mb-8 rounded-lg border border-border/50 bg-card p-6 shadow-sm"
+                    class="mb-8 rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
                 >
                     <h2
                         class="mb-4 text-left text-sm font-semibold text-foreground"
                     >
                         Cari detail pembelian kamu disini!
                     </h2>
-                    <div class="flex gap-2">
+                    <div class="flex flex-col gap-2 sm:flex-row">
                         <Input
                             v-model="form.reference"
                             aria-label="Nomor Invoice atau Order ID"
                             placeholder="Masukkan Invoice / Order ID Kamu Disini (Contoh: TRX-20250907-00002)"
-                            class="flex-1"
+                            class="w-full sm:flex-1"
                             @keyup.enter="handleSearch"
                         />
                         <Button
-                            class="bg-primary hover:bg-primary/90"
+                            class="w-full bg-primary hover:bg-primary/90 sm:w-auto"
                             @click="handleSearch"
                         >
                             Cek Invoice
@@ -98,18 +104,22 @@ const handleSearch = () => {
                 </div>
 
                 <!-- Recent Transactions -->
-                <div class="mt-12">
-                    <h2 class="mb-4 text-xl font-bold text-foreground">
+                <div class="mt-8 sm:mt-12">
+                    <h2
+                        class="mb-3 text-lg font-bold text-foreground sm:mb-4 sm:text-xl"
+                    >
                         Transaksi Real-Time
                     </h2>
-                    <p class="mb-4 text-sm text-muted-foreground">
+                    <p class="mb-4 text-xs text-muted-foreground sm:text-sm">
                         Berikut list Real-Time untuk pelanggan terbaru.
                     </p>
 
                     <div
-                        class="overflow-scroll rounded-lg border border-border/50 bg-card shadow-sm"
+                        class="overflow-x-auto rounded-lg border border-border/50 bg-card shadow-sm"
                     >
-                        <table class="w-full text-left text-sm">
+                        <table
+                            class="w-full min-w-[640px] text-left text-xs sm:text-sm"
+                        >
                             <thead class="border-b border-border/50 bg-muted">
                                 <tr>
                                     <th

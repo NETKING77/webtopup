@@ -196,7 +196,7 @@ function handleMonthKeydown(index: number, event: KeyboardEvent): void {
 <template>
     <section
         aria-label="Pendapatan bulanan"
-        class="rounded-[20px] border border-border bg-card p-5"
+        class="rounded-[20px] border border-border bg-card p-4 sm:p-5"
     >
         <header class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             <h2 class="text-sm font-semibold text-foreground">
@@ -254,179 +254,183 @@ function handleMonthKeydown(index: number, event: KeyboardEvent): void {
             </div>
         </header>
 
-        <div class="relative pb-7">
-            <div class="relative" :style="{ height: `${PLOT_HEIGHT}px` }">
-                <!-- Y-axis dashed gridlines -->
-                <div
-                    class="pointer-events-none absolute inset-0 flex flex-col justify-between"
-                    aria-hidden="true"
-                >
+        <div class="-mx-1 overflow-x-auto px-1">
+            <div class="relative min-w-[460px] pb-7">
+                <div class="relative" :style="{ height: `${PLOT_HEIGHT}px` }">
+                    <!-- Y-axis dashed gridlines -->
                     <div
-                        v-for="(tick, idx) in yTicks"
-                        :key="idx"
-                        class="relative h-0 pl-14"
-                    >
-                        <span
-                            class="block border-t border-dashed border-border/75"
-                        />
-                        <span
-                            class="absolute -top-2 left-0 w-12 text-right text-xs text-muted-foreground tabular-nums"
-                        >
-                            {{ tick.label }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Dashed average line -->
-                <div
-                    v-if="!isAllZero"
-                    class="pointer-events-none absolute top-0 right-0 left-14 z-[2] h-0 border-t-[1.5px] border-dashed border-orange-400/90 transition-transform duration-500"
-                    :style="{ transform: `translateY(${averageLineY}px)` }"
-                    aria-hidden="true"
-                >
-                    <span
-                        class="absolute -top-[21px] right-0 rounded-md bg-orange-500/15 px-2 py-0.5 text-xs font-semibold text-orange-400 tabular-nums"
-                    >
-                        rata-rata {{ formatShortIdr(averageRevenue) }}
-                    </span>
-                </div>
-
-                <!-- 12 Columns + Gliding Lens + Gliding Tooltip -->
-                <div
-                    ref="colsRef"
-                    role="group"
-                    :aria-label="`Pendapatan bulanan ${yearLabel}`"
-                    class="absolute inset-y-0 right-0 left-14 grid grid-cols-12"
-                    @mouseleave="shownMonth = pinnedMonth"
-                >
-                    <!-- Gliding Lens -->
-                    <div
-                        class="lens-track pointer-events-none absolute inset-y-0 left-0 z-[1] flex justify-center"
-                        :class="{ 'opacity-0': isAllZero }"
-                        style="width: calc(100% / 12)"
-                        :style="{
-                            transform: `translateX(${shownMonth * 100}%)`,
-                        }"
+                        class="pointer-events-none absolute inset-0 flex flex-col justify-between"
                         aria-hidden="true"
                     >
-                        <span
-                            class="relative h-full w-[min(28px,66%)] overflow-hidden rounded-full"
+                        <div
+                            v-for="(tick, idx) in yTicks"
+                            :key="idx"
+                            class="relative h-0 pl-14"
                         >
                             <span
-                                class="lens-bar lens-fill absolute inset-0 rounded-full"
-                                :style="{
-                                    transform: `translateY(${activeFillY.toFixed(1)}%)`,
-                                }"
+                                class="block border-t border-dashed border-border/75"
+                            />
+                            <span
+                                class="absolute -top-2 left-0 w-12 text-right text-xs text-muted-foreground tabular-nums"
                             >
-                                <span
-                                    class="absolute top-[7px] left-1/2 -ml-1 h-2 w-2 rounded-full bg-white"
-                                />
+                                {{ tick.label }}
                             </span>
-                        </span>
+                        </div>
                     </div>
 
-                    <!-- 12 Hatched Bars -->
-                    <button
-                        v-for="(monthLabel, idx) in MONTHS"
-                        :key="monthLabel"
-                        :ref="
-                            (el) => {
-                                btnRefs[idx] = el as HTMLButtonElement | null;
-                            }
-                        "
-                        type="button"
-                        :tabindex="idx === pinnedMonth ? 0 : -1"
-                        :aria-label="`${monthLabel} ${yearLabel}: ${formatIdr(series[idx] ?? 0)}`"
-                        class="relative flex h-full cursor-pointer justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
-                        @mouseenter="shownMonth = idx"
-                        @focus="shownMonth = idx"
-                        @click="selectMonth(idx)"
-                        @keydown="handleMonthKeydown(idx, $event)"
-                    >
-                        <span
-                            class="relative h-full w-[min(28px,66%)] overflow-hidden rounded-full"
-                        >
-                            <span
-                                class="hatch-bar bar-fill absolute inset-0 rounded-full"
-                                :style="{
-                                    transform: `translateY(${fillOffset(series[idx] ?? 0).toFixed(1)}%)`,
-                                }"
-                            />
-                        </span>
-                        <span
-                            class="absolute -bottom-6 text-xs transition-colors"
-                            :class="
-                                idx === shownMonth
-                                    ? 'font-semibold text-foreground'
-                                    : 'text-muted-foreground'
-                            "
-                        >
-                            {{ monthLabel }}
-                        </span>
-                    </button>
-
-                    <!-- Gliding Tooltip -->
+                    <!-- Dashed average line -->
                     <div
                         v-if="!isAllZero"
-                        class="chart-tooltip pointer-events-none absolute top-0 left-0 z-[3] min-w-[172px] rounded-xl border border-border bg-background/95 px-3 py-2.5 text-xs shadow-lg"
-                        :style="tooltipStyle"
+                        class="pointer-events-none absolute top-0 right-0 left-14 z-[2] h-0 border-t-[1.5px] border-dashed border-orange-400/90 transition-transform duration-500"
+                        :style="{ transform: `translateY(${averageLineY}px)` }"
                         aria-hidden="true"
                     >
-                        <div class="mb-1.5 font-semibold text-foreground">
-                            {{ MONTHS[shownMonth] }} {{ yearLabel }}
-                        </div>
-                        <div class="grid gap-1 tabular-nums">
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted-foreground">
-                                    Pendapatan
-                                </span>
-                                <b class="font-semibold text-foreground">
-                                    {{ formatIdr(activeValue) }}
-                                </b>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted-foreground">
-                                    Pesanan
-                                </span>
-                                <b class="font-semibold text-foreground">
-                                    {{ activeOrders }}
-                                </b>
-                            </div>
-                            <div class="flex justify-between gap-4">
-                                <span class="text-muted-foreground">
-                                    vs tahun lalu
-                                </span>
-                                <b
-                                    class="font-semibold"
-                                    :class="
-                                        yoyRatio === null
-                                            ? 'text-muted-foreground'
-                                            : yoyRatio >= 0
-                                              ? 'text-green-400'
-                                              : 'text-orange-400'
-                                    "
+                        <span
+                            class="absolute -top-[21px] right-0 rounded-md bg-orange-500/15 px-2 py-0.5 text-xs font-semibold text-orange-400 tabular-nums"
+                        >
+                            rata-rata {{ formatShortIdr(averageRevenue) }}
+                        </span>
+                    </div>
+
+                    <!-- 12 Columns + Gliding Lens + Gliding Tooltip -->
+                    <div
+                        ref="colsRef"
+                        role="group"
+                        :aria-label="`Pendapatan bulanan ${yearLabel}`"
+                        class="absolute inset-y-0 right-0 left-14 grid grid-cols-12"
+                        @mouseleave="shownMonth = pinnedMonth"
+                    >
+                        <!-- Gliding Lens -->
+                        <div
+                            class="lens-track pointer-events-none absolute inset-y-0 left-0 z-[1] flex justify-center"
+                            :class="{ 'opacity-0': isAllZero }"
+                            style="width: calc(100% / 12)"
+                            :style="{
+                                transform: `translateX(${shownMonth * 100}%)`,
+                            }"
+                            aria-hidden="true"
+                        >
+                            <span
+                                class="relative h-full w-[min(28px,66%)] overflow-hidden rounded-full"
+                            >
+                                <span
+                                    class="lens-bar lens-fill absolute inset-0 rounded-full"
+                                    :style="{
+                                        transform: `translateY(${activeFillY.toFixed(1)}%)`,
+                                    }"
                                 >
-                                    {{
-                                        yoyRatio === null
-                                            ? '-'
-                                            : `${yoyRatio >= 0 ? '+' : ''}${(yoyRatio * 100).toFixed(1)}%`
-                                    }}
-                                </b>
+                                    <span
+                                        class="absolute top-[7px] left-1/2 -ml-1 h-2 w-2 rounded-full bg-white"
+                                    />
+                                </span>
+                            </span>
+                        </div>
+
+                        <!-- 12 Hatched Bars -->
+                        <button
+                            v-for="(monthLabel, idx) in MONTHS"
+                            :key="monthLabel"
+                            :ref="
+                                (el) => {
+                                    btnRefs[idx] =
+                                        el as HTMLButtonElement | null;
+                                }
+                            "
+                            type="button"
+                            :tabindex="idx === pinnedMonth ? 0 : -1"
+                            :aria-label="`${monthLabel} ${yearLabel}: ${formatIdr(series[idx] ?? 0)}`"
+                            class="relative flex h-full cursor-pointer justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+                            @mouseenter="shownMonth = idx"
+                            @focus="shownMonth = idx"
+                            @click="selectMonth(idx)"
+                            @keydown="handleMonthKeydown(idx, $event)"
+                        >
+                            <span
+                                class="relative h-full w-[min(28px,66%)] overflow-hidden rounded-full"
+                            >
+                                <span
+                                    class="hatch-bar bar-fill absolute inset-0 rounded-full"
+                                    :style="{
+                                        transform: `translateY(${fillOffset(series[idx] ?? 0).toFixed(1)}%)`,
+                                    }"
+                                />
+                            </span>
+                            <span
+                                class="absolute -bottom-6 text-xs transition-colors"
+                                :class="
+                                    idx === shownMonth
+                                        ? 'font-semibold text-foreground'
+                                        : 'text-muted-foreground'
+                                "
+                            >
+                                {{ monthLabel }}
+                            </span>
+                        </button>
+
+                        <!-- Gliding Tooltip -->
+                        <div
+                            v-if="!isAllZero"
+                            class="chart-tooltip pointer-events-none absolute top-0 left-0 z-[3] min-w-[172px] rounded-xl border border-border bg-background/95 px-3 py-2.5 text-xs shadow-lg"
+                            :style="tooltipStyle"
+                            aria-hidden="true"
+                        >
+                            <div class="mb-1.5 font-semibold text-foreground">
+                                {{ MONTHS[shownMonth] }} {{ yearLabel }}
+                            </div>
+                            <div class="grid gap-1 tabular-nums">
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-muted-foreground">
+                                        Pendapatan
+                                    </span>
+                                    <b class="font-semibold text-foreground">
+                                        {{ formatIdr(activeValue) }}
+                                    </b>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-muted-foreground">
+                                        Pesanan
+                                    </span>
+                                    <b class="font-semibold text-foreground">
+                                        {{ activeOrders }}
+                                    </b>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-muted-foreground">
+                                        vs tahun lalu
+                                    </span>
+                                    <b
+                                        class="font-semibold"
+                                        :class="
+                                            yoyRatio === null
+                                                ? 'text-muted-foreground'
+                                                : yoyRatio >= 0
+                                                  ? 'text-green-400'
+                                                  : 'text-orange-400'
+                                        "
+                                    >
+                                        {{
+                                            yoyRatio === null
+                                                ? '-'
+                                                : `${yoyRatio >= 0 ? '+' : ''}${(yoyRatio * 100).toFixed(1)}%`
+                                        }}
+                                    </b>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Empty State Overlay -->
-                <div
-                    v-if="isAllZero"
-                    class="pointer-events-none absolute inset-0 left-14 flex items-center justify-center"
-                >
-                    <span
-                        class="rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground"
+                    <!-- Empty State Overlay -->
+                    <div
+                        v-if="isAllZero"
+                        class="pointer-events-none absolute inset-0 left-14 flex items-center justify-center"
                     >
-                        Belum ada transaksi dibayar di tahun {{ yearLabel }}.
-                    </span>
+                        <span
+                            class="rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground"
+                        >
+                            Belum ada transaksi dibayar di tahun
+                            {{ yearLabel }}.
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>

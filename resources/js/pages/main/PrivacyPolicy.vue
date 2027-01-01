@@ -41,14 +41,18 @@ const content = computed(
         </Head>
 
         <!-- Main Content -->
-        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-            <div class="rounded-lg border border-border/50 bg-card p-6 md:p-8">
-                <h1 class="mb-6 text-2xl font-bold text-foreground md:text-3xl">
+        <main class="mx-auto w-full max-w-4xl flex-1 px-3 py-6 sm:px-4 sm:py-8">
+            <div
+                class="rounded-lg border border-border/50 bg-card p-4 sm:p-6 md:p-8"
+            >
+                <h1
+                    class="mb-5 text-xl font-bold text-foreground sm:mb-6 sm:text-2xl md:text-3xl"
+                >
                     Kebijakan Privasi
                 </h1>
 
                 <div
-                    class="prose prose-sm prose-headings:text-foreground prose-a:text-primary prose-strong:text-foreground max-w-none text-muted-foreground"
+                    class="prose prose-sm prose-headings:text-foreground prose-a:text-primary prose-strong:text-foreground max-w-none overflow-x-auto break-words text-muted-foreground"
                     v-html="sanitizeHtml(content)"
                 />
             </div>

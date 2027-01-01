@@ -191,8 +191,9 @@ onUnmounted(() => {
                 width="100%"
                 height="100%"
                 viewBox="0 120 1440 270"
+                preserveAspectRatio="none"
                 xmlns="http://www.w3.org/2000/svg"
-                class="block w-full bg-transparent pt-6 transition-colors duration-300 md:pt-14"
+                class="mt-4 block h-10 w-full bg-transparent transition-colors duration-300 sm:mt-6 sm:h-14 md:mt-10 md:h-20 lg:h-24"
             >
                 <path
                     d="M 0,400 C 0,400 0,200 0,200 C 40.34909359970402,243.0042668639783 80.69818719940804,286.0085337279566 135,268 C 189.30181280059196,249.9914662720434 257.5563448020718,170.97013195215192 311,159 C 364.4436551979282,147.02986804784808 403.07643359230485,202.11093846343573 452,207 C 500.92356640769515,211.88906153656427 560.137920828709,166.58611419410528 626,169 C 691.862079171291,171.41388580589472 764.3718830928599,221.54460476014305 826,248 C 887.6281169071401,274.45539523985695 938.3745467998519,277.2354667653225 985,246 C 1031.625453200148,214.7645332346775 1074.1299297077323,149.51352817856701 1122,137 C 1169.8700702922677,124.48647182143299 1223.1057343692194,164.71042052040943 1277,184 C 1330.8942656307806,203.28957947959057 1385.4471328153904,201.64478973979527 1440,200 C 1440,200 1440,400 1440,400 Z"
@@ -210,10 +211,12 @@ onUnmounted(() => {
             aria-labelledby="footer-heading"
         >
             <h2 id="footer-heading" class="sr-only">Footer</h2>
-            <div class="mx-auto max-w-7xl px-4 py-12 pb-8">
-                <div class="xl:grid xl:grid-cols-3 xl:gap-10">
+            <div
+                class="mx-auto max-w-7xl px-3 pt-10 pb-20 sm:px-4 sm:pt-12 sm:pb-12 md:pb-8 lg:px-6"
+            >
+                <div class="lg:grid lg:grid-cols-3 lg:gap-10">
                     <!-- Company Info -->
-                    <div class="space-y-6">
+                    <div class="space-y-5 sm:space-y-6">
                         <div class="flex items-center">
                             <img
                                 v-if="footerLogo"
@@ -223,7 +226,7 @@ onUnmounted(() => {
                                 height="64"
                                 loading="lazy"
                                 decoding="async"
-                                class="h-14 w-auto max-w-[220px] shrink-0 object-contain sm:h-16 sm:max-w-[260px]"
+                                class="h-11 w-auto max-w-[180px] shrink-0 object-contain sm:h-14 sm:max-w-[220px] md:h-16 md:max-w-[260px]"
                             />
                             <span
                                 v-else
@@ -235,7 +238,7 @@ onUnmounted(() => {
                         <p class="text-sm leading-6 text-muted-foreground">
                             {{ page.props.setting.footer_description }}
                         </p>
-                        <div class="flex items-center gap-4">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
                             <template
                                 v-for="social in socialLinks"
                                 :key="social.key"
@@ -291,7 +294,7 @@ onUnmounted(() => {
 
                     <!-- Navigation Columns -->
                     <div
-                        class="mt-12 grid grid-cols-2 gap-8 md:grid-cols-3 xl:col-span-2 xl:mt-0"
+                        class="mt-10 grid grid-cols-1 gap-7 min-[320px]:grid-cols-2 sm:grid-cols-3 sm:gap-8 lg:col-span-2 lg:mt-0"
                     >
                         <!-- Peta Situs -->
                         <div>
@@ -400,7 +403,7 @@ onUnmounted(() => {
 
                 <!-- Copyright & Theme Switcher -->
                 <div
-                    class="mt-12 flex items-center justify-between gap-4 border-t border-border/50 pt-8 sm:mt-16"
+                    class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-6 sm:mt-14 sm:pt-8"
                 >
                     <p class="text-xs leading-5 text-muted-foreground">
                         &copy; {{ new Date().getFullYear() }}

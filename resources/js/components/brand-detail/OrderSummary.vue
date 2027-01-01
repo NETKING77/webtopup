@@ -26,16 +26,23 @@ interface PaymentMethod {
     img: string;
 }
 
-const props = defineProps<{
-    brandName: string;
-    selectedProduct: PPOBProductDataItem | null;
-    selectedPayment: string | null;
-    paymentType: 'manual' | 'automatic';
-    totalAmount: number;
-    manualBank: ManualBank;
-    paymentMethods: PaymentMethod[];
-    isLoading?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        brandName: string;
+        selectedProduct: PPOBProductDataItem | null;
+        selectedPayment: string | null;
+        paymentType: 'manual' | 'automatic';
+        totalAmount: number;
+        manualBank: ManualBank;
+        paymentMethods: PaymentMethod[];
+        isLoading?: boolean;
+        showInfoCards?: boolean;
+    }>(),
+    {
+        isLoading: false,
+        showInfoCards: true,
+    },
+);
 
 const emit = defineEmits<{
     checkout: [];
@@ -120,25 +127,34 @@ watch(
 </script>
 
 <template>
-    <div class="sticky top-28 space-y-5">
-        <ReviewRating :rating="4.99" :totalReviews="10521" />
+    <div class="space-y-5">
+        <template v-if="showInfoCards">
+            <ReviewRating :rating="4.99" :totalReviews="10521" />
 
-        <ContactCS />
+            <ContactCS />
+        </template>
 
         <!-- Voucher Section -->
         <div
-            class="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
+            class="overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl"
         >
             <div
-                class="border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
             >
-                <h3 class="text-base font-bold text-foreground">
-                    Kode Voucher
+                <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-primary-foreground"
+                >
+                    <TicketPercent aria-hidden="true" class="size-4" />
+                </div>
+                <h3
+                    class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
+                >
+                    Kode Promo
                 </h3>
             </div>
 
-            <div class="p-5">
-                <div class="flex gap-2">
+            <div class="p-4">
+                <div class="flex flex-col gap-2 min-[340px]:flex-row">
                     <div class="relative w-full">
                         <div
                             aria-hidden="true"
@@ -149,8 +165,8 @@ watch(
                         <Input
                             v-model="voucherCode"
                             aria-label="Kode voucher"
-                            placeholder="Masukkan kode voucher"
-                            class="bg-input/70 pl-9"
+                            placeholder="Ketik Kode Promo Kamu"
+                            class="h-9 rounded-lg border-border bg-input pl-9 text-xs"
                             :disabled="!!appliedVoucherCode"
                             @keyup.enter="checkVoucher"
                         />
@@ -159,7 +175,7 @@ watch(
                         v-if="!appliedVoucherCode"
                         type="button"
                         variant="secondary"
-                        class="border border-border/60"
+                        class="h-9 border border-border/60 text-xs font-semibold"
                         @click="checkVoucher"
                         :disabled="isCheckingVoucher || !voucherCode"
                     >
@@ -174,6 +190,7 @@ watch(
                         v-else
                         type="button"
                         variant="destructive"
+                        class="h-9 text-xs font-semibold"
                         @click="removeVoucher"
                     >
                         Hapus
@@ -197,41 +214,56 @@ watch(
             </div>
         </div>
 
+        <!-- Sticky Order Summary Card -->
         <div
-            class="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
+            class="overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl"
         >
             <div
-                class="border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+                class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
             >
-                <h3 class="text-base font-bold text-foreground">
+                <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-primary-foreground"
+                >
+                    <BadgeCheck aria-hidden="true" class="size-4" />
+                </div>
+                <h3
+                    class="px-4 py-2 text-sm/6 font-semibold text-card-foreground"
+                >
                     Ringkasan Pesanan
                 </h3>
             </div>
 
-            <div class="p-5">
-                <div class="space-y-3 text-sm">
+            <div class="p-4">
+                <div
+                    v-if="!selectedProduct"
+                    class="rounded-lg border border-dashed border-border/70 bg-secondary/50 px-4 py-5 text-center text-xs text-muted-foreground"
+                >
+                    Belum ada item produk yang dipilih.
+                </div>
+
+                <div v-else class="space-y-2.5 text-xs sm:text-sm">
                     <div class="flex justify-between gap-3">
-                        <span class="text-muted-foreground">Brand:</span>
-                        <span class="text-right font-medium text-foreground">
+                        <span class="shrink-0 text-muted-foreground"
+                            >Produk</span
+                        >
+                        <span
+                            class="min-w-0 text-right font-semibold break-words text-foreground"
+                        >
                             {{ brandName }}
                         </span>
                     </div>
 
-                    <div
-                        v-if="selectedProduct"
-                        class="flex justify-between gap-3"
-                    >
-                        <span class="text-muted-foreground">Item:</span>
-                        <span class="text-right font-medium text-foreground">
+                    <div class="flex justify-between gap-3">
+                        <span class="shrink-0 text-muted-foreground">Item</span>
+                        <span
+                            class="min-w-0 text-right font-semibold break-words text-foreground"
+                        >
                             {{ selectedProduct.name }}
                         </span>
                     </div>
 
-                    <div
-                        v-if="selectedProduct"
-                        class="flex justify-between gap-3"
-                    >
-                        <span class="text-muted-foreground">Harga:</span>
+                    <div class="flex justify-between gap-3">
+                        <span class="text-muted-foreground">Harga</span>
                         <span class="font-medium text-foreground">
                             {{ formatCurrency(selectedProduct.sell_price) }}
                         </span>
@@ -241,8 +273,8 @@ watch(
                         v-if="appliedVoucherCode"
                         class="flex justify-between gap-3 text-success"
                     >
-                        <span class="font-medium">Diskon:</span>
-                        <span class="font-medium">
+                        <span class="font-medium">Diskon</span>
+                        <span class="font-semibold">
                             -{{ formatCurrency(discountAmount) }}
                         </span>
                     </div>
@@ -251,21 +283,17 @@ watch(
                         v-if="selectedPayment"
                         class="flex justify-between gap-3"
                     >
-                        <span class="text-muted-foreground">Pembayaran:</span>
+                        <span class="text-muted-foreground">Pembayaran</span>
                         <span class="text-right font-medium text-foreground">
                             {{ getPaymentName() }}
                         </span>
                     </div>
 
                     <div
-                        v-if="
-                            selectedPayment &&
-                            paymentType === 'automatic' &&
-                            selectedProduct
-                        "
+                        v-if="selectedPayment && paymentType === 'automatic'"
                         class="flex justify-between gap-3"
                     >
-                        <span class="text-muted-foreground">Biaya Admin:</span>
+                        <span class="text-muted-foreground">Biaya</span>
                         <span class="font-medium text-foreground">
                             {{
                                 formatCurrency(
@@ -280,9 +308,11 @@ watch(
                         </span>
                     </div>
 
-                    <div class="border-t border-border/50 pt-3">
+                    <div class="border-t border-dashed border-border/70 pt-3">
                         <div class="flex justify-between text-base font-bold">
-                            <span class="text-foreground">Total:</span>
+                            <span class="text-foreground"
+                                >Total Pembayaran</span
+                            >
                             <span class="text-primary">
                                 {{ formatCurrency(totalAmount) }}
                             </span>
@@ -291,7 +321,7 @@ watch(
                 </div>
 
                 <Button
-                    class="bg-button-gradient mt-6 h-10 w-full border-0 font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:brightness-110"
+                    class="bg-button-gradient mt-4 h-10 w-full border-0 font-semibold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:brightness-110"
                     @click="emit('checkout')"
                     :disabled="isLoading"
                 >
@@ -300,7 +330,7 @@ watch(
                         class="mr-2 size-4 animate-spin"
                     />
                     <BadgeCheck v-else class="mr-2 size-4" />
-                    {{ isLoading ? 'Memproses...' : 'Beli Sekarang' }}
+                    {{ isLoading ? 'Memproses...' : 'Pesan Sekarang!' }}
                 </Button>
             </div>
         </div>

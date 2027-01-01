@@ -8,9 +8,9 @@ const setting = page.props.setting;
 
 <template>
     <main
-        class="mx-auto flex w-full flex-1 flex-col items-center justify-center px-4 py-16 text-center lg:max-w-7xl"
+        class="mx-auto flex w-full flex-1 flex-col items-center justify-center px-3 py-10 text-center sm:px-4 sm:py-16 lg:max-w-7xl"
     >
-        <div class="mb-8 w-full max-w-md">
+        <div class="mb-6 w-full max-w-md sm:mb-8">
             <img
                 v-if="setting?.maintenance_image"
                 :src="setting?.maintenance_image"
@@ -18,18 +18,23 @@ const setting = page.props.setting;
                 width="300"
                 height="300"
                 decoding="async"
-                class="mx-auto aspect-square h-auto w-full max-w-[300px] object-contain"
+                class="mx-auto aspect-square h-auto w-full max-w-[240px] object-contain sm:max-w-[300px]"
             />
-            <div v-else class="text-6xl text-primary">🛠️</div>
+            <div v-else class="text-5xl text-primary sm:text-6xl">🛠️</div>
         </div>
 
-        <h1 class="mb-4 text-3xl font-bold text-foreground">
+        <h1 class="mb-4 text-2xl font-bold text-foreground sm:text-3xl">
             {{ setting?.maintenance_title || 'Sistem Sedang Maintenance' }}
         </h1>
 
         <div
-            class="prose prose-sm dark:prose-invert mx-auto text-muted-foreground sm:prose-base"
-            v-html="sanitizeHtml(setting?.maintenance_description || '<p>Mohon maaf, saat ini sistem sedang dalam perbaikan rutin. Silakan kembali lagi nanti.</p>')"
+            class="prose prose-sm dark:prose-invert sm:prose-base mx-auto text-muted-foreground"
+            v-html="
+                sanitizeHtml(
+                    setting?.maintenance_description ||
+                        '<p>Mohon maaf, saat ini sistem sedang dalam perbaikan rutin. Silakan kembali lagi nanti.</p>',
+                )
+            "
         ></div>
     </main>
 </template>

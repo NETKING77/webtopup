@@ -37,21 +37,23 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div class="mx-auto w-full max-w-5xl py-2 sm:py-4">
         <Heading
             title="Pengaturan"
             description="Kelola pengaturan profil dan akun Anda"
         />
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-y-1 space-x-0">
+        <div class="flex flex-col lg:flex-row lg:gap-12">
+            <aside class="w-full lg:w-48 lg:shrink-0">
+                <nav
+                    class="flex flex-wrap gap-1 lg:flex-col lg:gap-0 lg:space-y-1"
+                >
                     <Button
                         v-for="item in sidebarNavItems"
                         :key="toUrl(item.url)"
                         variant="ghost"
                         :class="[
-                            'w-full justify-start',
+                            'justify-start lg:w-full',
                             {
                                 'bg-muted': urlIsActive(
                                     item.active_pattern,
@@ -69,10 +71,10 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
                 </nav>
             </aside>
 
-            <Separator class="my-6 lg:hidden" />
+            <Separator class="my-5 lg:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="min-w-0 flex-1 md:max-w-2xl">
+                <section class="max-w-xl space-y-10 sm:space-y-12">
                     <slot />
                 </section>
             </div>

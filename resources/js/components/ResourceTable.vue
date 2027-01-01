@@ -173,8 +173,10 @@ const toggleRow = (
 <template>
     <div class="space-y-4">
         <!-- Toolbar -->
-        <div class="flex items-center justify-between gap-4">
-            <div class="relative max-w-sm flex-1">
+        <div
+            class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+        >
+            <div class="relative w-full sm:max-w-sm sm:flex-1">
                 <Search
                     aria-hidden="true"
                     class="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground"
@@ -189,8 +191,9 @@ const toggleRow = (
                     "
                 />
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-sm text-muted-foreground"
+            <div class="flex items-center justify-between gap-2 sm:justify-end">
+                <span
+                    class="text-xs whitespace-nowrap text-muted-foreground sm:text-sm"
                     >Baris per halaman</span
                 >
                 <Select
@@ -199,7 +202,7 @@ const toggleRow = (
                 >
                     <SelectTrigger
                         aria-label="Baris per halaman"
-                        class="h-9 w-16"
+                        class="h-9 w-16 shrink-0"
                     >
                         <SelectValue />
                     </SelectTrigger>
@@ -214,7 +217,7 @@ const toggleRow = (
         </div>
 
         <!-- Table -->
-        <div class="rounded-md border">
+        <div class="overflow-x-auto rounded-md border">
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -317,12 +320,14 @@ const toggleRow = (
         </div>
 
         <!-- Pagination -->
-        <div class="flex items-center justify-between space-x-2 py-4">
-            <div class="text-sm text-muted-foreground">
+        <div
+            class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="text-xs text-muted-foreground sm:text-sm">
                 Menampilkan {{ data.from ?? 0 }} sampai {{ data.to ?? 0 }} dari
                 {{ data.total }} data
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <Button
                     variant="outline"
                     size="sm"
@@ -331,7 +336,7 @@ const toggleRow = (
                 >
                     Sebelumnya
                 </Button>
-                <div class="hidden gap-1 md:flex">
+                <div class="hidden flex-wrap gap-1 lg:flex">
                     <template
                         v-for="(link, i) in data.links.slice(1, -1)"
                         :key="i"

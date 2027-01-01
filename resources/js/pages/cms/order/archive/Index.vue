@@ -126,11 +126,11 @@ usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl">
         <Head :title="title" />
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <Heading :title="title" :description="description" />
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <Button
                     v-if="hasPermission('update' + resource)"
                     variant="secondary"

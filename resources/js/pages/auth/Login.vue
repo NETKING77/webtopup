@@ -69,7 +69,9 @@ const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null);
                 </div>
 
                 <div class="grid gap-2">
-                    <div class="flex items-center justify-between">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"
+                    >
                         <Label for="password">Kata Sandi</Label>
                         <TextLink
                             v-if="canResetPassword"

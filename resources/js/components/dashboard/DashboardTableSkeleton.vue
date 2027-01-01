@@ -14,9 +14,9 @@ import {
 <template>
     <Card class="flex flex-col">
         <CardHeader>
-            <CardTitle><Skeleton class="h-6 w-[200px]" /></CardTitle>
+            <CardTitle><Skeleton class="h-6 w-48 max-w-full" /></CardTitle>
             <div class="text-sm text-muted-foreground">
-                <Skeleton class="h-4 w-[300px]" />
+                <Skeleton class="h-4 w-64 max-w-full" />
             </div>
         </CardHeader>
         <CardContent class="flex-1">
@@ -24,7 +24,9 @@ import {
                 <TableHeader>
                     <TableRow>
                         <TableHead><Skeleton class="h-4 w-[80px]" /></TableHead>
-                        <TableHead><Skeleton class="h-4 w-[100px]" /></TableHead>
+                        <TableHead
+                            ><Skeleton class="h-4 w-[100px]"
+                        /></TableHead>
                         <TableHead class="text-right"
                             ><Skeleton class="ml-auto h-4 w-[60px]"
                         /></TableHead>

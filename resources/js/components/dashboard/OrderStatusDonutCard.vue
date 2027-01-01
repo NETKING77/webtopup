@@ -127,7 +127,7 @@ function handlePartClick(part: StatusPart): void {
 <template>
     <section
         aria-label="Status pesanan"
-        class="flex flex-col justify-between rounded-[20px] border border-border bg-card p-5"
+        class="flex flex-col justify-between rounded-[20px] border border-border bg-card p-4 sm:p-5"
     >
         <h2 class="mb-3.5 text-sm font-semibold text-foreground">
             Status Pesanan
@@ -150,7 +150,7 @@ function handlePartClick(part: StatusPart): void {
                     <li v-for="(part, idx) in parts" :key="part.key">
                         <button
                             type="button"
-                            class="-ml-2 flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-opacity hover:bg-secondary/60"
+                            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-opacity hover:bg-secondary/60"
                             :class="{
                                 'opacity-40':
                                     focusIndex >= 0 && focusIndex !== idx,
@@ -180,7 +180,9 @@ function handlePartClick(part: StatusPart): void {
                 </ul>
             </div>
 
-            <div class="relative aspect-square w-[164px] justify-self-center">
+            <div
+                class="relative aspect-square w-[144px] justify-self-center sm:w-[164px]"
+            >
                 <svg
                     viewBox="0 0 160 160"
                     class="block h-full w-full overflow-visible"

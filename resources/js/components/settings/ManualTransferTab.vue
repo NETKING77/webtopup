@@ -20,7 +20,7 @@ defineProps<{
 
 <template>
     <div class="space-y-6">
-        <div class="grid gap-6 md:grid-cols-3">
+        <div class="grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             <div class="grid gap-2">
                 <Label for="manual_transfer_type">Tipe</Label>
                 <Select

@@ -28,8 +28,10 @@ const columns = [
 </script>
 
 <template>
-    <div class="rounded-lg border border-border/50 bg-card p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-bold text-foreground">
+    <div
+        class="rounded-lg border border-border/50 bg-card p-4 shadow-sm sm:p-6"
+    >
+        <h2 class="mb-5 text-base font-bold text-foreground sm:mb-6 sm:text-lg">
             Riwayat Transaksi
         </h2>
 

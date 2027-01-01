@@ -2,10 +2,12 @@
 import { store } from '@/actions/App/Http/Controllers/Main/TransactionController';
 import AccountDataForm from '@/components/brand-detail/AccountDataForm.vue';
 import BrandBanner from '@/components/brand-detail/BrandBanner.vue';
+import ContactCS from '@/components/brand-detail/ContactCS.vue';
 import ContactDetailsForm from '@/components/brand-detail/ContactDetailsForm.vue';
 import OrderSummary from '@/components/brand-detail/OrderSummary.vue';
 import PaymentMethodSelection from '@/components/brand-detail/PaymentMethodSelection.vue';
 import ProductSelection from '@/components/brand-detail/ProductSelection.vue';
+import ReviewRating from '@/components/brand-detail/ReviewRating.vue';
 import TurnstileWidget from '@/components/TurnstileWidget.vue';
 import {
     Collapsible,
@@ -69,6 +71,7 @@ const resolvedUsername = ref<string | null>(null);
 const checkError = ref<string | null>(null);
 const isLoadingCheck = ref(false);
 const discountAmount = ref(0);
+const activeMobileTab = ref<'transaction' | 'details'>('transaction');
 
 const abortController = ref<AbortController | null>(null);
 let isUnmounted = false;
@@ -370,15 +373,63 @@ const handleCheckout = () => {
             <Maintenance />
         </template>
         <!-- Main Content -->
-        <main class="w-full flex-1" v-else>
-            <!-- Banner Section -->
+        <main class="relative w-full flex-1 bg-background" v-else>
+            <!-- Banner & Floating Thumbnail Section -->
             <BrandBanner :brand="brand" />
 
-            <!-- Form Content -->
-            <div class="mx-auto max-w-7xl px-4 py-8">
-                <div class="grid gap-6 lg:grid-cols-3">
-                    <!-- Left Column - Form -->
-                    <div class="space-y-6 lg:col-span-2">
+            <!-- Mobile Tabs: Transaksi | Keterangan -->
+            <div class="mx-auto mt-4 max-w-7xl px-3 sm:px-4 lg:hidden">
+                <div
+                    role="tablist"
+                    aria-orientation="horizontal"
+                    aria-label="Bagian halaman produk"
+                    class="flex h-10 w-full items-center justify-center rounded-xl bg-muted p-1 text-muted-foreground"
+                >
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="activeMobileTab === 'transaction'"
+                        class="inline-flex w-full items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        :class="
+                            activeMobileTab === 'transaction'
+                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                        "
+                        @click="activeMobileTab = 'transaction'"
+                    >
+                        Transaksi
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="activeMobileTab === 'details'"
+                        class="inline-flex w-full items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        :class="
+                            activeMobileTab === 'details'
+                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                        "
+                        @click="activeMobileTab = 'details'"
+                    >
+                        Keterangan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Order + Info Grid -->
+            <div
+                class="mx-auto mt-4 max-w-7xl px-3 pb-8 sm:px-4 lg:mt-8 lg:px-6"
+            >
+                <div class="grid grid-cols-3 gap-4 md:gap-8">
+                    <!-- Main Left 2 Columns: Order Steps -->
+                    <div
+                        class="col-span-3 min-w-0 flex-col gap-4 lg:col-span-2 lg:gap-8"
+                        :class="
+                            activeMobileTab === 'transaction'
+                                ? 'flex'
+                                : 'hidden lg:flex'
+                        "
+                    >
                         <!-- Step 1: Account Data -->
                         <AccountDataForm
                             :input-type="inputType"
@@ -418,7 +469,7 @@ const handleCheckout = () => {
                         <!-- Cloudflare Turnstile Verification -->
                         <div
                             v-if="page.props.turnstile?.site_key"
-                            class="rounded-xl border border-border/60 bg-card p-4 shadow-sm"
+                            class="rounded-xl border border-border/50 bg-card/60 p-4 shadow-xl"
                         >
                             <TurnstileWidget
                                 ref="turnstileRef"
@@ -433,50 +484,107 @@ const handleCheckout = () => {
                             </p>
                         </div>
 
-                        <!-- Brand Description -->
+                        <!-- Desktop Brand Description -->
                         <div
                             v-if="brand.description"
-                            class="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-sm"
+                            class="hidden overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-xl lg:block"
                         >
                             <div
-                                class="border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+                                class="border-b border-border/50 bg-card px-4 py-2.5"
                             >
-                                <h2 class="text-base font-bold text-foreground">
+                                <h2
+                                    class="text-sm/6 font-semibold text-card-foreground"
+                                >
                                     Deskripsi
                                 </h2>
                             </div>
                             <div
                                 v-html="sanitizeHtml(brand.description)"
-                                class="p-5 text-sm leading-relaxed text-muted-foreground"
+                                class="overflow-x-auto p-4 text-sm leading-relaxed break-words text-muted-foreground [&_img]:h-auto [&_img]:max-w-full"
                             ></div>
                         </div>
                     </div>
 
-                    <!-- Right Column - Summary -->
-                    <div class="lg:col-span-1">
-                        <OrderSummary
-                            :brand-name="brand.name"
-                            :selected-product="
-                                selectedProductData as PPOBProductDataItem
-                            "
-                            :selected-payment="form.payment_method"
-                            :payment-type="form.payment_type"
-                            :total-amount="totalAmount"
-                            :manual-bank="manualBank"
-                            :payment-methods="paymentMethods"
-                            :is-loading="form.processing"
-                            @checkout="handleCheckout"
-                            @voucher-applied="handleVoucherApplied"
-                            @voucher-removed="handleVoucherRemoved"
-                        />
+                    <!-- Right Column: Review, CS, Voucher & Sticky Order Summary -->
+                    <div class="col-span-3 min-w-0 lg:col-span-1">
+                        <div class="flex flex-col gap-5 lg:sticky lg:top-28">
+                            <!-- Info Cards (Desktop sidebar + Mobile Keterangan tab) -->
+                            <div
+                                class="flex-col gap-5"
+                                :class="
+                                    activeMobileTab === 'details'
+                                        ? 'flex'
+                                        : 'hidden lg:flex'
+                                "
+                            >
+                                <ReviewRating
+                                    :rating="4.99"
+                                    :totalReviews="10521"
+                                />
+
+                                <ContactCS />
+
+                                <!-- Mobile Brand Description -->
+                                <div
+                                    v-if="brand.description"
+                                    class="overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-xl lg:hidden"
+                                >
+                                    <div
+                                        class="border-b border-border/50 bg-card px-4 py-2.5"
+                                    >
+                                        <h2
+                                            class="text-sm/6 font-semibold text-card-foreground"
+                                        >
+                                            Deskripsi
+                                        </h2>
+                                    </div>
+                                    <div
+                                        v-html="sanitizeHtml(brand.description)"
+                                        class="overflow-x-auto p-4 text-sm leading-relaxed break-words text-muted-foreground [&_img]:h-auto [&_img]:max-w-full"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <!-- Voucher & Summary (Desktop sidebar + Mobile Transaksi tab) -->
+                            <div
+                                :class="
+                                    activeMobileTab === 'transaction'
+                                        ? 'block'
+                                        : 'hidden lg:block'
+                                "
+                            >
+                                <OrderSummary
+                                    :brand-name="brand.name"
+                                    :selected-product="
+                                        selectedProductData as PPOBProductDataItem
+                                    "
+                                    :selected-payment="form.payment_method"
+                                    :payment-type="form.payment_type"
+                                    :total-amount="totalAmount"
+                                    :manual-bank="manualBank"
+                                    :payment-methods="paymentMethods"
+                                    :is-loading="form.processing"
+                                    :show-info-cards="false"
+                                    @checkout="handleCheckout"
+                                    @voucher-applied="handleVoucherApplied"
+                                    @voucher-removed="handleVoucherRemoved"
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- FAQ Section -->
-            <div v-if="faqs.length > 0" class="mx-auto mb-8 max-w-7xl px-4">
+            <!-- FAQ Section (Desktop always visible + Mobile Keterangan tab) -->
+            <div
+                v-if="faqs.length > 0"
+                class="mx-auto mb-8 max-w-7xl px-3 sm:px-4 lg:px-6"
+                :class="
+                    activeMobileTab === 'details' ? 'block' : 'hidden lg:block'
+                "
+            >
                 <h2
-                    class="mb-4 text-lg font-semibold tracking-wider text-foreground uppercase"
+                    class="mb-4 text-base font-semibold tracking-wider text-foreground uppercase sm:text-lg"
                 >
                     Pertanyaan Umum
                 </h2>
@@ -485,19 +593,22 @@ const handleCheckout = () => {
                         v-for="faq in faqs"
                         :key="faq.id"
                         v-slot="{ open }"
-                        class="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-sm"
+                        class="overflow-hidden rounded-xl border border-border/50 bg-card/60 text-card-foreground shadow-sm"
                     >
                         <CollapsibleTrigger
-                            class="flex w-full items-center justify-between p-4 text-left text-sm font-semibold transition-colors hover:bg-accent/40"
+                            class="flex w-full items-center justify-between gap-3 p-3.5 text-left text-sm font-semibold transition-colors hover:bg-accent/40 sm:p-4"
                         >
-                            <span v-html="sanitizeHtml(faq.question)"></span>
+                            <span
+                                class="min-w-0 break-words"
+                                v-html="sanitizeHtml(faq.question)"
+                            ></span>
                             <ChevronDown
                                 class="size-4 shrink-0 text-primary transition-transform duration-200"
                                 :class="{ 'rotate-180': open }"
                             />
                         </CollapsibleTrigger>
                         <CollapsibleContent
-                            class="border-t border-border/40 p-4 text-sm text-muted-foreground"
+                            class="border-t border-border/40 p-3.5 text-sm break-words text-muted-foreground sm:p-4"
                         >
                             <div v-html="sanitizeHtml(faq.answer)"></div>
                         </CollapsibleContent>

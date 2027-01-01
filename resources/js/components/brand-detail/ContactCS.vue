@@ -12,7 +12,7 @@ const csLink = sanitizeUrl(
 </script>
 
 <template>
-    <div class="rounded-xl border border-border/60 bg-card p-5 shadow-sm">
+    <div class="rounded-xl border border-border/50 bg-card/60 p-4 shadow-xl">
         <div class="flex items-start gap-3">
             <div
                 class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15"

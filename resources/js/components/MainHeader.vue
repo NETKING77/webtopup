@@ -385,13 +385,13 @@ const logout = () => {
         <!-- Top Row: Logo + Full-width Search + Mobile Controls -->
         <div class="border-b border-border/40">
             <div
-                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-3 md:h-16 md:flex-nowrap md:py-0"
+                class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2.5 px-3 py-2.5 sm:gap-x-4 sm:px-4 sm:py-3 md:h-16 md:flex-nowrap md:py-0 lg:px-6"
             >
                 <!-- Logo -->
                 <Link
                     :href="home().url"
                     prefetch
-                    class="order-1 flex shrink-0 items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                    class="order-1 flex min-w-0 shrink-0 items-center gap-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:gap-2.5"
                 >
                     <img
                         v-if="appLogo"
@@ -400,18 +400,18 @@ const logout = () => {
                         width="120"
                         height="40"
                         decoding="async"
-                        class="h-9 w-auto max-w-[180px] object-contain lg:h-10"
+                        class="h-8 w-auto max-w-[135px] object-contain sm:h-9 sm:max-w-[170px] lg:h-10 lg:max-w-[180px]"
                     />
                     <div
                         v-else
-                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm lg:h-10 lg:w-10"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm sm:h-9 sm:w-9 lg:h-10 lg:w-10"
                     >
-                        <span class="text-lg font-bold">{{
+                        <span class="text-base font-bold sm:text-lg">{{
                             appName.charAt(0)
                         }}</span>
                     </div>
                     <span
-                        class="hidden text-lg font-bold tracking-wide text-foreground sm:inline"
+                        class="hidden truncate text-lg font-bold tracking-wide text-foreground sm:inline"
                     >
                         {{ appName }}
                     </span>
@@ -588,7 +588,7 @@ const logout = () => {
 
                 <!-- Mobile Action Buttons -->
                 <div
-                    class="order-2 flex shrink-0 items-center gap-2 md:order-3 md:hidden"
+                    class="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3 md:hidden"
                 >
                     <!-- Mobile Back Button -->
                     <button
@@ -720,7 +720,7 @@ const logout = () => {
                         </SheetTrigger>
                         <SheetContent
                             side="left"
-                            class="flex w-[80vw] max-w-[320px] flex-col gap-0 border-r border-border/60 bg-secondary p-0 md:hidden [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child_svg]:size-5"
+                            class="flex w-[min(85vw,320px)] max-w-[320px] flex-col gap-0 border-r border-border/60 bg-secondary p-0 md:hidden [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child_svg]:size-5"
                         >
                             <SheetHeader
                                 class="flex h-16 flex-row items-center border-b border-border/40 px-5 py-0 pr-14 text-left"
@@ -838,10 +838,12 @@ const logout = () => {
                                     >
                                         Tema Tampilan
                                     </p>
-                                    <div class="grid grid-cols-3 gap-1.5 px-1">
+                                    <div
+                                        class="grid grid-cols-3 gap-1 px-1 sm:gap-1.5"
+                                    >
                                         <button
                                             type="button"
-                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            class="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2 sm:text-xs"
                                             :class="
                                                 appearance === 'light'
                                                     ? 'border-primary bg-primary/15 text-primary'
@@ -849,12 +851,12 @@ const logout = () => {
                                             "
                                             @click="updateAppearance('light')"
                                         >
-                                            <Sun class="size-3.5" />
+                                            <Sun class="size-3.5 shrink-0" />
                                             <span>Terang</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            class="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2 sm:text-xs"
                                             :class="
                                                 appearance === 'dark'
                                                     ? 'border-primary bg-primary/15 text-primary'
@@ -862,12 +864,12 @@ const logout = () => {
                                             "
                                             @click="updateAppearance('dark')"
                                         >
-                                            <Moon class="size-3.5" />
+                                            <Moon class="size-3.5 shrink-0" />
                                             <span>Gelap</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-colors"
+                                            class="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2 sm:text-xs"
                                             :class="
                                                 appearance === 'system'
                                                     ? 'border-primary bg-primary/15 text-primary'
@@ -875,7 +877,9 @@ const logout = () => {
                                             "
                                             @click="updateAppearance('system')"
                                         >
-                                            <Monitor class="size-3.5" />
+                                            <Monitor
+                                                class="size-3.5 shrink-0"
+                                            />
                                             <span>Sistem</span>
                                         </button>
                                     </div>
@@ -893,7 +897,7 @@ const logout = () => {
             class="hidden h-10 w-full border-b border-border/40 md:block"
         >
             <div
-                class="mx-auto flex h-full max-w-7xl items-center justify-between px-4"
+                class="mx-auto flex h-full max-w-7xl items-center justify-between px-4 lg:px-6"
             >
                 <div class="flex h-full items-center gap-6">
                     <Link

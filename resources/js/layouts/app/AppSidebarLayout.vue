@@ -26,9 +26,9 @@ const activeBreadcrumbs = computed(() =>
 <template>
     <AppShell variant="sidebar">
         <AppSidebar />
-        <AppContent variant="sidebar" class="overflow-x-hidden">
+        <AppContent variant="sidebar" class="min-w-0 overflow-x-clip">
             <AppSidebarHeader :breadcrumbs="activeBreadcrumbs" />
-            <div class="p-4 lg:p-6">
+            <div class="mx-auto w-full max-w-[1600px] p-3 sm:p-4 lg:p-6">
                 <slot />
             </div>
         </AppContent>

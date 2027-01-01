@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PPOBBrandDataItem } from '@/types/cms/ppob';
+import { Headphones, ShieldCheck, ShoppingBag, Zap } from 'lucide-vue-next';
 
 defineProps<{
     brand: PPOBBrandDataItem;
@@ -7,113 +8,190 @@ defineProps<{
 </script>
 
 <template>
-    <div
-        class="relative h-64 overflow-hidden border-b border-border/40 bg-secondary"
-    >
-        <img
-            v-if="brand.banner"
-            :src="brand.banner"
-            :alt="brand.name"
-            class="h-full w-full object-cover"
-            loading="eager"
-            fetchpriority="high"
-            decoding="sync"
-        />
+    <div>
+        <!-- Full-Width Top Banner -->
         <div
-            v-else
-            aria-hidden="true"
-            class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.22),transparent_70%)]"
-        />
-        <div
-            class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"
-        />
+            class="relative h-36 overflow-hidden bg-muted min-[380px]:h-44 sm:h-60 lg:h-72"
+        >
+            <img
+                v-if="brand.banner"
+                :src="brand.banner"
+                :alt="brand.name"
+                class="h-full w-full object-cover object-center"
+                loading="eager"
+                fetchpriority="high"
+                decoding="sync"
+            />
+            <div
+                v-else
+                aria-hidden="true"
+                class="absolute inset-0 bg-secondary"
+            >
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.22),transparent_70%)]"
+                />
+            </div>
 
-        <!-- Brand Info Overlay -->
-        <div class="absolute right-0 bottom-0 left-0 p-5 sm:p-6">
-            <div class="mx-auto max-w-7xl">
-                <div class="flex items-end gap-4">
-                    <!-- Brand Logo -->
-                    <div
-                        class="size-20 shrink-0 overflow-hidden rounded-xl border-2 border-primary/40 bg-card shadow-lg ring-2 ring-background sm:size-24"
-                    >
-                        <img
-                            v-if="brand.image"
-                            :src="brand.image"
-                            :alt="brand.name"
-                            width="96"
-                            height="96"
-                            class="h-full w-full object-cover"
-                            loading="eager"
-                            :fetchpriority="!brand.banner ? 'high' : undefined"
-                            :decoding="!brand.banner ? 'sync' : 'async'"
-                        />
+            <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent"
+            />
+
+            <!-- Subtle Skyline Silhouette Along Banner Bottom -->
+            <svg
+                aria-hidden="true"
+                viewBox="0 0 1440 160"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                preserveAspectRatio="none"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-secondary/90 lg:h-24"
+            >
+                <path
+                    d="M0 160V118H56V84H98V118H134V62H190V118H236V96H294V44H342V118H402V78H466V118H518V54H574V118H640V88H704V36H768V118H824V72H884V118H938V50H1002V118H1058V86H1126V42H1188V118H1244V76H1308V118H1364V64H1440V160H0Z"
+                    fill="currentColor"
+                />
+            </svg>
+        </div>
+
+        <!-- Overlapping Product Thumbnail + Title & Trust Bar -->
+        <section
+            aria-labelledby="main-title"
+            class="relative flex min-h-32 w-full items-center border-b border-border/60 bg-secondary/75 lg:min-h-[160px]"
+        >
+            <div class="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6">
+                <div class="flex items-center gap-3 sm:gap-4 md:gap-6">
+                    <!-- Floating Square Thumbnail Overlapping Banner -->
+                    <div class="flex shrink-0 items-start">
+                        <div
+                            class="relative -top-8 min-[380px]:-top-12 md:-top-24"
+                        >
+                            <div
+                                class="relative z-20 -mb-6 aspect-square w-20 overflow-hidden rounded-2xl border-2 border-border/70 bg-card shadow-2xl ring-2 ring-background min-[380px]:-mb-10 min-[380px]:w-28 sm:w-36 md:-mb-20 md:w-48 lg:w-56"
+                            >
+                                <img
+                                    v-if="brand.image"
+                                    :src="brand.image"
+                                    :alt="brand.name"
+                                    width="224"
+                                    height="224"
+                                    class="h-full w-full object-cover"
+                                    loading="eager"
+                                    :fetchpriority="
+                                        !brand.banner ? 'high' : undefined
+                                    "
+                                    :decoding="!brand.banner ? 'sync' : 'async'"
+                                />
+                                <div
+                                    v-else
+                                    class="flex h-full w-full items-center justify-center text-muted-foreground"
+                                >
+                                    <ShoppingBag class="size-10 opacity-30" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Brand Name & Features -->
-                    <div class="min-w-0 flex-1">
+                    <!-- Brand Title, Subtitle & Desktop Trust Row -->
+                    <div class="min-w-0 flex-1 py-4 sm:py-5">
                         <h1
-                            class="mb-2 truncate text-xl font-bold tracking-wide text-foreground uppercase sm:text-2xl"
+                            id="main-title"
+                            class="truncate text-sm leading-7 font-bold tracking-wider text-foreground uppercase sm:text-xl"
                         >
                             {{ brand.name }}
                         </h1>
-                        <div class="flex flex-wrap gap-2">
-                            <div
-                                class="flex items-center gap-1.5 rounded-lg border border-border/60 bg-secondary/90 px-3 py-1 text-xs font-medium text-foreground backdrop-blur-sm"
-                            >
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="size-3.5 text-primary"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
+                        <p
+                            v-if="brand.category?.name"
+                            class="truncate text-xs font-medium text-muted-foreground sm:text-sm"
+                        >
+                            {{ brand.category.name }}
+                        </p>
+
+                        <!-- Desktop Trust Items -->
+                        <div
+                            class="mt-3.5 hidden flex-wrap items-center gap-x-6 gap-y-2 text-xs md:flex"
+                        >
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="flex size-7 items-center justify-center rounded-lg bg-warning/15 text-warning"
                                 >
-                                    <circle cx="12" cy="12" r="10" />
-                                    <polyline points="12 6 12 12 16 14" />
-                                </svg>
-                                Proses Cepat
-                            </div>
-                            <div
-                                class="flex items-center gap-1.5 rounded-lg border border-border/60 bg-secondary/90 px-3 py-1 text-xs font-medium text-foreground backdrop-blur-sm"
-                            >
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="size-3.5 text-primary"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                >
-                                    <path
-                                        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                    <Zap
+                                        aria-hidden="true"
+                                        class="size-4 fill-current"
                                     />
-                                </svg>
-                                Layanan Chat 24/7
-                            </div>
-                            <div
-                                class="flex items-center gap-1.5 rounded-lg border border-border/60 bg-secondary/90 px-3 py-1 text-xs font-medium text-foreground backdrop-blur-sm"
-                            >
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="size-3.5 text-primary"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
+                                </span>
+                                <span
+                                    class="text-xs leading-7 font-medium text-foreground"
                                 >
-                                    <path
-                                        d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                    Proses Cepat
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="flex size-7 items-center justify-center rounded-lg bg-primary/15 text-primary"
+                                >
+                                    <Headphones
+                                        aria-hidden="true"
+                                        class="size-4"
                                     />
-                                </svg>
-                                Pembayaran Aman
+                                </span>
+                                <span
+                                    class="text-xs leading-7 font-medium text-foreground"
+                                >
+                                    Layanan Chat 24/7
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="flex size-7 items-center justify-center rounded-lg bg-success/15 text-success"
+                                >
+                                    <ShieldCheck
+                                        aria-hidden="true"
+                                        class="size-4"
+                                    />
+                                </span>
+                                <span
+                                    class="text-xs leading-7 font-medium text-foreground"
+                                >
+                                    Pembayaran Aman!
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Mobile Trust Strip -->
+                <div
+                    class="flex w-full flex-wrap items-center justify-evenly gap-x-3 gap-y-1.5 border-t border-border/40 py-2.5 md:hidden"
+                >
+                    <div class="flex items-center gap-1.5">
+                        <Zap
+                            aria-hidden="true"
+                            class="size-4 shrink-0 fill-warning text-warning"
+                        />
+                        <span class="text-[11px] font-medium text-foreground">
+                            Proses Cepat
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <Headphones
+                            aria-hidden="true"
+                            class="size-4 shrink-0 text-primary"
+                        />
+                        <span class="text-[11px] font-medium text-foreground">
+                            Layanan Chat 24/7
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <ShieldCheck
+                            aria-hidden="true"
+                            class="size-4 shrink-0 text-success"
+                        />
+                        <span class="text-[11px] font-medium text-foreground">
+                            Pembayaran Aman!
+                        </span>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
 </template>

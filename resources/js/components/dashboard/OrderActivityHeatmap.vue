@@ -50,13 +50,15 @@ function showTooltip(
 
     const cardRect = cardEl.getBoundingClientRect();
     const cellRect = targetEl.getBoundingClientRect();
+    const rawX = cellRect.left - cardRect.left + cellRect.width / 2;
+    const padX = Math.min(88, cardRect.width / 2);
 
     hovered.value = {
         row,
         col,
         value,
-        x: cellRect.left - cardRect.left + cellRect.width / 2,
-        y: cellRect.top - cardRect.top - 42,
+        x: Math.max(padX, Math.min(cardRect.width - padX, rawX)),
+        y: Math.max(8, cellRect.top - cardRect.top - 42),
     };
 }
 </script>
@@ -65,9 +67,9 @@ function showTooltip(
     <section
         ref="cardRef"
         aria-label="Waktu pesanan masuk"
-        class="relative rounded-[20px] border border-border bg-card p-5"
+        class="relative rounded-[20px] border border-border bg-card p-4 sm:p-5"
     >
-        <header class="mb-4 flex items-center justify-between gap-2">
+        <header class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-foreground">
                 Waktu Pesanan Masuk
             </h2>
@@ -88,37 +90,39 @@ function showTooltip(
             </div>
         </header>
 
-        <div
-            class="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] items-center gap-[7px]"
-            @mouseleave="hovered = null"
-        >
-            <span />
-            <span
-                v-for="day in DAYS"
-                :key="day"
-                class="text-center text-xs text-muted-foreground"
+        <div class="overflow-x-auto pb-1">
+            <div
+                class="grid min-w-[300px] grid-cols-[44px_repeat(7,minmax(0,1fr))] items-center gap-1.5 sm:grid-cols-[52px_repeat(7,minmax(0,1fr))] sm:gap-[7px]"
+                @mouseleave="hovered = null"
             >
-                {{ day }}
-            </span>
-
-            <template v-for="(rowValues, rowIdx) in matrix" :key="rowIdx">
+                <span />
                 <span
-                    class="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+                    v-for="day in DAYS"
+                    :key="day"
+                    class="text-center text-xs text-muted-foreground"
                 >
-                    {{ DAYPARTS[rowIdx] }}
+                    {{ day }}
                 </span>
-                <button
-                    v-for="(value, colIdx) in rowValues"
-                    :key="`${rowIdx}-${colIdx}`"
-                    type="button"
-                    :aria-label="`${DAYS[colIdx]} ${DAYPARTS[rowIdx]}: ${value} pesanan`"
-                    class="heat-cell h-8 cursor-pointer rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary"
-                    :class="`heat-level-${heatLevel(value)}`"
-                    @mouseenter="showTooltip(rowIdx, colIdx, value, $event)"
-                    @focus="showTooltip(rowIdx, colIdx, value, $event)"
-                    @blur="hovered = null"
-                />
-            </template>
+
+                <template v-for="(rowValues, rowIdx) in matrix" :key="rowIdx">
+                    <span
+                        class="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+                    >
+                        {{ DAYPARTS[rowIdx] }}
+                    </span>
+                    <button
+                        v-for="(value, colIdx) in rowValues"
+                        :key="`${rowIdx}-${colIdx}`"
+                        type="button"
+                        :aria-label="`${DAYS[colIdx]} ${DAYPARTS[rowIdx]}: ${value} pesanan`"
+                        class="heat-cell h-8 cursor-pointer rounded-[10px] focus-visible:outline-2 focus-visible:outline-primary"
+                        :class="`heat-level-${heatLevel(value)}`"
+                        @mouseenter="showTooltip(rowIdx, colIdx, value, $event)"
+                        @focus="showTooltip(rowIdx, colIdx, value, $event)"
+                        @blur="hovered = null"
+                    />
+                </template>
+            </div>
         </div>
 
         <div

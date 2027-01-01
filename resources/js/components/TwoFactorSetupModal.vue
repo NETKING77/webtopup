@@ -56,7 +56,8 @@ const modalConfig = computed<{
     if (showVerificationStep.value) {
         return {
             title: 'Verifikasi Kode Autentikasi',
-            description: 'Masukkan kode 6 digit dari aplikasi autentikator Anda',
+            description:
+                'Masukkan kode 6 digit dari aplikasi autentikator Anda',
             buttonText: 'Lanjutkan',
         };
     }
@@ -154,10 +155,10 @@ watch(
                     <AlertError v-if="errors?.length" :errors="errors" />
                     <template v-else>
                         <div
-                            class="relative mx-auto flex max-w-md items-center overflow-hidden"
+                            class="relative mx-auto flex w-full max-w-md items-center overflow-hidden"
                         >
                             <div
-                                class="relative mx-auto aspect-square w-64 overflow-hidden rounded-lg border border-border"
+                                class="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-lg border border-border"
                             >
                                 <div
                                     v-if="!qrCodeSvg"
@@ -279,11 +280,13 @@ watch(
                                 />
                             </div>
 
-                            <div class="flex w-full items-center space-x-5">
+                            <div
+                                class="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:gap-4"
+                            >
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    class="w-auto flex-1"
+                                    class="w-full sm:w-auto sm:flex-1"
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
@@ -291,7 +294,7 @@ watch(
                                 </Button>
                                 <Button
                                     type="submit"
-                                    class="w-auto flex-1"
+                                    class="w-full sm:w-auto sm:flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
                                     Konfirmasi

@@ -65,9 +65,7 @@ const type = ref<string>('FIXED_AMOUNT');
 
                 <div class="grid gap-2">
                     <Label for="name">Nama</Label>
-                    <InputDescription
-                        >Nama tampilan voucher.</InputDescription
-                    >
+                    <InputDescription>Nama tampilan voucher.</InputDescription>
                     <Input
                         id="name"
                         name="name"
@@ -92,9 +90,7 @@ const type = ref<string>('FIXED_AMOUNT');
 
                 <div class="grid gap-2">
                     <Label for="type">Tipe</Label>
-                    <InputDescription
-                        >Pilih tipe diskon.</InputDescription
-                    >
+                    <InputDescription>Pilih tipe diskon.</InputDescription>
                     <!-- We use a hidden input for the actual form submission -->
                     <input type="hidden" name="type" :value="type" />
                     <Select
@@ -144,7 +140,7 @@ const type = ref<string>('FIXED_AMOUNT');
                     <InputError :message="errors.percentage" />
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="start_date">Tanggal Mulai (Opsional)</Label>
                         <Input
@@ -155,7 +151,9 @@ const type = ref<string>('FIXED_AMOUNT');
                         <InputError :message="errors.start_date" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="end_date">Tanggal Berakhir (Opsional)</Label>
+                        <Label for="end_date"
+                            >Tanggal Berakhir (Opsional)</Label
+                        >
                         <Input
                             id="end_date"
                             name="end_date"
@@ -165,13 +163,14 @@ const type = ref<string>('FIXED_AMOUNT');
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="min_purchase_amount"
                             >Minimal Pembelian (Opsional)</Label
                         >
                         <InputDescription
-                            >Minimal pembelian untuk menggunakan voucher.</InputDescription
+                            >Minimal pembelian untuk menggunakan
+                            voucher.</InputDescription
                         >
                         <MoneyInput
                             id="min_purchase_amount"
@@ -181,7 +180,9 @@ const type = ref<string>('FIXED_AMOUNT');
                         <InputError :message="errors.min_purchase_amount" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="usage_limit">Batas Penggunaan (Opsional)</Label>
+                        <Label for="usage_limit"
+                            >Batas Penggunaan (Opsional)</Label
+                        >
                         <InputDescription
                             >Total batas penggunaan (0 untuk tanpa
                             batas).</InputDescription
@@ -197,9 +198,7 @@ const type = ref<string>('FIXED_AMOUNT');
 
                 <div class="grid gap-2">
                     <Label for="status">Status</Label>
-                    <InputDescription
-                        >Pilih status voucher.</InputDescription
-                    >
+                    <InputDescription>Pilih status voucher.</InputDescription>
                     <Select name="status" default-value="1">
                         <SelectTrigger id="status" class="w-full">
                             <SelectValue placeholder="Pilih status" />

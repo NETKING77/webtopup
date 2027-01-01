@@ -66,104 +66,104 @@ usePageBreadcrumbs(breadcrumbItems);
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+    <div class="flex h-full flex-1 flex-col gap-4 rounded-xl">
         <Head :title="title" />
-            <div class="flex items-center justify-between">
-                <Heading :title="title" :description="description" />
-                <ModalLink
-                    :href="create().url"
-                    slideover
-                    v-if="hasPermission('create' + resource)"
-                >
-                    <Button>
-                        <Plus class="h-4 w-4" />
-                        Tambah
-                    </Button>
-                </ModalLink>
-            </div>
-            <ResourceTable
-                :data="data"
-                :columns="columns"
-                :order-by="orderBy"
-                :order="order"
-                :search="search"
-                :paginate="paginate"
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <Heading :title="title" :description="description" />
+            <ModalLink
+                :href="create().url"
+                slideover
+                v-if="hasPermission('create' + resource)"
             >
-                <template #question="{ row }">
-                    <span v-html="sanitizeHtml(row.question)"></span>
-                </template>
-                <template #answer="{ row }">
-                    <span v-html="sanitizeHtml(row.answer)"></span>
-                </template>
-                <template #status="{ row }">
-                    <span
-                        :class="{
-                            'rounded-full px-2 py-1 text-xs font-semibold': true,
-                            'bg-green-100 text-green-800': row.status,
-                            'bg-red-100 text-red-800': !row.status,
-                        }"
+                <Button>
+                    <Plus class="h-4 w-4" />
+                    Tambah
+                </Button>
+            </ModalLink>
+        </div>
+        <ResourceTable
+            :data="data"
+            :columns="columns"
+            :order-by="orderBy"
+            :order="order"
+            :search="search"
+            :paginate="paginate"
+        >
+            <template #question="{ row }">
+                <span v-html="sanitizeHtml(row.question)"></span>
+            </template>
+            <template #answer="{ row }">
+                <span v-html="sanitizeHtml(row.answer)"></span>
+            </template>
+            <template #status="{ row }">
+                <span
+                    :class="{
+                        'rounded-full px-2 py-1 text-xs font-semibold': true,
+                        'bg-green-100 text-green-800': row.status,
+                        'bg-red-100 text-red-800': !row.status,
+                    }"
+                >
+                    {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
+                </span>
+            </template>
+            <template #created_at="{ row }">
+                {{ dayjs(row.created_at).format('DD MMMM YYYY HH:mm:ss') }}
+            </template>
+            <template #actions="{ row }">
+                <div class="flex items-center justify-center gap-2">
+                    <ModalLink
+                        :href="edit({ faq: row.id }).url"
+                        slideover
+                        v-if="hasPermission('update' + resource)"
                     >
-                        {{ row.status ? 'Aktif' : 'Tidak Aktif' }}
-                    </span>
-                </template>
-                <template #created_at="{ row }">
-                    {{ dayjs(row.created_at).format('DD MMMM YYYY HH:mm:ss') }}
-                </template>
-                <template #actions="{ row }">
-                    <div class="flex items-center justify-center gap-2">
-                        <ModalLink
-                            :href="edit({ faq: row.id }).url"
-                            slideover
-                            v-if="hasPermission('update' + resource)"
-                        >
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Edit FAQ"
-                            >
-                                <Pencil aria-hidden="true" class="h-4 w-4" />
-                            </Button>
-                        </ModalLink>
                         <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Hapus FAQ"
-                            v-if="hasPermission('delete' + resource)"
-                            @click="
-                                confirm({
-                                    title: 'Hapus FAQ?',
-                                    text: 'Tindakan ini tidak dapat dibatalkan.',
-                                    icon: 'warning',
-                                    confirmButtonText: 'Ya, hapus!',
-                                    cancelButtonText: 'Batal',
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        router.delete(
-                                            destroy({ faq: row.id }).url,
-                                            {
-                                                preserveScroll: true,
-                                                preserveState: true,
-                                                onSuccess: () => {
-                                                    toast.fire({
-                                                        icon: 'success',
-                                                        title: 'FAQ berhasil dihapus.',
-                                                    });
-                                                },
-                                            },
-                                        );
-                                    }
-                                })
-                            "
+                            aria-label="Edit FAQ"
                         >
-                            <Trash2
-                                aria-hidden="true"
-                                class="h-4 w-4 text-destructive"
-                            />
+                            <Pencil aria-hidden="true" class="h-4 w-4" />
                         </Button>
-                    </div>
-                </template>
-            </ResourceTable>
+                    </ModalLink>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Hapus FAQ"
+                        v-if="hasPermission('delete' + resource)"
+                        @click="
+                            confirm({
+                                title: 'Hapus FAQ?',
+                                text: 'Tindakan ini tidak dapat dibatalkan.',
+                                icon: 'warning',
+                                confirmButtonText: 'Ya, hapus!',
+                                cancelButtonText: 'Batal',
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    router.delete(
+                                        destroy({ faq: row.id }).url,
+                                        {
+                                            preserveScroll: true,
+                                            preserveState: true,
+                                            onSuccess: () => {
+                                                toast.fire({
+                                                    icon: 'success',
+                                                    title: 'FAQ berhasil dihapus.',
+                                                });
+                                            },
+                                        },
+                                    );
+                                }
+                            })
+                        "
+                    >
+                        <Trash2
+                            aria-hidden="true"
+                            class="h-4 w-4 text-destructive"
+                        />
+                    </Button>
+                </div>
+            </template>
+        </ResourceTable>
     </div>
 </template>

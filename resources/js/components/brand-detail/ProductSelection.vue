@@ -2,7 +2,7 @@
 import { sanitizeHtml } from '@/lib/sanitize';
 import { formatCurrency } from '@/lib/utils';
 import { PPOBProductDataItem } from '@/types/cms/ppob';
-import { ClockIcon } from 'lucide-vue-next';
+import { Check, ClockIcon, Zap } from 'lucide-vue-next';
 
 defineProps<{
     products: PPOBProductDataItem[];
@@ -16,92 +16,120 @@ const emit = defineEmits<{
 
 <template>
     <section
-        class="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm"
+        id="step-nominal"
+        class="relative scroll-mt-24 overflow-hidden rounded-xl border border-border/50 bg-card/60 shadow-xl md:scroll-mt-[7.5rem]"
     >
+        <!-- Flush Square Step Header -->
         <div
-            class="flex items-center gap-3 border-b border-border/60 bg-payment-category-header px-5 py-3.5"
+            class="flex items-center overflow-hidden rounded-t-xl border-b border-border/50 bg-card"
         >
-            <span
-                class="bg-button-gradient flex size-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-primary-foreground shadow-sm"
-                >2</span
+            <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground"
             >
-            <h2 class="text-base font-bold tracking-wide text-foreground">
-                Pilih Produk
+                2
+            </div>
+            <h2 class="px-4 py-2 text-sm/6 font-semibold text-card-foreground">
+                Pilih Nominal
             </h2>
         </div>
 
-        <div class="p-5 sm:p-6">
+        <div class="p-3.5 sm:p-5">
             <div
                 v-if="products && products.length > 0"
-                class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+                role="radiogroup"
+                aria-label="Daftar nominal produk"
+                class="grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2 sm:grid-cols-3 sm:gap-3"
             >
                 <button
                     v-for="product in products"
                     :key="product.id"
                     type="button"
-                    :aria-pressed="selectedProduct === product.id"
-                    class="group flex h-full flex-col overflow-hidden rounded-xl border-2 bg-order-variant text-left text-order-variant-foreground transition-all duration-200 hover:-translate-y-0.5"
+                    role="radio"
+                    :aria-checked="selectedProduct === product.id"
+                    class="group/variant relative flex min-h-[92px] cursor-pointer overflow-hidden rounded-xl bg-order-variant text-left text-order-variant-foreground shadow-sm transition-all duration-300 outline-none"
                     :class="
                         selectedProduct === product.id
-                            ? 'border-primary shadow-md ring-2 shadow-primary/10 ring-primary/35'
-                            : 'border-border/70 hover:border-primary/60'
+                            ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                            : 'border border-border/50 hover:ring-2 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background'
                     "
                     @click="emit('update:selectedProduct', product.id)"
                 >
-                    <div
-                        class="px-3.5 pt-3.5 text-sm leading-snug font-semibold text-foreground"
+                    <!-- Selected Check Ribbon -->
+                    <span
+                        v-if="selectedProduct === product.id"
+                        aria-hidden="true"
+                        class="absolute top-0 right-0 z-10 flex size-6 items-center justify-center rounded-bl-lg bg-primary text-primary-foreground"
                     >
-                        {{ product.name }}
-                    </div>
+                        <Check class="size-3.5 stroke-[3]" />
+                    </span>
 
-                    <div
-                        class="mt-2.5 flex flex-1 flex-col justify-between text-sm font-bold text-primary"
+                    <span
+                        class="relative flex w-full flex-col justify-between divide-y divide-border/40"
                     >
-                        <div class="flex items-center gap-2 px-3.5 md:gap-2.5">
-                            <div
-                                v-if="product.image"
-                                class="flex aspect-square size-6 shrink-0 items-center md:size-7"
-                            >
-                                <img
-                                    :src="product.image"
-                                    :alt="product.name"
-                                    width="28"
-                                    height="28"
-                                    decoding="async"
-                                    class="size-full object-contain"
-                                    loading="lazy"
-                                />
-                            </div>
+                        <!-- Variant Top Body -->
+                        <div
+                            class="flex flex-col justify-start gap-1.5 p-2.5 sm:p-3"
+                        >
                             <span
-                                class="text-sm font-bold text-primary md:text-[15px]"
+                                class="block pr-5 text-xs leading-snug font-semibold break-words text-order-variant-foreground"
                             >
-                                {{ formatCurrency(product.sell_price) }}
+                                {{ product.name }}
                             </span>
+                            <div
+                                class="flex w-full items-center gap-1.5 sm:gap-2 md:gap-2.5"
+                            >
+                                <div
+                                    v-if="product.image"
+                                    class="flex aspect-square w-6 shrink-0 items-center md:w-8"
+                                >
+                                    <img
+                                        :src="product.image"
+                                        :alt="product.name"
+                                        width="32"
+                                        height="32"
+                                        decoding="async"
+                                        class="size-full object-contain transition-transform duration-300 group-hover/variant:scale-110 group-hover/variant:rotate-12"
+                                        loading="lazy"
+                                    />
+                                </div>
+                                <span
+                                    class="flex min-w-0 items-center text-[13px] font-semibold break-words text-primary min-[380px]:text-[14px] md:text-[16px]"
+                                >
+                                    {{ formatCurrency(product.sell_price) }}
+                                </span>
+                            </div>
                         </div>
 
+                        <!-- Variant Bottom Strip -->
                         <div
-                            class="mt-4 flex w-full flex-col gap-1.5 border-t border-border/50 bg-secondary/75 px-3.5 py-2.5 text-xs font-medium text-foreground"
+                            class="flex w-full items-center justify-between gap-2 rounded-b-xl bg-gradient-to-b from-muted to-muted/40 px-2.5 py-1.5"
                         >
-                            <div
-                                v-if="product.delay"
-                                class="flex items-center gap-1.5 text-warning"
-                            >
-                                <ClockIcon class="size-3.5 shrink-0" />
-                                <span>Delay</span>
-                            </div>
                             <span
                                 v-if="product.description"
                                 v-html="sanitizeHtml(product.description)"
-                                class="text-muted-foreground"
+                                class="line-clamp-1 text-[10px] text-muted-foreground"
                             />
+                            <span v-else />
+
                             <span
-                                v-else-if="!product.delay"
-                                class="text-muted-foreground"
+                                v-if="product.delay"
+                                class="inline-flex shrink-0 items-center gap-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning"
                             >
-                                Proses Instan
+                                <ClockIcon class="size-3" />
+                                <span>Delay</span>
+                            </span>
+                            <span
+                                v-else
+                                class="inline-flex shrink-0 items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-[#285346]"
+                            >
+                                <Zap
+                                    aria-hidden="true"
+                                    class="size-3 fill-[#285346] text-[#285346]"
+                                />
+                                <span>INSTAN</span>
                             </span>
                         </div>
-                    </div>
+                    </span>
                 </button>
             </div>
             <div v-else class="py-8 text-center text-sm text-muted-foreground">

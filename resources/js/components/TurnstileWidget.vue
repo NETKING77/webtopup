@@ -228,10 +228,14 @@ const renderWidget = async (forceReload = false, attempt = 0) => {
         }
 
         const isDark = document.documentElement.classList.contains('dark');
+        const availableWidth =
+            containerRef.value.parentElement?.clientWidth || window.innerWidth;
+        const size = availableWidth < 300 ? 'compact' : 'normal';
         const renderedId = window.turnstile.render(containerRef.value, {
             sitekey: siteKey.value,
             action: props.action,
             theme: isDark ? 'dark' : 'light',
+            size,
             appearance: 'always',
             retry: 'auto',
             'retry-interval': 3000,
@@ -344,7 +348,7 @@ onBeforeUnmount(() => {
 <template>
     <div v-if="siteKey" class="flex flex-col items-center gap-2">
         <div
-            class="relative flex min-h-[65px] w-full items-center justify-center"
+            class="relative flex min-h-[65px] w-full max-w-full items-center justify-center overflow-x-auto"
         >
             <div
                 v-if="status === 'loading'"
