@@ -1,1 +1,0 @@
-import{_ as e}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{a as t,e as a}from"./vendor-core-BPPmxZd_.js";const c={};function o(r,n){return t(),a("p",null,"Selamat Datang")}const l=e(c,[["render",o]]);export{l as default};

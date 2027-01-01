@@ -1,33 +1,44 @@
 <script setup lang="ts">
 import { index as dashboard } from '@/actions/App/Http/Controllers/Cms/DashboardController';
-import OrdersNotProcessedTable from '@/components/dashboard/OrdersNotProcessedTable.vue';
-import OrdersPaymentReviewTable from '@/components/dashboard/OrdersPaymentReviewTable.vue';
-import OrdersWaitingTable from '@/components/dashboard/OrdersWaitingTable.vue';
+import CompletionGaugeCard from '@/components/dashboard/CompletionGaugeCard.vue';
+import MonthlyRevenueChart from '@/components/dashboard/MonthlyRevenueChart.vue';
+import OrderActivityHeatmap from '@/components/dashboard/OrderActivityHeatmap.vue';
+import OrdersQueueCard from '@/components/dashboard/OrdersQueueCard.vue';
+import OrderStatusDonutCard from '@/components/dashboard/OrderStatusDonutCard.vue';
 import StatsCards from '@/components/dashboard/StatsCards.vue';
+import type {
+    DashboardAnalytics,
+    DashboardStats,
+    QueueTab,
+} from '@/components/dashboard/types';
 import { usePageBreadcrumbs } from '@/composables/useBreadcrumbs';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { OrderDataItem } from '@/types/cms/main';
+import type { OrderDataItem } from '@/types/cms/main';
 import { Head } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineOptions({
     layout: AppLayout,
 });
 
-interface DashboardStats {
-    notProcessed: number;
-    waiting: number;
-    ready: number;
-    gifted: number;
-    revenue: number;
-    paymentReview: number;
-}
-
 defineProps<{
     stats: DashboardStats;
+    analytics: DashboardAnalytics;
     ordersWaiting: OrderDataItem[];
     ordersNotProcessed: OrderDataItem[];
     ordersPaymentReview: OrderDataItem[];
 }>();
+
+const activeQueueTab = ref<QueueTab>('review');
+const queueAnchorRef = ref<HTMLElement | null>(null);
+
+function handleSelectQueue(tab: QueueTab): void {
+    activeQueueTab.value = tab;
+    queueAnchorRef.value?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+    });
+}
 
 usePageBreadcrumbs([
     {
@@ -38,21 +49,57 @@ usePageBreadcrumbs([
 </script>
 
 <template>
-    <div class="flex h-full flex-1 flex-col gap-6 p-4">
+    <div class="flex h-full flex-1 flex-col gap-4">
         <Head title="Dasbor" />
 
-        <!-- Stats Cards -->
-        <StatsCards :stats="stats" />
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+                Dasbor
+            </h1>
+        </div>
 
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <!-- Payment Review Table -->
-            <OrdersPaymentReviewTable :orders="ordersPaymentReview" />
+        <div class="grid grid-cols-12 gap-4">
+            <!-- Row 1: 4 Corbel KPI Tiles with Mini-Visuals -->
+            <div class="col-span-12">
+                <StatsCards
+                    :stats="stats"
+                    :analytics="analytics"
+                    @select-queue="handleSelectQueue"
+                />
+            </div>
 
-            <!-- Orders Waiting Table -->
-            <OrdersWaitingTable :orders="ordersWaiting" />
+            <!-- Row 2: 31-Tick Completion Gauge + 12-Month Hatched Revenue Chart -->
+            <div class="col-span-12 xl:col-span-4">
+                <CompletionGaugeCard :stats="stats" class="h-full" />
+            </div>
+            <div class="col-span-12 xl:col-span-8">
+                <MonthlyRevenueChart :analytics="analytics" class="h-full" />
+            </div>
 
-            <!-- Orders Not Processed Table -->
-            <OrdersNotProcessedTable :orders="ordersNotProcessed" />
+            <!-- Row 3: 7x4 Order Activity Heatmap + Interactive Status Donut -->
+            <div class="col-span-12 xl:col-span-7">
+                <OrderActivityHeatmap
+                    :heatmap="analytics.heatmap"
+                    class="h-full"
+                />
+            </div>
+            <div class="col-span-12 xl:col-span-5">
+                <OrderStatusDonutCard
+                    :stats="stats"
+                    class="h-full"
+                    @select-queue="handleSelectQueue"
+                />
+            </div>
+
+            <!-- Row 4: Unified Tabbed Action Queue -->
+            <div ref="queueAnchorRef" class="col-span-12">
+                <OrdersQueueCard
+                    v-model:active-tab="activeQueueTab"
+                    :orders-payment-review="ordersPaymentReview"
+                    :orders-waiting="ordersWaiting"
+                    :orders-not-processed="ordersNotProcessed"
+                />
+            </div>
         </div>
     </div>
 </template>

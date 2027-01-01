@@ -218,7 +218,154 @@ class DashboardController extends Controller
 
                 return $ordersPaymentReview;
             },
+            'analytics' => fn (): array => $this->buildAnalytics(),
         ]);
+    }
+
+    /**
+     * Build lightweight SQL-aggregated monthly revenue and 28-day order activity data.
+     *
+     * @return array{
+     *     currentYear: int,
+     *     previousYear: int,
+     *     currentMonthIndex: int,
+     *     monthly: array{
+     *         cur: array<int, int>,
+     *         prev: array<int, int>,
+     *         ordersCur: array<int, int>,
+     *         ordersPrev: array<int, int>,
+     *     },
+     *     heatmap: array<int, array<int, int>>,
+     *     weeklyManual: array<int, int>,
+     *     dailyActivity: array<int, int>,
+     * }
+     */
+    private function buildAnalytics(): array
+    {
+        $now = now();
+        $currentYear = $now->year;
+        $previousYear = $currentYear - 1;
+        $productIds = $this->giftProductIds();
+
+        $curRevenue = array_fill(0, 12, 0);
+        $prevRevenue = array_fill(0, 12, 0);
+        $curOrders = array_fill(0, 12, 0);
+        $prevOrders = array_fill(0, 12, 0);
+        $heatmap = array_fill(0, 4, array_fill(0, 7, 0));
+        $weeklyManual = array_fill(0, 4, 0);
+        $dailyActivity = array_fill(0, 10, 0);
+
+        $windowStart = $now->copy()->subDays(27)->startOfDay();
+        $dailyStart = $now->copy()->subDays(9)->startOfDay();
+        $timezone = config('app.timezone');
+
+        // 4-week manual payment activity for the Payment Review mini-bars
+        $manualTimestamps = Order::query()
+            ->whereHas('payment', fn ($q) => $q->where('driver', 'manual'))
+            ->where('created_at', '>=', $windowStart)
+            ->toBase()
+            ->pluck('created_at');
+
+        foreach ($manualTimestamps as $timestamp) {
+            if (! $timestamp) {
+                continue;
+            }
+
+            $date = Carbon::parse($timestamp)->timezone($timezone);
+            $daysFromStart = (int) $windowStart->diffInDays($date, false);
+
+            if ($daysFromStart >= 0 && $daysFromStart < 28) {
+                $weekIndex = intdiv($daysFromStart, 7);
+                $weeklyManual[$weekIndex]++;
+            }
+        }
+
+        if ($productIds !== []) {
+            $giftOrderQuery = $this->giftOrderQuery($productIds);
+            $yearStart = Carbon::create($previousYear, 1, 1, 0, 0, 0, $timezone);
+            $yearEnd = Carbon::create($currentYear, 12, 31, 23, 59, 59, $timezone);
+
+            $paymentQuery = Payment::query()
+                ->whereNotNull('paid_at')
+                ->where('payable_type', (new Order)->getMorphClass())
+                ->whereIn('payable_id', (clone $giftOrderQuery)->select('orders.id'))
+                ->whereBetween('paid_at', [$yearStart, $yearEnd]);
+
+            if (DB::getDriverName() === 'sqlite') {
+                $monthlyRows = $paymentQuery
+                    ->selectRaw("CAST(strftime('%Y', paid_at) AS INTEGER) as yr, CAST(strftime('%m', paid_at) AS INTEGER) as mo, SUM(amount) as total_amount, COUNT(*) as total_orders")
+                    ->groupByRaw("strftime('%Y', paid_at), strftime('%m', paid_at)")
+                    ->get();
+            } else {
+                $monthlyRows = $paymentQuery
+                    ->selectRaw('YEAR(paid_at) as yr, MONTH(paid_at) as mo, SUM(amount) as total_amount, COUNT(*) as total_orders')
+                    ->groupByRaw('YEAR(paid_at), MONTH(paid_at)')
+                    ->get();
+            }
+
+            foreach ($monthlyRows as $row) {
+                $year = (int) $row->yr;
+                $monthIndex = (int) $row->mo - 1;
+
+                if ($monthIndex < 0 || $monthIndex > 11) {
+                    continue;
+                }
+
+                if ($year === $currentYear) {
+                    $curRevenue[$monthIndex] = (int) $row->total_amount;
+                    $curOrders[$monthIndex] = (int) $row->total_orders;
+                } elseif ($year === $previousYear) {
+                    $prevRevenue[$monthIndex] = (int) $row->total_amount;
+                    $prevOrders[$monthIndex] = (int) $row->total_orders;
+                }
+            }
+
+            // Last 28 days timestamps for the 7x4 heatmap & 10-day equaliser bars
+            $recentOrderTimestamps = (clone $giftOrderQuery)
+                ->where('created_at', '>=', $windowStart)
+                ->toBase()
+                ->pluck('created_at');
+
+            foreach ($recentOrderTimestamps as $timestamp) {
+                if (! $timestamp) {
+                    continue;
+                }
+
+                $date = Carbon::parse($timestamp)->timezone($timezone);
+                $dayCol = $date->dayOfWeekIso - 1; // 0 = Mon .. 6 = Sun
+                $hour = $date->hour;
+
+                $slotRow = match (true) {
+                    $hour < 8 => 0,
+                    $hour < 12 => 1,
+                    $hour < 16 => 2,
+                    default => 3,
+                };
+
+                $heatmap[$slotRow][$dayCol]++;
+
+                $dayOffset = (int) $dailyStart->diffInDays($date->copy()->startOfDay(), false);
+
+                if ($dayOffset >= 0 && $dayOffset < 10) {
+                    $dailyActivity[$dayOffset]++;
+                }
+            }
+        }
+
+        return [
+            'currentYear' => $currentYear,
+            'previousYear' => $previousYear,
+            'currentMonthIndex' => $now->month - 1,
+            'monthly' => [
+                'cur' => $curRevenue,
+                'prev' => $prevRevenue,
+                'ordersCur' => $curOrders,
+                'ordersPrev' => $prevOrders,
+            ],
+            'heatmap' => $heatmap,
+            'weeklyManual' => $weeklyManual,
+            'dailyActivity' => $dailyActivity,
+        ];
     }
 
     /**
