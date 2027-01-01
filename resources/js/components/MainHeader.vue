@@ -33,7 +33,6 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { onClickOutside, useDebounceFn } from '@vueuse/core';
 import axios from 'axios';
 import {
-    ArrowLeft,
     LayoutGrid,
     Loader2,
     LogIn,
@@ -53,7 +52,6 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 interface Props {
     showSearch?: boolean;
-    showBackButton?: boolean;
 }
 
 interface BrandSearchItem {
@@ -114,7 +112,6 @@ const appLogo = computed(() => page.props.setting?.logo);
 
 withDefaults(defineProps<Props>(), {
     showSearch: true,
-    showBackButton: false,
 });
 
 const searchContainerRef = ref<HTMLElement | null>(null);
@@ -347,10 +344,6 @@ onBeforeUnmount(() => {
     searchAbortController?.abort();
     searchAbortController = null;
 });
-
-const goBack = () => {
-    router.visit(home().url);
-};
 
 const closeMobileMenu = () => {
     mobileMenuOpen.value = false;
@@ -590,17 +583,6 @@ const logout = () => {
                 <div
                     class="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3 md:hidden"
                 >
-                    <!-- Mobile Back Button -->
-                    <button
-                        v-if="showBackButton"
-                        type="button"
-                        aria-label="Kembali"
-                        class="inline-flex size-9 items-center justify-center rounded-lg border border-border/60 bg-transparent text-foreground transition-colors hover:bg-accent/75"
-                        @click="goBack"
-                    >
-                        <ArrowLeft aria-hidden="true" class="size-4" />
-                    </button>
-
                     <!-- Mobile Search Toggle -->
                     <div v-if="showSearch" ref="mobileSearchTriggerRef">
                         <button
@@ -708,7 +690,7 @@ const logout = () => {
                     </DropdownMenu>
 
                     <!-- Mobile Side Navigation Drawer -->
-                    <Sheet v-if="!showBackButton" v-model:open="mobileMenuOpen">
+                    <Sheet v-model:open="mobileMenuOpen">
                         <SheetTrigger as-child>
                             <button
                                 type="button"
@@ -935,16 +917,6 @@ const logout = () => {
                             class="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
                         />
                     </Link>
-
-                    <button
-                        v-if="showBackButton"
-                        type="button"
-                        class="relative inline-flex h-full items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                        @click="goBack"
-                    >
-                        <ArrowLeft aria-hidden="true" class="size-4" />
-                        <span>Kembali</span>
-                    </button>
                 </div>
 
                 <!-- Desktop Right Auth / User Menu -->

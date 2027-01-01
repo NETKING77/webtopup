@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import fastProcessIcon from '@/assets/icons/fast-process.svg';
+import securePaymentIcon from '@/assets/icons/secure-payment.svg';
+import support247Icon from '@/assets/icons/support-247.svg';
 import { PPOBBrandDataItem } from '@/types/cms/ppob';
-import { Headphones, ShieldCheck, ShoppingBag, Zap } from 'lucide-vue-next';
+import { ShoppingBag } from 'lucide-vue-next';
 
 defineProps<{
     brand: PPOBBrandDataItem;
@@ -112,17 +115,18 @@ defineProps<{
 
                         <!-- Desktop Trust Items -->
                         <div
-                            class="mt-3.5 hidden flex-wrap items-center gap-x-6 gap-y-2 text-xs md:flex"
+                            class="mt-3.5 hidden flex-wrap items-center gap-x-5 gap-y-2 text-xs md:flex"
                         >
                             <div class="flex items-center gap-2">
-                                <span
-                                    class="flex size-7 items-center justify-center rounded-lg bg-warning/15 text-warning"
-                                >
-                                    <Zap
-                                        aria-hidden="true"
-                                        class="size-4 fill-current"
-                                    />
-                                </span>
+                                <img
+                                    :src="fastProcessIcon"
+                                    alt=""
+                                    aria-hidden="true"
+                                    width="24"
+                                    height="24"
+                                    decoding="async"
+                                    class="size-6 shrink-0 object-contain"
+                                />
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
@@ -130,14 +134,15 @@ defineProps<{
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span
-                                    class="flex size-7 items-center justify-center rounded-lg bg-info/15 text-info"
-                                >
-                                    <Headphones
-                                        aria-hidden="true"
-                                        class="size-4"
-                                    />
-                                </span>
+                                <img
+                                    :src="support247Icon"
+                                    alt=""
+                                    aria-hidden="true"
+                                    width="24"
+                                    height="24"
+                                    decoding="async"
+                                    class="size-6 shrink-0 object-contain"
+                                />
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
@@ -145,14 +150,15 @@ defineProps<{
                                 </span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span
-                                    class="flex size-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400"
-                                >
-                                    <ShieldCheck
-                                        aria-hidden="true"
-                                        class="size-4"
-                                    />
-                                </span>
+                                <img
+                                    :src="securePaymentIcon"
+                                    alt=""
+                                    aria-hidden="true"
+                                    width="22"
+                                    height="22"
+                                    decoding="async"
+                                    class="size-5.5 shrink-0 object-contain"
+                                />
                                 <span
                                     class="text-xs leading-7 font-medium text-foreground"
                                 >
@@ -168,9 +174,14 @@ defineProps<{
                     class="flex w-full items-center justify-evenly gap-2 border-t border-border/40 py-2.5 md:hidden"
                 >
                     <div class="flex items-center gap-1.5">
-                        <Zap
+                        <img
+                            :src="fastProcessIcon"
+                            alt=""
                             aria-hidden="true"
-                            class="size-4 shrink-0 fill-warning text-warning"
+                            width="20"
+                            height="20"
+                            decoding="async"
+                            class="size-5 shrink-0 object-contain"
                         />
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
@@ -179,9 +190,14 @@ defineProps<{
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <Headphones
+                        <img
+                            :src="support247Icon"
+                            alt=""
                             aria-hidden="true"
-                            class="size-4 shrink-0 text-info"
+                            width="20"
+                            height="20"
+                            decoding="async"
+                            class="size-5 shrink-0 object-contain"
                         />
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"
@@ -190,9 +206,14 @@ defineProps<{
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <ShieldCheck
+                        <img
+                            :src="securePaymentIcon"
+                            alt=""
                             aria-hidden="true"
-                            class="size-4 shrink-0 text-sky-400"
+                            width="18"
+                            height="18"
+                            decoding="async"
+                            class="size-4.5 shrink-0 object-contain"
                         />
                         <span
                             class="text-[10px] font-medium text-foreground min-[380px]:text-[11px]"

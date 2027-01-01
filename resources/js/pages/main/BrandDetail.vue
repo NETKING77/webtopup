@@ -56,7 +56,6 @@ const setting = page.props.setting;
 const activeMobileTab = ref<'transaction' | 'details'>('transaction');
 
 useMainLayout(() => ({
-    showBackButton: true,
     hasMobileStickyBar:
         setting?.maintenance_status !== 'active' &&
         activeMobileTab.value === 'transaction',

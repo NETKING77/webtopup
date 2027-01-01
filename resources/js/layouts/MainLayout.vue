@@ -8,10 +8,7 @@ const layout = useMainLayoutState();
 
 <template>
     <div class="flex min-h-screen flex-col bg-background">
-        <MainHeader
-            :show-search="layout.showSearch"
-            :show-back-button="layout.showBackButton"
-        />
+        <MainHeader :show-search="layout.showSearch" />
         <div class="flex flex-1 flex-col">
             <slot />
         </div>

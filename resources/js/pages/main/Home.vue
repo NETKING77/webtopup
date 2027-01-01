@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { index } from '@/actions/App/Http/Controllers/Main/HomeController';
+import trendingFlameIcon from '@/assets/icons/trending-flame.svg';
 import BrandCard from '@/components/BrandCard.vue';
 import HeroBanner from '@/components/HeroBanner.vue';
 import { useMainLayout } from '@/composables/useMainLayout';
@@ -173,11 +174,20 @@ onUnmounted(() => {
                 <section v-if="!activeSearch && featured_brands.length > 0">
                     <div class="mb-4 text-foreground sm:mb-5">
                         <h2
-                            class="text-base leading-relaxed font-semibold tracking-wider uppercase sm:text-lg"
+                            class="flex items-center gap-2 text-base leading-relaxed font-semibold tracking-wider uppercase sm:text-lg"
                         >
-                            🔥 TRENDING
+                            <img
+                                :src="trendingFlameIcon"
+                                alt=""
+                                aria-hidden="true"
+                                width="22"
+                                height="22"
+                                decoding="async"
+                                class="size-5 shrink-0 object-contain sm:size-5.5"
+                            />
+                            <span>TRENDING</span>
                         </h2>
-                        <p class="pl-6 text-xs text-muted-foreground">
+                        <p class="pl-7 text-xs text-muted-foreground sm:pl-7.5">
                             Berikut adalah beberapa produk yang paling populer
                             saat ini.
                         </p>

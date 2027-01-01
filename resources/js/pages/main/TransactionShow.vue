@@ -12,7 +12,7 @@ defineOptions({
     layout: MainLayout,
 });
 
-useMainLayout({ showBackButton: true });
+useMainLayout();
 
 defineProps<{
     order: OrderDataItem;
