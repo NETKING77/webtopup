@@ -37,36 +37,12 @@ const { t } = useLocale();
                     class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(24.58_94.98%_53.14%/0.22),transparent_70%)]"
                 />
             </div>
-
-            <div
-                aria-hidden="true"
-                class="bg-hero-sparkles pointer-events-none absolute inset-0 opacity-75"
-            />
-            <div
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/85 via-background/20 to-transparent"
-            />
-
-            <!-- Subtle Skyline Silhouette Along Banner Bottom -->
-            <svg
-                aria-hidden="true"
-                viewBox="0 0 1440 160"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                preserveAspectRatio="none"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-secondary/95 lg:h-28"
-            >
-                <path
-                    d="M0 160V118H56V84H98V118H134V62H190V118H236V96H294V44H342V118H402V78H466V118H518V54H574V118H640V88H704V36H768V118H824V72H884V118H938V50H1002V118H1058V86H1126V42H1188V118H1244V76H1308V118H1364V64H1440V160H0Z"
-                    fill="currentColor"
-                />
-            </svg>
         </div>
 
         <!-- Overlapping Product Thumbnail + Title & Trust Bar -->
         <section
             aria-labelledby="main-title"
-            class="bg-title-product relative flex min-h-32 w-full items-center border-b border-border/50 bg-secondary/80 lg:min-h-[160px]"
+            class="relative flex min-h-32 w-full items-center border-b border-border/50 bg-secondary/80 lg:min-h-[160px]"
         >
             <div class="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6">
                 <div class="flex items-center gap-3.5 sm:gap-5 md:gap-7">

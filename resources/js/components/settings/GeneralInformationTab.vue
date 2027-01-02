@@ -69,10 +69,21 @@ const rateSourceLabel = computed(() => {
                 <Input
                     id="title"
                     name="value[title]"
-                    :default-value="setting?.title"
+                    :default-value="setting?.title ?? ''"
                     placeholder="Masukkan judul website"
                 />
                 <InputError :message="errors['value.title']" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="cms_title">Judul CMS</Label>
+                <Input
+                    id="cms_title"
+                    name="value[cms_title]"
+                    :default-value="setting?.cms_title ?? ''"
+                    placeholder="Masukkan judul CMS"
+                />
+                <InputError :message="errors['value.cms_title']" />
             </div>
 
             <div class="grid gap-2">

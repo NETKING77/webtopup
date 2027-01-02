@@ -21,6 +21,7 @@ class HandleInertiaRequests extends Middleware
      */
     private const PUBLIC_SETTING_KEYS = [
         'title',
+        'cms_title',
         'email',
         'phone',
         'logo',

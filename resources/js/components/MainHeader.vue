@@ -122,7 +122,7 @@ const isTransactionActive = computed(
 );
 
 // Reactive store branding so persistent layout updates automatically
-const appName = computed(() => page.props.setting?.title || 'GameStore');
+const appName = computed(() => (page.props.setting?.title ?? '').trim());
 const appLogo = computed(() => page.props.setting?.logo);
 
 withDefaults(defineProps<Props>(), {
@@ -398,6 +398,7 @@ const logout = () => {
             >
                 <!-- Logo -->
                 <Link
+                    v-if="appLogo || appName"
                     :href="home().url"
                     prefetch
                     class="order-1 flex min-w-0 shrink-0 items-center gap-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:gap-2.5"
@@ -405,14 +406,14 @@ const logout = () => {
                     <img
                         v-if="appLogo"
                         :src="appLogo"
-                        :alt="appName"
+                        :alt="appName || 'Logo'"
                         width="120"
                         height="40"
                         decoding="async"
                         class="h-8 w-auto max-w-[135px] object-contain sm:h-9 sm:max-w-[170px] lg:h-10 lg:max-w-[180px]"
                     />
                     <div
-                        v-else
+                        v-else-if="appName"
                         class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm sm:h-9 sm:w-9 lg:h-10 lg:w-10"
                     >
                         <span class="text-base font-bold sm:text-lg">{{
@@ -420,6 +421,7 @@ const logout = () => {
                         }}</span>
                     </div>
                     <span
+                        v-if="appName"
                         class="hidden truncate text-lg font-bold tracking-wide text-foreground sm:inline"
                     >
                         {{ appName }}
@@ -604,7 +606,7 @@ const logout = () => {
                 >
                     <LanguageCurrencyModal />
 
-                    <DropdownMenu v-if="authUser">
+                    <DropdownMenu v-if="authUser" :modal="false">
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
@@ -715,7 +717,7 @@ const logout = () => {
                     </div>
 
                     <!-- Mobile User Avatar Dropdown -->
-                    <DropdownMenu v-if="authUser">
+                    <DropdownMenu v-if="authUser" :modal="false">
                         <DropdownMenuTrigger as-child>
                             <button
                                 type="button"
@@ -821,12 +823,13 @@ const logout = () => {
                                 class="flex h-16 flex-row items-center border-b border-border/40 px-5 py-0 pr-14 text-left"
                             >
                                 <SheetTitle class="sr-only">
-                                    {{ appName }}
+                                    {{ appName || t('header.mainNavDesc') }}
                                 </SheetTitle>
                                 <SheetDescription class="sr-only">
                                     {{ t('header.mainNavDesc') }}
                                 </SheetDescription>
                                 <Link
+                                    v-if="appLogo || appName"
                                     :href="home().url"
                                     prefetch
                                     class="flex items-center gap-2.5"
@@ -835,12 +838,12 @@ const logout = () => {
                                     <img
                                         v-if="appLogo"
                                         :src="appLogo"
-                                        :alt="appName"
+                                        :alt="appName || 'Logo'"
                                         height="36"
                                         decoding="async"
                                         class="h-9 w-auto max-w-[160px] object-contain object-left"
                                     />
-                                    <template v-else>
+                                    <template v-else-if="appName">
                                         <div
                                             class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"
                                         >

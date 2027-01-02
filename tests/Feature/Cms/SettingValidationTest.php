@@ -197,3 +197,38 @@ it('rejects invalid or non-http footer social links', function (string $field) {
             ->assertSessionHasErrors("value.{$field}");
     }
 })->with('socialLinkFields');
+
+it('saves cms_title separately from website title and shares both in inertia props', function () {
+    $superadmin = User::factory()->create();
+    $superadmin->assignRole('superadmin');
+
+    $this->actingAs($superadmin)
+        ->from(route('cms.setting.index'))
+        ->put(route('cms.setting.save'), [
+            'value' => [
+                'title' => '',
+                'cms_title' => 'GGStore CMS',
+            ],
+        ])
+        ->assertRedirect(route('cms.setting.index'))
+        ->assertSessionHasNoErrors();
+
+    expect(getSetting('title'))->toBeNull()
+        ->and(getSetting('cms_title'))->toBe('GGStore CMS');
+
+    $this->actingAs($superadmin)
+        ->get(route('cms.setting.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('setting.title', null)
+            ->where('setting.cms_title', 'GGStore CMS')
+            ->where('settingRecord.value.cms_title', 'GGStore CMS')
+        );
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('setting.title', null)
+            ->where('setting.cms_title', 'GGStore CMS')
+        );
+});

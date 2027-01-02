@@ -1,5 +1,6 @@
 export interface SettingValue {
     title: string;
+    cms_title?: string | null;
     email: string;
     phone: string;
     logo: string;

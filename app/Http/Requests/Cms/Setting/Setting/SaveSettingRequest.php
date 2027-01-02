@@ -17,6 +17,7 @@ class SaveSettingRequest extends FormRequest
         return [
             'value' => 'nullable|array',
             'value.title' => 'nullable|string',
+            'value.cms_title' => 'nullable|string',
             'value.email' => 'nullable|email',
             'value.phone' => 'nullable|string',
             'value.privacy_policy' => 'nullable|string',
@@ -61,6 +62,7 @@ class SaveSettingRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'value.cms_title' => 'judul CMS',
             'value.social_whatsapp' => 'link WhatsApp',
             'value.social_instagram' => 'link Instagram',
             'value.social_facebook' => 'link Facebook',

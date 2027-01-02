@@ -5,7 +5,7 @@ import { computed } from 'vue';
 
 const page = usePage();
 
-const name = computed(() => page.props.setting?.title || page.props.name);
+const name = computed(() => (page.props.setting?.cms_title ?? '').trim());
 const icon = computed(() => page.props.setting?.icon);
 const logo = computed(() => page.props.setting?.logo);
 </script>
@@ -41,7 +41,7 @@ const logo = computed(() => page.props.setting?.logo);
             />
         </div>
     </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
+    <div v-if="name" class="ml-1 grid flex-1 text-left text-sm">
         <span class="mb-0.5 truncate leading-tight font-semibold">
             {{ name }}
         </span>
