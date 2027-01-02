@@ -83,9 +83,12 @@ const userAvatar = computed(() => {
 const avatarLoadFailed = ref(false);
 const userInitials = computed(() => getInitials(authUser.value?.name) || 'U');
 
-watch(userAvatar, () => {
-    avatarLoadFailed.value = false;
-});
+watch(
+    () => [authUser.value?.id, userAvatar.value],
+    () => {
+        avatarLoadFailed.value = false;
+    },
+);
 
 const isAdmin = computed(() => {
     const roles = authUser.value?.roles ?? [];
@@ -595,9 +598,98 @@ const logout = () => {
                 <!-- Spacer when search is hidden -->
                 <div v-else class="hidden flex-1 md:order-2 md:block"></div>
 
-                <!-- Desktop Language & Currency Switcher -->
-                <div class="hidden shrink-0 items-center md:order-3 md:flex">
+                <!-- Desktop Language & Currency Switcher + User Avatar -->
+                <div
+                    class="hidden shrink-0 items-center gap-2.5 md:order-3 md:flex"
+                >
                     <LanguageCurrencyModal />
+
+                    <DropdownMenu v-if="authUser">
+                        <DropdownMenuTrigger as-child>
+                            <button
+                                type="button"
+                                :aria-label="t('header.accountMenu')"
+                                data-test="desktop-user-avatar-trigger"
+                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-border/70 transition-all hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                            >
+                                <img
+                                    v-if="userAvatar && !avatarLoadFailed"
+                                    :src="userAvatar"
+                                    :alt="authUser.name"
+                                    referrerpolicy="no-referrer"
+                                    decoding="async"
+                                    class="aspect-square size-full object-cover"
+                                    @error="avatarLoadFailed = true"
+                                />
+                                <span
+                                    v-else
+                                    class="flex size-full items-center justify-center bg-muted text-xs font-semibold text-foreground"
+                                >
+                                    {{ userInitials }}
+                                </span>
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="end"
+                            :side-offset="8"
+                            class="w-60 overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-xl"
+                        >
+                            <DropdownMenuLabel class="px-4 py-3 font-normal">
+                                <p
+                                    class="text-xs font-medium text-muted-foreground"
+                                >
+                                    {{ t('header.loggedInAs') }}
+                                </p>
+                                <p
+                                    class="mt-0.5 truncate text-sm font-semibold text-foreground"
+                                >
+                                    {{ authUser.name }}
+                                </p>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <DropdownMenuGroup class="p-1.5">
+                                <DropdownMenuItem
+                                    v-if="isAdmin"
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
+                                >
+                                    <Link
+                                        :href="cmsDashboard.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <LayoutGrid
+                                            class="size-4 text-primary"
+                                        />
+                                        <span>{{ t('header.dashboard') }}</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    :as-child="true"
+                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
+                                >
+                                    <Link
+                                        :href="profileIndex.url()"
+                                        prefetch
+                                        class="flex w-full items-center gap-3"
+                                    >
+                                        <User class="size-4 text-primary" />
+                                        <span>{{ t('header.profile') }}</span>
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator class="m-0 bg-border/70" />
+                            <div class="p-1.5">
+                                <DropdownMenuItem
+                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
+                                    @select="logout"
+                                >
+                                    <LogOut class="size-4" />
+                                    <span>{{ t('header.logout') }}</span>
+                                </DropdownMenuItem>
+                            </div>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
 
                 <!-- Mobile Action Buttons -->
@@ -628,26 +720,23 @@ const logout = () => {
                             <button
                                 type="button"
                                 :aria-label="t('header.accountMenu')"
-                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/60 transition-all hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                                data-test="mobile-user-avatar-trigger"
+                                class="relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-border/70 transition-all hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                             >
+                                <img
+                                    v-if="userAvatar && !avatarLoadFailed"
+                                    :src="userAvatar"
+                                    :alt="authUser.name"
+                                    referrerpolicy="no-referrer"
+                                    decoding="async"
+                                    class="aspect-square size-full object-cover"
+                                    @error="avatarLoadFailed = true"
+                                />
                                 <span
-                                    class="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted"
+                                    v-else
+                                    class="flex size-full items-center justify-center bg-muted text-xs font-semibold text-foreground"
                                 >
-                                    <img
-                                        v-if="userAvatar && !avatarLoadFailed"
-                                        :src="userAvatar"
-                                        :alt="authUser.name"
-                                        referrerpolicy="no-referrer"
-                                        decoding="async"
-                                        class="aspect-square size-full object-cover"
-                                        @error="avatarLoadFailed = true"
-                                    />
-                                    <span
-                                        v-else
-                                        class="text-xs font-semibold text-foreground"
-                                    >
-                                        {{ userInitials }}
-                                    </span>
+                                    {{ userInitials }}
                                 </span>
                             </button>
                         </DropdownMenuTrigger>
@@ -953,117 +1042,22 @@ const logout = () => {
                     </Link>
                 </div>
 
-                <!-- Desktop Right Auth / User Menu -->
-                <div class="flex h-full items-center gap-5">
-                    <template v-if="!authUser">
-                        <Link
-                            :href="login().url"
-                            class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
-                        >
-                            <LogIn aria-hidden="true" class="size-4" />
-                            <span>{{ t('header.login') }}</span>
-                        </Link>
-                        <Link
-                            href="/register"
-                            class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
-                        >
-                            <UserPlus aria-hidden="true" class="size-4" />
-                            <span>{{ t('header.register') }}</span>
-                        </Link>
-                    </template>
-
-                    <DropdownMenu v-else>
-                        <DropdownMenuTrigger as-child>
-                            <button
-                                type="button"
-                                :aria-label="t('header.accountMenu')"
-                                class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-medium text-foreground transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                            >
-                                <span
-                                    class="relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-border/70"
-                                >
-                                    <img
-                                        v-if="userAvatar && !avatarLoadFailed"
-                                        :src="userAvatar"
-                                        :alt="authUser.name"
-                                        referrerpolicy="no-referrer"
-                                        decoding="async"
-                                        class="aspect-square size-full object-cover"
-                                        @error="avatarLoadFailed = true"
-                                    />
-                                    <span
-                                        v-else
-                                        class="text-[11px] font-semibold text-foreground"
-                                    >
-                                        {{ userInitials }}
-                                    </span>
-                                </span>
-                                <span class="max-w-[140px] truncate">{{
-                                    authUser.name
-                                }}</span>
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                            align="end"
-                            :side-offset="8"
-                            class="w-60 overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-xl"
-                        >
-                            <DropdownMenuLabel class="px-4 py-3 font-normal">
-                                <p
-                                    class="text-xs font-medium text-muted-foreground"
-                                >
-                                    {{ t('header.loggedInAs') }}
-                                </p>
-                                <p
-                                    class="mt-0.5 truncate text-sm font-semibold text-foreground"
-                                >
-                                    {{ authUser.name }}
-                                </p>
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator class="m-0 bg-border/70" />
-                            <DropdownMenuGroup class="p-1.5">
-                                <DropdownMenuItem
-                                    v-if="isAdmin"
-                                    :as-child="true"
-                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
-                                >
-                                    <Link
-                                        :href="cmsDashboard.url()"
-                                        prefetch
-                                        class="flex w-full items-center gap-3"
-                                    >
-                                        <LayoutGrid
-                                            class="size-4 text-primary"
-                                        />
-                                        <span>{{ t('header.dashboard') }}</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    :as-child="true"
-                                    class="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium focus:bg-accent focus:text-accent-foreground"
-                                >
-                                    <Link
-                                        :href="profileIndex.url()"
-                                        prefetch
-                                        class="flex w-full items-center gap-3"
-                                    >
-                                        <User class="size-4 text-primary" />
-                                        <span>{{ t('header.profile') }}</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                            </DropdownMenuGroup>
-                            <DropdownMenuSeparator class="m-0 bg-border/70" />
-                            <div class="p-1.5">
-                                <DropdownMenuItem
-                                    class="cursor-pointer gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
-                                    @select="logout"
-                                >
-                                    <LogOut class="size-4" />
-                                    <span>{{ t('header.logout') }}</span>
-                                </DropdownMenuItem>
-                            </div>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                <!-- Desktop Right Auth Links (Guests) -->
+                <div v-if="!authUser" class="flex h-full items-center gap-5">
+                    <Link
+                        :href="login().url"
+                        class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
+                    >
+                        <LogIn aria-hidden="true" class="size-4" />
+                        <span>{{ t('header.login') }}</span>
+                    </Link>
+                    <Link
+                        href="/register"
+                        class="relative inline-flex h-full items-center gap-2 text-sm font-medium text-foreground/90 transition-colors hover:text-primary"
+                    >
+                        <UserPlus aria-hidden="true" class="size-4" />
+                        <span>{{ t('header.register') }}</span>
+                    </Link>
                 </div>
             </div>
         </nav>

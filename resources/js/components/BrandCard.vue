@@ -22,7 +22,7 @@ const props = withDefaults(
         v-if="variant === 'trending'"
         :href="show({ brand: brand.slug }).url"
         prefetch
-        class="bg-pattern-dots group relative flex h-[76px] items-center gap-2.5 overflow-hidden rounded-xl border border-border/60 bg-popular p-2 text-popular-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md hover:ring-2 hover:shadow-primary/15 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:border-primary active:ring-2 active:ring-primary sm:h-[96px] sm:gap-3.5 sm:p-3"
+        class="bg-pattern-dots group relative flex h-[76px] items-center gap-2.5 overflow-hidden rounded-xl border border-border/60 bg-popular p-2 text-popular-foreground shadow-sm transition-all duration-200 hover:shadow-md hover:ring-2 hover:shadow-primary/15 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:ring-2 active:ring-primary active:ring-offset-2 active:ring-offset-background sm:h-[96px] sm:gap-3.5 sm:p-3"
     >
         <div
             aria-hidden="true"
@@ -53,7 +53,7 @@ const props = withDefaults(
         <!-- Trending Info -->
         <div class="relative z-10 min-w-0 flex-1">
             <h3
-                class="line-clamp-2 text-xs leading-snug font-semibold text-popular-foreground transition-colors group-hover:text-primary sm:text-sm"
+                class="line-clamp-2 text-xs leading-snug font-semibold text-popular-foreground sm:text-sm"
             >
                 {{ brand.name }}
             </h3>
@@ -70,45 +70,45 @@ const props = withDefaults(
         v-else
         :href="show({ brand: brand.slug }).url"
         prefetch
-        class="group relative flex flex-col overflow-hidden rounded-xl border border-border/50 bg-secondary shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-primary hover:shadow-lg hover:ring-2 hover:shadow-primary/15 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:border-primary active:ring-2 active:ring-primary"
+        class="group relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/50 bg-muted shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:ring-2 hover:shadow-primary/15 hover:ring-primary hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:ring-2 active:ring-primary active:ring-offset-2 active:ring-offset-background"
     >
-        <!-- Brand Poster Image -->
-        <div class="relative aspect-[4/4.35] w-full overflow-hidden bg-muted">
-            <img
-                v-if="brand.image"
-                :src="brand.image"
-                :alt="brand.name"
-                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                :loading="props.eager ? 'eager' : 'lazy'"
-                :fetchpriority="props.eager ? 'high' : undefined"
-                :decoding="props.eager ? 'sync' : 'async'"
-            />
-            <div
-                v-else
-                class="flex h-full w-full items-center justify-center text-muted-foreground"
-            >
-                <ShoppingBag class="size-10 opacity-20" />
-            </div>
-
-            <div
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-secondary via-secondary/45 to-transparent"
-            />
+        <!-- Brand Poster Full Image -->
+        <img
+            v-if="brand.image"
+            :src="brand.image"
+            :alt="brand.name"
+            class="h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-105 group-hover:blur-[2px] group-focus-visible:scale-105 group-focus-visible:blur-[2px]"
+            :loading="props.eager ? 'eager' : 'lazy'"
+            :fetchpriority="props.eager ? 'high' : undefined"
+            :decoding="props.eager ? 'sync' : 'async'"
+        />
+        <div
+            v-else
+            class="flex h-full w-full items-center justify-center text-muted-foreground"
+        >
+            <ShoppingBag class="size-10 opacity-20" />
         </div>
 
-        <!-- Solid Dark Bottom Info Strip -->
+        <!-- Hover Gradient Scrim -->
         <div
-            class="flex flex-1 flex-col justify-center bg-secondary px-2 py-2 sm:px-3 sm:py-2.5"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        />
+
+        <!-- Hover Brand Info Overlay -->
+        <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-2 p-2.5 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:p-3.5"
         >
             <h3
-                class="truncate text-[11px] leading-snug font-semibold text-secondary-foreground transition-colors group-hover:text-primary min-[380px]:text-xs sm:text-sm"
+                class="line-clamp-2 text-xs leading-snug font-semibold text-white drop-shadow-sm sm:text-sm"
             >
                 {{ brand.name }}
             </h3>
             <p
-                class="mt-0.5 truncate text-[10px] text-muted-foreground sm:text-xs"
+                v-if="brand.category?.name"
+                class="mt-0.5 truncate text-[10px] text-white/80 drop-shadow-sm sm:text-xs"
             >
-                {{ brand.category?.name || '&nbsp;' }}
+                {{ brand.category.name }}
             </p>
         </div>
     </Link>
