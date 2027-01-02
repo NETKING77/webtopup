@@ -58,7 +58,7 @@ const selectCurrency = (code: Currency) => {
                 :aria-label="t('localeModal.triggerAria')"
                 data-test="language-currency-trigger"
                 :class="[
-                    'inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/70 bg-background/40 text-foreground transition-colors hover:border-primary/80 hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none',
+                    'inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/70 bg-background/40 text-foreground transition-colors hover:border-primary/80 hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none',
                     compact
                         ? 'gap-1.5 px-2.5 text-xs font-bold min-[380px]:px-3'
                         : 'gap-2 px-3.5 text-xs font-bold tracking-wide sm:text-sm',

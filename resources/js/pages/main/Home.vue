@@ -240,7 +240,7 @@ onUnmounted(() => {
                             v-if="canScrollLeft"
                             type="button"
                             :aria-label="t('home.scrollLeft')"
-                            class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
+                            class="bg-button-gradient mb-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
                             @click="scrollCategories('left')"
                         >
                             <ChevronLeft aria-hidden="true" class="size-4" />
@@ -302,7 +302,7 @@ onUnmounted(() => {
                             v-if="canScrollRight"
                             type="button"
                             :aria-label="t('home.scrollRight')"
-                            class="bg-button-gradient inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
+                            class="bg-button-gradient mb-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-primary-foreground shadow-sm shadow-primary/25 transition-opacity hover:opacity-90 md:hidden"
                             @click="scrollCategories('right')"
                         >
                             <ChevronRight aria-hidden="true" class="size-4" />
