@@ -4,6 +4,7 @@ import { ref, watch } from 'vue';
 interface Props {
     inputId: string;
     inputName: string;
+    removeInputName?: string;
     label: string;
     description?: string;
     accept?: string;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    removeInputName: '',
     accept: 'image/*',
     maxSize: 5,
     previewHeight: '300px',
@@ -26,6 +28,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const preview = ref<string>(props.initialPreview);
 const fileName = ref<string>('');
 const isDragging = ref(false);
+const isRemoved = ref(false);
 
 function handleFileChange(event: Event) {
     const target = event.target as HTMLInputElement;
@@ -51,6 +54,7 @@ function validateAndPreview(file: File) {
     }
 
     fileName.value = file.name;
+    isRemoved.value = false;
 
     // Create preview
     const reader = new FileReader();
@@ -95,6 +99,7 @@ function triggerFileInput() {
 function clearPreview() {
     preview.value = '';
     fileName.value = '';
+    isRemoved.value = true;
     if (fileInput.value) {
         fileInput.value.value = '';
     }
@@ -105,6 +110,7 @@ watch(
     (newValue) => {
         if (newValue) {
             preview.value = newValue;
+            isRemoved.value = false;
         }
     },
 );
@@ -204,6 +210,13 @@ watch(
             :accept="accept"
             class="hidden"
             @change="handleFileChange"
+        />
+
+        <input
+            v-if="removeInputName"
+            type="hidden"
+            :name="removeInputName"
+            :value="isRemoved ? '1' : '0'"
         />
 
         <!-- Error Message -->

@@ -156,19 +156,59 @@ const deleteServer = (index: number) => {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="logo">Gambar</Label>
+                    <Label for="image">Gambar Cover (2:3)</Label>
                     <InputDescription>
-                        Unggah gambar Brand PPOB (Maks. 5MB).
+                        Unggah gambar cover katalog rasio 2:3 (Maks. 5MB).
                     </InputDescription>
                     <ImageUploadPreview
                         input-id="image"
                         input-name="image"
                         label=""
-                        description="Unggah gambar Brand PPOB Anda di sini."
+                        description="Unggah gambar cover katalog Anda di sini."
                         accept="image/*"
                         :max-size="5"
                         preview-height="200px"
                         :errors="errors.image"
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="thumbnail">Thumbnail Persegi (1:1)</Label>
+                    <InputDescription>
+                        Opsional — dipakai di card Trending dan halaman detail
+                        transaksi (rasio 1:1, Maks. 5MB). Jika kosong, otomatis
+                        memakai Gambar Cover.
+                    </InputDescription>
+                    <ImageUploadPreview
+                        input-id="thumbnail"
+                        input-name="thumbnail"
+                        label=""
+                        description="Unggah thumbnail persegi (1:1) di sini."
+                        accept="image/*"
+                        :max-size="5"
+                        preview-height="200px"
+                        :errors="errors.thumbnail"
+                    />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="trending_background">
+                        Background Card Trending
+                    </Label>
+                    <InputDescription>
+                        Opsional — unggah gambar background khusus untuk card
+                        Trending (Maks. 5MB). Jika kosong, memakai background
+                        default.
+                    </InputDescription>
+                    <ImageUploadPreview
+                        input-id="trending_background"
+                        input-name="trending_background"
+                        label=""
+                        description="Unggah gambar background card Trending di sini."
+                        accept="image/*"
+                        :max-size="5"
+                        preview-height="200px"
+                        :errors="errors.trending_background"
                     />
                 </div>
 

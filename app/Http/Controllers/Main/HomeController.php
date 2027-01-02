@@ -67,6 +67,8 @@ class HomeController extends Controller
                 ->get()
                 ->map(function ($brand) {
                     $brand->image = $brand->getFirstMediaUrl('image');
+                    $brand->thumbnail = $brand->getFirstMediaUrl('thumbnail');
+                    $brand->trending_background = $brand->getFirstMediaUrl('trending_background');
                     $brand->makeHidden('media');
 
                     return $brand;

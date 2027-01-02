@@ -39,7 +39,7 @@ class BrandController extends Controller
                 'id' => $brand->id,
                 'name' => $brand->name,
                 'slug' => $brand->slug,
-                'image' => $brand->getFirstMediaUrl('image'),
+                'image' => $brand->getFirstMediaUrl('thumbnail') ?: $brand->getFirstMediaUrl('image'),
                 'category' => $brand->category ? [
                     'name' => $brand->category->name,
                     'slug' => $brand->category->slug,
@@ -64,6 +64,8 @@ class BrandController extends Controller
             ]);
 
             $brand->image = $brand->getFirstMediaUrl('image');
+            $brand->thumbnail = $brand->getFirstMediaUrl('thumbnail');
+            $brand->trending_background = $brand->getFirstMediaUrl('trending_background');
             $brand->banner = $brand->getFirstMediaUrl('banner');
             $brand->default_product_image = $brand->getFirstMediaUrl('default_product_image');
 

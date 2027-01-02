@@ -5,50 +5,12 @@ import support247Icon from '@/assets/icons/support-247.svg';
 import { useLocale } from '@/composables/useLocale';
 import { PPOBBrandDataItem } from '@/types/cms/ppob';
 import { ShoppingBag } from 'lucide-vue-next';
-import { nextTick, onMounted, ref, watch } from 'vue';
 
-const props = defineProps<{
+defineProps<{
     brand: PPOBBrandDataItem;
 }>();
 
 const { t } = useLocale();
-
-const thumbnailImgRef = ref<HTMLImageElement | null>(null);
-const thumbnailAspectRatio = ref<string | undefined>(undefined);
-
-const syncThumbnailRatio = (img: HTMLImageElement | null) => {
-    if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
-        return;
-    }
-
-    const ratio = Math.min(
-        Math.max(img.naturalWidth / img.naturalHeight, 0.5),
-        1.5,
-    );
-    thumbnailAspectRatio.value = `${ratio}`;
-};
-
-const handleThumbnailImageLoad = (event: Event) => {
-    syncThumbnailRatio(event.target as HTMLImageElement | null);
-};
-
-onMounted(() => {
-    if (thumbnailImgRef.value?.complete) {
-        syncThumbnailRatio(thumbnailImgRef.value);
-    }
-});
-
-watch(
-    () => props.brand.image,
-    () => {
-        thumbnailAspectRatio.value = undefined;
-        nextTick(() => {
-            if (thumbnailImgRef.value?.complete) {
-                syncThumbnailRatio(thumbnailImgRef.value);
-            }
-        });
-    },
-);
 </script>
 
 <template>
@@ -84,31 +46,26 @@ watch(
         >
             <div class="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6">
                 <div class="flex items-center gap-3.5 sm:gap-5 md:gap-7">
-                    <!-- Floating Tilted Thumbnail Overlapping Banner -->
+                    <!-- Floating Tilted Square Thumbnail Overlapping Banner -->
                     <div class="flex shrink-0 items-start">
                         <div
                             class="relative -top-10 min-[380px]:-top-14 md:-top-24"
                         >
                             <div
-                                class="relative z-20 -mb-8 aspect-[2/3] h-28 -rotate-3 overflow-hidden rounded-2xl border-2 border-border/70 bg-card shadow-2xl ring-2 ring-background transition-transform duration-300 hover:rotate-0 min-[380px]:-mb-12 min-[380px]:h-36 sm:h-44 md:-mb-20 md:h-52 md:-rotate-[4deg] lg:h-60"
-                                :style="
-                                    brand.image && thumbnailAspectRatio
-                                        ? { aspectRatio: thumbnailAspectRatio }
-                                        : undefined
-                                "
+                                class="relative z-20 -mb-8 aspect-square w-24 -rotate-3 overflow-hidden rounded-2xl border-2 border-border/70 bg-card shadow-2xl ring-2 ring-background transition-transform duration-300 hover:rotate-0 min-[380px]:-mb-12 min-[380px]:w-32 sm:w-40 md:-mb-20 md:w-52 md:-rotate-[4deg] lg:w-60"
                             >
                                 <img
-                                    v-if="brand.image"
-                                    ref="thumbnailImgRef"
-                                    :src="brand.image"
+                                    v-if="brand.thumbnail || brand.image"
+                                    :src="brand.thumbnail || brand.image"
                                     :alt="brand.name"
+                                    width="240"
+                                    height="240"
                                     class="h-full w-full object-cover"
                                     loading="eager"
                                     :fetchpriority="
                                         !brand.banner ? 'high' : undefined
                                     "
                                     :decoding="!brand.banner ? 'sync' : 'async'"
-                                    @load="handleThumbnailImageLoad"
                                 />
                                 <div
                                     v-else

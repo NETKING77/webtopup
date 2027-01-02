@@ -27,6 +27,8 @@ export interface PPOBBrandDataItem {
         servers?: string[];
     };
     image?: string;
+    thumbnail?: string;
+    trending_background?: string;
     banner?: string;
     default_product_image?: string;
     status: boolean;

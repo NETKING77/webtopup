@@ -27,6 +27,22 @@ class StorePPOBBrandAction
             );
         }
 
+        if (($data['thumbnail'] ?? null) instanceof UploadedFile) {
+            $this->saveMedia(
+                model: $brand,
+                file: $data['thumbnail'],
+                collection: 'thumbnail',
+            );
+        }
+
+        if (($data['trending_background'] ?? null) instanceof UploadedFile) {
+            $this->saveMedia(
+                model: $brand,
+                file: $data['trending_background'],
+                collection: 'trending_background',
+            );
+        }
+
         if (($data['banner'] ?? null) instanceof UploadedFile) {
             $this->saveMedia(
                 model: $brand,

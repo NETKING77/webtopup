@@ -27,6 +27,10 @@ class UpdatePPOBBrandRequest extends FormRequest
             'settings.label_server' => 'required_if:settings.type,id+server|string|max:255',
             'settings.servers' => 'nullable|array',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120', // max 5MB
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120', // max 5MB
+            'remove_thumbnail' => 'nullable|boolean',
+            'trending_background' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120', // max 5MB
+            'remove_trending_background' => 'nullable|boolean',
             'banner' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120', // max 5MB
             'default_product_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', // max 2MB
             'status' => 'required|boolean',

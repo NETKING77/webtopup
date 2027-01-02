@@ -34,6 +34,13 @@ class PPOBBrand extends Model implements HasMedia
         return 'slug';
     }
 
+    public function registerMediaCollections(): void
+    {
+        foreach (['image', 'thumbnail', 'trending_background', 'banner', 'default_product_image'] as $collection) {
+            $this->addMediaCollection($collection)->singleFile();
+        }
+    }
+
     public function getSlugOptions(): SlugOptions
     {
         return SlugOptions::create()

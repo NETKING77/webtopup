@@ -141,6 +141,8 @@ class PPOBBrandController extends Controller
         Gate::authorize('update'.$this->resource);
 
         $brand->image = $brand->getFirstMediaUrl('image');
+        $brand->thumbnail = $brand->getFirstMediaUrl('thumbnail');
+        $brand->trending_background = $brand->getFirstMediaUrl('trending_background');
         $brand->banner = $brand->getFirstMediaUrl('banner');
         $brand->default_product_image = $brand->getFirstMediaUrl('default_product_image');
 
