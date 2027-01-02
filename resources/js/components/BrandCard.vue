@@ -77,7 +77,7 @@ const props = withDefaults(
             v-if="brand.image"
             :src="brand.image"
             :alt="brand.name"
-            class="h-full w-full object-cover object-center transition-all duration-300 group-hover:scale-105 group-hover:blur-[2px] group-focus-visible:scale-105 group-focus-visible:blur-[2px]"
+            class="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105 group-focus-visible:scale-105"
             :loading="props.eager ? 'eager' : 'lazy'"
             :fetchpriority="props.eager ? 'high' : undefined"
             :decoding="props.eager ? 'sync' : 'async'"
@@ -92,7 +92,7 @@ const props = withDefaults(
         <!-- Hover Gradient Scrim -->
         <div
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
         />
 
         <!-- Hover Brand Info Overlay -->
