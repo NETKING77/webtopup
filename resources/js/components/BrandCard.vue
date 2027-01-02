@@ -3,6 +3,7 @@ import { show } from '@/actions/App/Http/Controllers/Main/BrandController';
 import { PPOBBrandDataItem } from '@/types/cms/ppob';
 import { Link } from '@inertiajs/vue3';
 import { ShoppingBag } from 'lucide-vue-next';
+import { nextTick, onMounted, ref, watch } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -13,6 +14,43 @@ const props = withDefaults(
     {
         eager: false,
         variant: 'poster',
+    },
+);
+
+const trendingImgRef = ref<HTMLImageElement | null>(null);
+const trendingAspectRatio = ref<string | undefined>(undefined);
+
+const syncTrendingRatio = (img: HTMLImageElement | null) => {
+    if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+        return;
+    }
+
+    const ratio = Math.min(
+        Math.max(img.naturalWidth / img.naturalHeight, 0.5),
+        1.5,
+    );
+    trendingAspectRatio.value = `${ratio}`;
+};
+
+const handleTrendingImageLoad = (event: Event) => {
+    syncTrendingRatio(event.target as HTMLImageElement | null);
+};
+
+onMounted(() => {
+    if (trendingImgRef.value?.complete) {
+        syncTrendingRatio(trendingImgRef.value);
+    }
+});
+
+watch(
+    () => props.brand.image,
+    () => {
+        trendingAspectRatio.value = undefined;
+        nextTick(() => {
+            if (trendingImgRef.value?.complete) {
+                syncTrendingRatio(trendingImgRef.value);
+            }
+        });
     },
 );
 </script>
@@ -29,24 +67,31 @@ const props = withDefaults(
             class="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-primary/15 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
         />
 
-        <!-- Square Thumbnail -->
+        <!-- Adaptive Thumbnail -->
         <div
-            class="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-border/50 min-[400px]:size-14 sm:size-[72px]"
+            class="relative aspect-[2/3] h-14 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-border/50 sm:h-[72px]"
+            :style="
+                brand.image && trendingAspectRatio
+                    ? { aspectRatio: trendingAspectRatio }
+                    : undefined
+            "
         >
             <img
                 v-if="brand.image"
+                ref="trendingImgRef"
                 :src="brand.image"
                 :alt="brand.name"
                 class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 :loading="props.eager ? 'eager' : 'lazy'"
                 :fetchpriority="props.eager ? 'high' : undefined"
                 :decoding="props.eager ? 'sync' : 'async'"
+                @load="handleTrendingImageLoad"
             />
             <div
                 v-else
                 class="flex h-full w-full items-center justify-center text-muted-foreground"
             >
-                <ShoppingBag class="size-6 opacity-30" />
+                <ShoppingBag class="size-5 opacity-30 sm:size-6" />
             </div>
         </div>
 
